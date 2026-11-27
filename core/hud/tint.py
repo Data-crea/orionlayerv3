@@ -137,14 +137,18 @@ def delta(accent=None):
 
 #: The accent hue of a painted piece whose blue is not the HUD's measured
 #: 196 (REFERENCE): Data's galaxy frame picture, whose blue lines measure
-#: 215.6 degrees (36919 visible pixels with saturation > 0.5 and
+#: 212.5 degrees since 27 November 2026, when the panel's violet galaxy
+#: emblem was repainted to the frame's blue (it read 215.6 with the violet
+#: in; the original is kept in ~/claude/backups/galaxy_frame_27nov)
+#: (36919 visible pixels with saturation > 0.5 and
 #: lightness > 0.25 between 170 and 260 degrees, weighted by saturation x
 #: lightness — the smoke test, 006b, re-derives it off the pack's
 #: picture). Turned by the same `delta()` as the code, it landed 19.6
 #: degrees off every other screen at every setting (Data, 18 November 2026:
 #: "die Farbe der Rahmen unterscheidet sich von anderen Bildschirmen beim
 #: Farbwechsel").
-PICTURE_ACCENT = {"galaxy_frame": 215.6}
+PICTURE_ACCENT = {"galaxy_frame": 212.5}
+
 
 
 def set_tone(hue_value=None, sat_value=None, bright_value=None):

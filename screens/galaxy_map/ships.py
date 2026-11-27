@@ -181,13 +181,37 @@ NEUTRAL_COLOR = palette.col("galaxy_map", "fleet_neutral", (170, 170, 180))
 
 
 #: HD EXTENSION `monster_fixed_size` (Data, 25 October 2026): a monster is
-#: drawn at the footprint, inset and picture of zoom 0, the largest, at
-#: every zoom; zoomed out it was too small to make out. The original steps
-#: it down with the zoom (MONSTER_ICON_DIM). Orbit slots stay on the zoom.
+#: drawn from the footprint, inset and picture of zoom 0, the largest; zoomed
+#: out the original's own steps were too small to make out. Orbit slots stay
+#: on the zoom. Since 27 November 2026 the size is not fixed any more but
+#: FOLLOWS THE STAR (`monster_factor`): Data saw the monster grow against the
+#: star as the map zoomed out.
 MONSTER_ZOOM = 0
 #: HD EXTENSION `monster_fixed_size`: and 20 % smaller than that (Data,
 #: 25 October 2026), hit box included.
 MONSTER_SHRINK = 0.8
+#: HD EXTENSION `monster_follows_star` (Data, 27 November 2026: "das
+#: Verhältnis Planet zu Monster soll beim Zoomen gleich bleiben"): the
+#: reference is a star of size 1, so a monster is one size wherever it
+#: stands. The drawn width never falls below this many NATIVE px (the reason
+#: for the fixed size: the smallest rung made them unreadable).
+MONSTER_REF_STAR_SIZE = 1
+MONSTER_MIN_PX = 8.0
+
+
+def monster_factor(kind, ctx):
+    """How much of its zoom-0 size a monster of `kind` is drawn at: the
+    reference star's width at this zoom over its width at zoom 0 (the same
+    `zoomtables.star_dimension` the stars are drawn from, so the two always
+    shrink together), not below `MONSTER_MIN_PX` of drawn width, and 1.0 at
+    zoom 0."""
+    ns = getattr(ctx, "num_stars", 0)
+    ms = getattr(ctx, "map_scale", 10)
+    ref0 = zt.star_dimension(MONSTER_REF_STAR_SIZE, MONSTER_ZOOM, ns, ms)
+    ref = zt.star_dimension(MONSTER_REF_STAR_SIZE, ctx.zoom, ns, ms)
+    nw0 = zt.monster_icon_dimension(kind, MONSTER_ZOOM)[0] * MONSTER_SHRINK
+    floor = MONSTER_MIN_PX / nw0 if nw0 > 0 else 1.0
+    return min(1.0, max(ref / float(ref0), floor))
 
 
 def kind_for_owner(owner):
@@ -757,9 +781,12 @@ def icon_box(icon, owner, ctx, anchor=None, cfg=None):
         scale *= MONSTER_SHRINK
     nw, nh = native_size(kind, ctx.zoom if kind in (None, PLAYER_KIND)
                          else MONSTER_ZOOM)
-    box_w = max(2, int(round(nw * ctx.px * scale)))
-    box_h = max(2, int(round(nh * ctx.px * scale)))
-    inset = (zt.monster_icon_inset(kind, MONSTER_ZOOM)
+    follow = (monster_factor(kind, ctx)
+              if kind not in (None, PLAYER_KIND) else 1.0)
+    box_w = max(2, int(round(nw * ctx.px * scale * follow)))
+    box_h = max(2, int(round(nh * ctx.px * scale * follow)))
+    inset = (tuple(v * follow for v in zt.monster_icon_inset(
+                 kind, MONSTER_ZOOM))
              if kind not in (None, PLAYER_KIND) else (0, 0))
     left, top = icon_screen_pos(icon, ctx, anchor, box_w, box_h, owner,
                                 inset)
