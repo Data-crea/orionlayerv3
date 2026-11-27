@@ -3,6 +3,8 @@ import logging
 import re
 import time
 import pygame
+
+from core.hud import blocks as hud
 from core import mouse, palette
 from core.config import ORION2RE_VERSION
 from core.hud import shell
@@ -323,7 +325,21 @@ class MainMenuScreen(ScreenBase):
             surface.blit(self._logo_scaled, self.layout.pos(x, y))
 
         for box in self.boxes:
-            box.render(surface, self.layout, self.style)
+            if box.style.get("skin") == "button" and not box.hidden \
+                    and box.screen_rect is not None:
+                # HD EXTENSION ui_polish: the menu's words a size up (the
+                # word is sized as if the button were 1.2 times as tall);
+                # the box skin's own path cannot take a size, and the
+                # button's edge, glow and idle underline are the HUD's
+                # polished ones (core.hud.blocks.slant_button).
+                hud.slant_button(
+                    surface, box.screen_rect, self.layout.scale,
+                    "hover" if box.hover else "normal",
+                    box.style.get("label", ""), icon=box.icon,
+                    style_renderer=self.style,
+                    text_h=int(box.screen_rect.h * 1.2))
+            else:
+                box.render(surface, self.layout, self.style)
 
         if self._egg is not None:
             self._egg.render_panel(surface)

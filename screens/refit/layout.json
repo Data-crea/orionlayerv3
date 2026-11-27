@@ -4,6 +4,9 @@
     "_note": "DEVIATION `button_words`: the ship list's title and its buttons carry their words in REFITPUP.LBX art (colrefit.cpp:325-338); HD draws them in code.",
     "title": "SELECT SHIP TO REFIT",
     "cancel": "CANCEL",
+    "no_ship": "No ship selected",
+    "no_ships": "No available ships",
+    "no_design": "No design selected",
     "up": "-",
     "down": "+"
   },

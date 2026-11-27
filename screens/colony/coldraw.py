@@ -86,8 +86,10 @@ ASTEROID, GAS_GIANT, PLANET = 1, 2, 3
 #: pixels, from the line pitch each text sits on — the title's font 4
 #: band (0..15), the system display's 7 px lines (colsysdi.cpp: two lines
 #: in a 24 px row), the build window's name paragraph.
-NATIVE_TEXT = {"title": 12, "line": 7, "value": 9, "button": 9, "small": 7,
-               "number": 17}
+# HD EXTENSION ui_polish: value 9->11, small and line 7->8, number 17->20,
+# for readable economy words at HD (the layout's rows still hold them).
+NATIVE_TEXT = {"title": 12, "line": 8, "value": 11, "button": 9, "small": 8,
+               "number": 20}
 #: "number": HD EXTENSION `row_end_number`'s size, measured off Data's
 #: numbers_mockup.png (work order 326): its digits are 26 px in a 65 px
 #: row, 0.4 of it; the HD font's digits are 0.7 of its size (21 px at
@@ -162,8 +164,10 @@ def _cells(surface, screen):
     (decision 5)."""
     for native in list(geom.PROD_ROWS.values()) + [geom.MORALE] + \
             list(geom.JOB_CELLS):
+        # HD EXTENSION ui_polish: lit=True - the ruled cells' very fine
+        # lines a step stronger.
         hud.outline(surface, nd.rect(screen.layout, native),
-                    screen.layout.scale)
+                    screen.layout.scale, lit=True)
 
 
 def _room(surface, screen, view, state):
@@ -304,6 +308,32 @@ def _scene(surface, screen, view):
             _COVERED.clear()
         got = _COVERED[key] = cover(pic, r)
     surface.blit(got, r.topleft)
+    _picture_edge(surface, r, screen.layout.scale)
+
+
+def _picture_edge(surface, r, scale):
+    """HD EXTENSION ui_polish: a clean frame on the original's pixel
+    picture (planet view and the buildings laid in it): a dark line on the
+    picture's own edge and the HUD's dim edge colour inside it, so the
+    picture's rim is a straight ruled edge against the HD panel and not
+    where the pixels happen to end."""
+    from core.hud import style as hudstyle
+    w = 1 if scale < 1.5 else 2
+    # LOOK EXCEPTION picture: a dark rim on the original picture's own edge
+    # Drawn with fill() (not pygame.draw) so any surface-like recorder that
+    # forwards fill still takes it.
+    _ring(surface, r, w, (4, 8, 16))
+    _ring(surface, r.inflate(-2 * w, -2 * w), w,
+          hudstyle.get().colour("panel.edge_dim"))
+
+
+def _ring(surface, r, w, colour):
+    """A `w` px rectangle outline of `r`, as four fills."""
+    for bar in ((r.x, r.y, r.w, w), (r.x, r.bottom - w, r.w, w),
+                (r.x, r.y + w, w, r.h - 2 * w),
+                (r.right - w, r.y + w, w, r.h - 2 * w)):
+        # LOOK EXCEPTION picture: the original picture's rim, four bars
+        surface.fill(colour, bar)
 
 
 #: `_scene`'s covered pictures (a window shows one colony at a time; four

@@ -35,6 +35,8 @@ anchor, fitted to a native width). What is drawn and where it comes from:
 """
 
 
+import pygame
+
 from core.hestrings import printf
 from core.hud import blocks as hud
 from core.hud import hover as hud_hover
@@ -91,8 +93,28 @@ def draw(surface, screen, view, names):
 ROW_FILL = 0.75
 
 
+#: HD EXTENSION ui_polish: the system info's lines 12 % over the original's
+#: native size; a line on a row pitch (the weapon matrix, Beam Defense) keeps
+#: the pitch's fit, which stays under this, so rows never touch; the fit to
+#: the native width still shrinks a long word.
+TEXT_BOOST = 1.12
+
+
+#: The original's native sizes (before the colony page's ui_polish
+#: enlargement of `coldraw.NATIVE_TEXT`): a line on a row pitch stands on
+#: these, so the rows keep the gap the pitch gives them.
+PITCH_NATIVE = {"title": 12, "line": 7, "value": 9, "button": 9, "small": 7,
+                "number": 17}
+
+
+def pitch_font(layout, key):
+    """Window size of `key` at the original's native size."""
+    return max(nd.MIN_FONT, int(round(PITCH_NATIVE[key]
+                                      * nd.native_scale(layout))))
+
+
 def _t(surface, screen, words, x, y, w, key="value", role="value",
-       align="left", pitch=None):
+       align="left", pitch=None, boost=True):
     """`pitch`: the native row pitch this line sits on. HD EXTENSION
     `font_scale` (WO 356): the rows do not move with the text size, so
     above 1.0 the size is fitted to `ROW_FILL` of the pitch
@@ -100,12 +122,36 @@ def _t(surface, screen, words, x, y, w, key="value", role="value",
     size, as before."""
     size = None
     if pitch is not None:
-        base = coldraw.font(screen.layout, key)
+        base = pitch_font(screen.layout, key)
         size = textfit.fit_height_size(
             screen.style, base,
             int(pitch * nd.native_scale(screen.layout) * ROW_FILL))
-    return coldraw.text(surface, screen, words, x, y, w, key, role,
-                        align=align, size=size)
+    if not boost:
+        return coldraw.text(surface, screen, words, x, y, w, key, role,
+                            align=align, size=size)
+    # HD EXTENSION ui_polish: `coldraw.text` caps the size at the key's
+    # native font; the same line, cap raised by TEXT_BOOST
+    if not words:
+        return None
+    px, py = nd.point(screen.layout, x, y)
+    x0 = x - (w if align == "right" else w // 2 if align == "center" else 0)
+    wpx = nd.rect(screen.layout, (x0, y, x0 + w - 1, y)).w
+    # a line on a row pitch keeps the key's own size: the boost would eat
+    # the gap between rows (the pitch's gap rule, smoke 090zzzzzzzzj)
+    cap = (pitch_font(screen.layout, key) if pitch is not None else
+           int(round(coldraw.font(screen.layout, key) * TEXT_BOOST)))
+    return nd.blit_text(surface, screen.style, words, px, py, wpx,
+                        min(size or 10 ** 6, cap), hudtext.colour(role),
+                        align=align)
+
+
+def _num(surface, screen, words, right, y, w, pitch=geom.ROW_STEP):
+    """HD EXTENSION ui_polish: a number of the weapon matrix, right aligned
+    on a native edge so the digits of a column stand under each other (what
+    `tables.draw_number` does for a table; it sizes the digits by the cell's
+    height, which in these low rows gives smaller digits than the row's
+    names, so the line is the page's own `_t`, right aligned)."""
+    _t(surface, screen, words, right, y, w, align="right", pitch=pitch)
 
 
 def _name(surface, screen, name):
@@ -204,6 +250,37 @@ def _systems(surface, screen, d, names):
            pitch=pitch)
 
 
+#: HD EXTENSION ui_polish: a plus / minus button's height in native px,
+#: up from the field's 8 (a row is 13): a larger target, drawn AND hit as
+#: this one rect (`pm_rect`, used by `screen.handle_click` as well).
+PM_HEIGHT = 12
+
+
+def pm_rect(layout, native):
+    """The window rect of a plus / minus button: the field's native
+    rectangle grown to `PM_HEIGHT` about its middle."""
+    x0, y0, x1, y1 = native
+    mid = (y0 + y1) / 2
+    return nd.rect(layout, (x0, int(round(mid - PM_HEIGHT / 2)), x1,
+                            int(round(mid + PM_HEIGHT / 2))))
+
+
+def _pm_sign(surface, screen, r, word, state):
+    """HD EXTENSION ui_polish: the sign in a plus / minus button, drawn as
+    two bars (no font glyph is as wide as the button) in the label colour,
+    dimmed when the button is dull; it is the drawn rect `r` that is hit."""
+    col = hudtext.colour("label")[:3]
+    if state == "disabled":
+        col = tuple(c // 2 for c in col)
+    arm = max(3, int(r.h * 0.26))
+    t = max(2, int(r.h * 0.12))
+    cx, cy = r.center
+    # LOOK EXCEPTION marking: the plus and minus glyph bars, drawn in the label colour (not a panel or field)
+    pygame.draw.rect(surface, col, (cx - arm, cy - t // 2, 2 * arm, t))
+    if word == "+":
+        pygame.draw.rect(surface, col, (cx - t // 2, cy - arm, t, 2 * arm))
+
+
 def _weapons(surface, screen, view, names):
     h = names.h
     head_h = max(14, int(nd.rect(screen.layout, (0, 0, 0, 12)).h))
@@ -218,7 +295,7 @@ def _weapons(surface, screen, view, names):
         sdmockup.blit_glyph(surface, screen, key, h(sid), x,
                             geom.WEAPON_HEAD_Y, 0x50, head_h)
         _t(surface, screen, h(sid), x, geom.WEAPON_HEAD_Y, 0x50, "value",
-           "label")
+           "label", boost=False)
     cols = geom.WEAPON_COLS
     for row, (slot, w) in enumerate(view.weapon_rows()):
         y = geom.WEAPON_TEXT_Y0 + row * geom.ROW_STEP
@@ -231,14 +308,14 @@ def _weapons(surface, screen, view, names):
            align="right", pitch=geom.ROW_STEP)
         _t(surface, screen, name, cols["name"], y, 0x90,
            pitch=geom.ROW_STEP)
-        _t(surface, screen, w["damage"], cols["damage"], y, 0x40,
-           align="center", pitch=geom.ROW_STEP)
-        _t(surface, screen, names.arc(w["arc"]), cols["arc"], y, 0x2E,
-           align="center", pitch=geom.ROW_STEP)
-        _t(surface, screen, per(w["cost"]), cols["cost"], y, 0x28,
-           align="center", pitch=geom.ROW_STEP)
-        _t(surface, screen, per(w["space"]), cols["space"], y, 0x28,
-           align="center", pitch=geom.ROW_STEP)
+        # HD EXTENSION ui_polish: the four numeric columns right aligned
+        # on one edge each, 0x14 right of the original's centre anchor
+        _num(surface, screen, w["damage"], cols["damage"] + 0x18, y, 0x40)
+        _num(surface, screen, names.arc(w["arc"]), cols["arc"] + 0x14, y,
+             0x2E)
+        _num(surface, screen, per(w["cost"]), cols["cost"] + 0x10, y, 0x28)
+        _num(surface, screen, per(w["space"]), cols["space"] + 0x10, y,
+             0x28)
         _t(surface, screen, w["mods_text"], cols["mods"], y, 0x90,
            align="center", pitch=geom.ROW_STEP)
     for row in range(len(view.weapon_rows())):
@@ -256,11 +333,11 @@ def _weapons(surface, screen, view, names):
                 continue
             native = (f.x, f.y, f.x_end, f.y_end) if f is not None else \
                 (x, y, x + 10, y + 8)
-            r = nd.rect(screen.layout, native)
-            hud.small_button(surface, r, screen.layout.scale,
-                             hud_hover.pointer_state(r)
-                             if f is not None else "disabled", word,
-                             style_renderer=screen.style)
+            r = pm_rect(screen.layout, native)
+            state = hud_hover.pointer_state(r) if f is not None \
+                else "disabled"
+            hud.small_button(surface, r, screen.layout.scale, state)
+            _pm_sign(surface, screen, r, word, state)
 
 
 def _specials(surface, screen, view, names):
@@ -269,7 +346,7 @@ def _specials(surface, screen, view, names):
         sdmockup.blit_glyph(surface, screen, key, names.h(sid), x,
                             geom.SPECIAL_HEAD_Y, 0x90, head_h)
         _t(surface, screen, names.h(sid), x, geom.SPECIAL_HEAD_Y, 0x90,
-           "value", "label")
+           "value", "label", boost=False)
     for row, (_slot, sp) in enumerate(view.specials()):
         y = geom.SPECIAL_TEXT_Y0 + row * geom.ROW_STEP
         sdmockup.rule(surface, screen, geom.SPECIAL_ROW_Y0 + (row + 1)
@@ -289,8 +366,11 @@ def _bottom(surface, screen, view, names):
              d["printed_cost"]),
             (geom.AVAIL_LABEL_X, geom.AVAIL_RIGHT, names.h(0x63),
              d["printed_space_available"])):
+        # HD EXTENSION ui_polish: the two figures a design is judged by
+        # stand one size up (the title's), the words as labels
         _t(surface, screen, label, label_x, y, 0x80, "value", "label")
-        _t(surface, screen, str(value), right, y, 0x40, align="right")
+        _t(surface, screen, str(value), right, y - 1, 0x40, "title",
+           "value", align="right", boost=False)
     cancel = sdwire.live_field(view.fields, geom.CANCEL)
     size = (cancel.x_end - cancel.x, cancel.y_end - cancel.y) \
         if cancel is not None else (69, 22)
@@ -305,4 +385,7 @@ def _bottom(surface, screen, view, names):
                          hud_hover.pointer_state(r),
                          screen.word(key),
                          icon=sdmockup.BUTTON_GLYPHS.get(key),
-                         style_renderer=screen.style)
+                         style_renderer=screen.style,
+                         # HD EXTENSION ui_polish: BUILD is the page's
+                         # primary action
+                         primary=key == "build")

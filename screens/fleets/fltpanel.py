@@ -499,6 +499,13 @@ def draw_panel(surface, screen, lines, words=None):
         draw_paragraph(surface, screen, lines, words)
         return
     rect = panel_text_rect(screen)
+    if rect is not None and not lines and words and words.get("panel_empty"):
+        # INVENTION ui_polish `panel_empty`: an empty data panel says so
+        # (layout.json words) instead of a blank box
+        from core.hud.empty import empty_state
+        empty_state(surface, rect, words["panel_empty"], screen.layout.scale,
+                    screen.style)
+        return
     if rect is None or not lines:
         return
     # TWO COLUMNS WHEN THE CONTENT KNOWS IT HAS TWO. A `Panel` carries

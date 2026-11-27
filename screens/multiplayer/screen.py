@@ -181,33 +181,63 @@ class MultiplayerScreen(ScreenBase):
         bw, bh = int(REF_BUTTON[0] * s), int(REF_BUTTON[1] * s)
         gap = int(REF_GAP * s)
         self._caption(surface, panel, s)
-        halves = shell.split(shell.inner(panel, L), L, [1.0, 1.0])
-        y = panel.y + int(50 * s)
+        # HD EXTENSION ui_polish: the two columns were a panel width apart
+        # with nothing between them. They are now two grouped boxes, each
+        # with a heading, set close to the middle with a connector from the
+        # game type to the actions (the type decides what the actions do):
+        # the empty area shrinks, no function is added.
+        pad = int(30 * s)
+        head = int(44 * s)
+        link = int(150 * s)
+        group_w = bw + 2 * pad
         # DEVIATION `comm_info_v1_only` (work order 437 F1): v2 has no COMM
         # INFO (`field_id_setup = -1000`), so its slot is not drawn there
         v2 = layout.generation() >= 2
         actions = ("start", "load", "join") if v2 else \
             ("start", "load", "join", "comm")
-        for half, keys, kind in ((halves[0], ("network", "online", "hotseat"),
-                                  "toggle"),
-                                 (halves[1], actions, "slant")):
-            x = half.centerx - bw // 2
+        group_h = head + len(actions) * bh + (len(actions) - 1) * gap + 2 * pad
+        left_x = panel.centerx - (2 * group_w + link) // 2
+        top = panel.y + max(int(60 * s), (panel.h - int(204 * s) - group_h) // 2)
+        groups = ((left_x, ("network", "online", "hotseat"), "toggle",
+                   "group_type"),
+                  (left_x + group_w + link, actions, "slant",
+                   "group_actions"))
+        boxes = {}
+        for gx, keys, kind, wkey in groups:
+            boxes[wkey] = pygame.Rect(gx, top, group_w, group_h)
+            hud.panel(surface, boxes[wkey], s, dense=True)
+            title = self.words(wkey)
+            if title and title != wkey.upper():
+                t = hudtext.render(self.style, title, "button", int(54 * s),
+                                   colour_=hudtext.colour("sub"))
+                surface.blit(t, (gx + pad, top + pad // 2))
+            y = top + head + pad // 2
             for i, key in enumerate(keys):
-                r = pygame.Rect(x, y + i * (bh + gap), bw, bh)
+                r = pygame.Rect(gx + pad, y + i * (bh + gap), bw, bh)
                 self._button(surface, key, r, btns.get(key),
                              lit=key == chosen, kind=kind)
+        # the connector: a line with an arrowhead, type -> actions
+        ly = top + group_h // 2
+        x0 = left_x + group_w + int(14 * s)
+        x1 = left_x + group_w + link - int(24 * s)
+        col = hudtext.colour("sub")[:3]
+        pygame.draw.line(surface, col, (x0, ly), (x1, ly), max(2, int(2 * s)))
+        ah = int(10 * s)
+        # LOOK EXCEPTION marking: the connector's arrowhead, a glyph of the
+        # group link in the HUD's sub text colour (ui_polish)
+        pygame.draw.polygon(surface, col, [(x1 + 2 * ah, ly),
+                                           (x1, ly - ah), (x1, ly + ah)])
         if v2 and chosen == "network":
             # the first radio is the direct endpoint on v2: say where it is
             # set, since no dialog asks for it (HD EXTENSION `online_note`)
             note = self.words("online_note")
-            r = pygame.Rect(halves[1].centerx - bw // 2,
-                            y + len(actions) * (bh + gap), bw, 2 * bh)
-            lines = textwrap.wrap(note, 26)
-            for k, line in enumerate(lines[:3]):
+            grp = boxes["group_actions"]
+            for k, line in enumerate(textwrap.wrap(note, 44)[:3]):
                 t = hudtext.render(self.style, line, "button", int(34 * s),
                                    colour_=hudtext.colour("sub"))
-                surface.blit(t, (r.centerx - t.get_width() // 2,
-                                 r.y + k * (t.get_height() + int(4 * s))))
+                surface.blit(t, (grp.centerx - t.get_width() // 2,
+                                 grp.bottom + int(20 * s)
+                                 + k * (t.get_height() + int(4 * s))))
 
     def _caption(self, surface, panel, s):
         """HD EXTENSION `setup_caption` (Data's mockup, 21 November 2026): a

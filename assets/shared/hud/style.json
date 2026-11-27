@@ -440,6 +440,28 @@
       "width_frac": 0.5,
       "_note": "the thumb is half the scroll column, centred, as the colony mockup draws it"
     },
+    "polish": {
+      "_note": "UI polish branch ui-polish (27 Nov 2026, Data): HD EXTENSION, chosen not measured, Data's to change. glow_scale thins every outer glow (the brief: 20-30 % weaker; 0.75), body_text_boost enlarges the HUD's body roles (label, value, sub) by 15 %, idle_underline dims a button's glowing underline while it is only normal, active_edge_boost makes SELECTED a thicker edge than hover (hover and selected must not be mistaken), header_rule is the line under a table header in edge widths, primary_words are the shell buttons that close a screen with a decision and wear the lit edge.",
+      "glow_scale": 0.75,
+      "body_text_boost": 1.15,
+      "body_roles": [
+        "label",
+        "value",
+        "sub"
+      ],
+      "idle_underline": 0.55,
+      "active_edge_boost": 1.7,
+      "header_rule": 1.6,
+      "primary_words": [
+        "accept",
+        "next",
+        "build",
+        "done",
+        "ok",
+        "start",
+        "hire"
+      ]
+    },
     "text_min_px": 9,
     "_text_note": "text sizes come from measured cap-height fractions (`measured.text.*.cap`) times the box's height; below 9 device px Aldrich stops being legible, so that is the floor.",
     "background_placeholder": [

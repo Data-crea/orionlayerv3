@@ -4,6 +4,8 @@
     "setup_title": "MULTI-PLAYER GAME SET UP",
     "setup_caption": "Multiplayer Setup",
     "setup_hint": "Hot seat and network game options.",
+    "group_type": "GAME TYPE",
+    "group_actions": "GAME",
     "network": "NETWORK",
     "online": "ONLINE",
     "hotseat": "HOTSEAT",

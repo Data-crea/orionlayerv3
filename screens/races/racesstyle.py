@@ -11,6 +11,7 @@ content changes.
 import pygame
 
 from core.hud import blocks as hud
+from core.hud import text as hudtext
 
 #: The information field: left to right, nearly the same blue-black, laid
 #: TRANSLUCENT over the shared field (`hud.field`) so the panel's glass
@@ -27,6 +28,34 @@ HEADER_LINE = (176, 140, 70)
 GOLD = (214, 172, 84)
 
 _fields = {}
+
+
+def state_ink(state):
+    """HD EXTENSION ui_polish: one ink per button state for the mission
+    row and the action buttons (before: the two drew their own dimming):
+    active brighter than normal, disabled half."""
+    base = hudtext.colour("button")
+    if state == "disabled":
+        return tuple(v // 2 for v in base)
+    if state == "active":
+        return tuple(min(255, v + (255 - v) // 2) for v in base)
+    return base
+
+
+def treaty_edge(surface, rect, colour, treaty, scale):
+    """HD EXTENSION ui_polish: the treaty field's state as an edge, apart
+    from the words: a bar on the left in the treaty's colour (No Treaty
+    dim, war and total war full), and a thin outline for war. Brightness
+    climbs with the treaty's weight; NO CONTACT has none of it."""
+    rect = pygame.Rect(rect)
+    w = max(3, int(round(4 * scale)))
+    k = 0.55 if treaty == 0 else 1.0
+    col = tuple(int(v * k) for v in colour)
+    # LOOK EXCEPTION data: the treaty state in its semantic colour (bar)
+    pygame.draw.rect(surface, col, (rect.x, rect.y, w, rect.h))
+    if treaty >= 4:
+        # LOOK EXCEPTION data: the war outline in the treaty colour
+        pygame.draw.rect(surface, col, rect, max(1, int(round(scale))))
 
 
 def info_field(surface, rect, scale, inset=0):

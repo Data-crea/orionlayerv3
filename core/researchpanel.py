@@ -28,6 +28,7 @@ import pygame
 
 from core.hud import blocks as hud
 from core.hud import glyphs
+from core.hud import style as hudstyle
 
 from core import lang
 from core import palette
@@ -131,6 +132,11 @@ GROUND = (9, 13, 18)
 #: technology names (half `BOLD`: one device px, where the names take two
 #: at 4K), so the names stand out over them.
 ROW_FONT = 14
+#: HD EXTENSION ui_polish: the decision's words stand larger -- the
+#: technology rows stay 14 (Data's band-centring rule, check 080k, fails at 15 and 16), the field name 19 -> 21, the cost
+#: 14 -> 17 and in the lit cost colour, the category label stays 14.
+NAME_FONT = 21
+COST_FONT = 17
 ROW_BOLD = 0.2
 ROW_INDENT = 18
 ROW_SHIFT = 2
@@ -386,7 +392,7 @@ def word_rects(layout, style, entry, words, names):
         name_x, name_y, name_w = name_anchor(entry)
         with _game():
             size = _fit(style, name, geom_mod.window_width(
-                name_x, name_y, name_w, layout), layout.font_size(19))
+                name_x, name_y, name_w, layout), layout.font_size(NAME_FONT))
             surf = style.render_text(name, size, (255, 255, 255))
         out.append(surf.get_rect(topleft=geom_mod.window_point(
             (name_x, name_y), layout)))
@@ -469,7 +475,7 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
     cost_of = words.get("cost")
     cost = cost_of(entry) if cost_of else None
     if cost:
-        size = layout.font_size(14)
+        size = layout.font_size(COST_FONT)
         surf = shadowed(
             style, cost, size,
             col("field_current", (250, 226, 150)) if is_current
@@ -485,7 +491,7 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
                names.field_name(entry.field) if names else None,
                geom_mod.window_point((name_x, name_y), layout),
                geom_mod.window_width(name_x, name_y, name_w, layout),
-               layout.font_size(19),
+               layout.font_size(NAME_FONT),
                col("field_current", (250, 226, 150)) if is_current
                else col("field", _ink(228, 234, 242, 206, 212, 224)), layout.scale)
 
@@ -510,6 +516,14 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
             shade = pygame.Surface(band.size, pygame.SRCALPHA)
             shade.fill(col("hover", (70, 104, 168, 90)))
             surface.blit(shade, band.topleft)
+            # HD EXTENSION ui_polish: the hovered row also gets a lit
+            # left bar and a thin rim, so it is told from a plain row
+            # by shape and not by a faint fill alone
+            lit = tuple(hudstyle.get().colour("field.on_edge"))[:3]
+            bar = max(3, int(3 * layout.scale))
+            pygame.draw.rect(surface, lit, (band.x, band.y, bar, band.h))
+            pygame.draw.rect(surface, lit, band, max(1, int(layout.scale)),
+                             border_radius=max(2, int(2 * layout.scale)))
         _blit_text(surface, style, text,
                    geom_mod.window_point((label_x, label_y), layout),
                    width, size,

@@ -357,6 +357,19 @@ def render(surface, rows, area, cfg, layout, style, first=0,
         *listgrid.row_palette()[:3])
     listgrid.draw_cell_plates(surface, _bands, cols, _skip, style, scale,
                               listgrid.row_palette()[3])
+    # HD EXTENSION ui_polish: the selected colony also wears a lit bar on
+    # the row's left edge (the HUD table's selected-row mark), so it is
+    # found at a glance in a striped list.
+    _span = listgrid.plated_span(cols, _skip)
+    if _span is not None and scanned is not None:
+        from core.hud import style as _hs
+        _bar = max(3, int(4 * scale))
+        for _band, (_by, _bh) in enumerate(_bands):
+            _li = first + _band
+            if _li < len(rows) and rows[_li]["index"] == scanned:
+                # LOOK EXCEPTION marking: the selected row's lit bar
+                pygame.draw.rect(surface, _hs.get().colour("field.on_edge"),
+                                 (_span[0], _by, _bar, _bh))
 
     window = rows[first:]
     for row, (y, row_h) in zip(window,
@@ -541,14 +554,18 @@ def _draw_name_block(surface, row, x, y, name_w, row_h, cfg,
         step = icon.get_width() + icon_gap
         left += step
         room = max(1, room - step)
-    colour = ROW_NAME if scanned else ROW_NAME_DIM
+    # HD EXTENSION ui_polish: table values at higher contrast - the unselected
+    # name and the detail line are lifted toward white; the selected colony's
+    # name is full white so it stands out of the stripe.
+    colour = ROW_NAME_LIT if scanned else _lift(ROW_NAME_DIM, 0.4)
     with lang.verbatim():       # the planet's name is the game's (WO 408)
         lines = [(style.render_text(
             _fit(row["name"], style, name_px, room, cfg), name_px, colour),
             0)]
     detail = _detail_text(row, cfg)
     if detail:
-        lines.append((style.render_text(detail, small_px, DETAIL_COLOR),
+        lines.append((style.render_text(detail, small_px,
+                                        DETAIL_LIT),
                       int(cfg.get("detail_gap", 2) * (small_px / 15.0))))
 
     block_h = sum(s.get_height() + gap for s, gap in lines)
@@ -560,6 +577,16 @@ def _draw_name_block(surface, row, x, y, name_w, row_h, cfg,
         surface.blit(surf, (left, top))
         top += surf.get_height()
     surface.set_clip(prev_clip)
+
+
+def _lift(colour, share):
+    """HD EXTENSION ui_polish: `colour` moved `share` of the way to white."""
+    return tuple(int(c) + int((255 - int(c)) * share) for c in colour[:3])
+
+
+# The scanned colony's name as drawn (what a pixel probe finds).
+ROW_NAME_LIT = _lift(ROW_NAME, 0.45)
+DETAIL_LIT = _lift(DETAIL_COLOR, 0.4)
 
 
 def _fit(text, style, px, room, cfg):

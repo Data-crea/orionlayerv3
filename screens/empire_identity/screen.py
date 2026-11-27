@@ -241,6 +241,7 @@ class EmpireIdentityScreen(ScreenBase):
             style = self.box_style("preview_image")
             render_image_box(surface, L, self._homeworld, ir, style,
                              self._img_cache)
+            self._tone_landscape(surface, pygame.Rect(L.rect(ir)))
         if pr:
             draw_thin_box(surface, L, pr, fill=False)
         hr = self.box_rect("preview_header")
@@ -286,6 +287,25 @@ class EmpireIdentityScreen(ScreenBase):
             self._chain.waited,
             labels.get("busy_elapsed", "({s} s)"),
             backdrop=self._bg_scaled)
+
+    #: HD EXTENSION ui_polish: the landscape's warm sunset fought the blue
+    #: UI; a navy veil (draw-time only, the asset is untouched) darkens and
+    #: pulls it toward the UI colours, ramping in from the left so the
+    #: picture's own fade into the panel keeps no edge.
+    TONE = ((12, 20, 42), 120)       # navy veil colour, peak alpha
+
+    def _tone_landscape(self, surface, rect):
+        key = (rect.w, rect.h)
+        veil = getattr(self, "_tone_cache", None)
+        if veil is None or veil[0] != key:
+            surf = pygame.Surface(key, pygame.SRCALPHA)
+            ramp = max(1, int(rect.w * 0.25))
+            col, peak = self.TONE
+            for x in range(rect.w):
+                a = peak * min(1.0, x / ramp)
+                pygame.draw.line(surf, (*col, int(a)), (x, 0), (x, rect.h))
+            veil = self._tone_cache = (key, surf)
+        surface.blit(veil[1], rect.topleft)
 
     def _render_preview_text(self, surface, L, labels):
         tr = self.box_rect("preview_text")

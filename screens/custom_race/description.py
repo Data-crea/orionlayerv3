@@ -21,7 +21,8 @@ COL_HIGHLIGHT = _c("highlight",    (100, 210, 140))
 COL_KEYWORD  = _c("keyword",       (140, 185, 240))
 
 HEAD_FONT = 26
-BODY_FONT = 18
+# HD EXTENSION ui_polish: body 18 -> 20, matches the larger trait text.
+BODY_FONT = 20
 LINE_GAP = 14
 PANEL_INSET = 22
 HEAD_GAP = 28

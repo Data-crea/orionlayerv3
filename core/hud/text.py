@@ -38,6 +38,10 @@ def size_for(style_renderer, role, box_h, scale=1.0):
     """Font px for `role` in a box `box_h` device px tall."""
     st = hudstyle.get()
     cap = float(st.get(f"text.{role}.cap")) * box_h * scale
+    if role in st.get("polish.body_roles"):
+        # UI polish, HD EXTENSION: body words (label, value, sub) 15 %
+        # larger; titles, buttons and actions keep their measured size.
+        cap *= float(st.get("polish.body_text_boost"))
     px = cap / cap_ratio(style_renderer)
     return max(int(st.get("text_min_px")), int(round(px)))
 

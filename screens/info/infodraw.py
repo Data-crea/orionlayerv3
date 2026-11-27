@@ -47,6 +47,21 @@ BAR_COLOURS = ((228, 152, 0), (143, 143, 143), (133, 12, 12),
                (123, 0, 143), (175, 175, 0), (0, 0, 207), (12, 125, 12))
 
 
+#: HD EXTENSION ui_polish: the pure flat primaries sat on the dark glass like
+#: stickers; each bar colour is mixed 14 % toward the panel's blue so the
+#: bars belong to the screen. The hue stays, so the SEMANTIC colour per
+#: expense (above) is still the one the player knows.
+_PANEL_BLUE, _MIX = (24, 52, 96), 0.14
+SOFT_COLOURS = tuple(tuple(int(c * (1 - _MIX) + b * _MIX)
+                           for c, b in zip(col, _PANEL_BLUE))
+                     for col in BAR_COLOURS)
+
+
+def bar_edge(colour):
+    """HD EXTENSION ui_polish: the lighter rim of a bar or legend row."""
+    return tuple(min(255, int(c * 0.6 + 255 * 0.4)) for c in colour)
+
+
 #: The text on a legend bar: the darker or the lighter of two tones,
 #: whichever stands at the higher contrast on the bar's colour (WCAG; every
 #: bar clears 4.5:1, the word floor of decision 94). HD EXTENSION
@@ -152,17 +167,21 @@ def draw_chart(surface, screen, player):
         r = R(screen, (bx, top, bx + geom.BAR_W - 1, geom.BAR_BOTTOM))
         if r.h > 0:
             # LOOK EXCEPTION data: an expense's bar, one colour per expense
-            pygame.draw.rect(surface, BAR_COLOURS[k], r)
+            pygame.draw.rect(surface, SOFT_COLOURS[k], r)
+            pygame.draw.rect(surface, bar_edge(SOFT_COLOURS[k]), r, 1)
     net_text = pages.stat(T("info.chart.net_income", ""), net)
     x, y = geom.NET_AT
     infobox.line(surface, screen, net_text, R(screen, (x - 90, y - 7, x + 90,
                                                        y + 7)),
-                 px(screen, "status"), RED if net < 0 else NORMAL, "center")
+                 # HD EXTENSION ui_polish: the net income larger
+                 int(px(screen, "status") * 1.2), RED if net < 0 else HIGH,
+                 "center")
     for (x, y), key in ((geom.INCOME_HEAD_AT, "info.chart.income"),
                         (geom.MAINT_HEAD_AT, "info.chart.maintenance")):
         infobox.line(surface, screen, T(key, "") or "",
-                     R(screen, (x - 40, y - 5, x + 40, y + 5)),
-                     px(screen, "note"), NORMAL, "center")
+                     R(screen, (x - 56, y - 7, x + 56, y + 7)),
+                     # HD EXTENSION ui_polish: the two headings larger
+                     int(px(screen, "note") * 1.1), HIGH, "center")
     x0, y0 = geom.LABEL_AT
     w = geom.LABEL_SIZE[0]
     names = ("income", "buildings", "freighters", "ships", "spies",
@@ -175,13 +194,14 @@ def draw_chart(surface, screen, player):
         # overlap by their shading, flat fills would show the overlap
         r = R(screen, (x0, y, x0 + w - 1, y + geom.LABEL_STEP - 2))
         # LOOK EXCEPTION data: an expense's bar, one colour per expense
-        pygame.draw.rect(surface, BAR_COLOURS[k], r)
+        pygame.draw.rect(surface, SOFT_COLOURS[k], r)
+        pygame.draw.rect(surface, bar_edge(SOFT_COLOURS[k]), r, 1)
         # HD EXTENSION `legend_columns` (Data, 30 October 2026): the numbers
         # stand right-aligned in one column and the words left-aligned in
         # the next, so the rows read as a table (the original's proportional
         # text left the digits and words ragged).
-        tone = bar_text(BAR_COLOURS[k])
-        size = px(screen, "status")
+        tone = bar_text(SOFT_COLOURS[k])
+        size = int(px(screen, "status") * 1.12)   # ui_polish: larger legend
         infobox.line(surface, screen, number,
                      R(screen, (x0 + 4, y, x0 + LEGEND_NUMBER_W, y + geom.LABEL_STEP - 2)),
                      size, tone, "right")
@@ -441,19 +461,24 @@ def draw_graph(surface, screen, graph, order, stardate):
     axis = hudtext.colour("button")
     P = lambda x, y: nd.point(layout, x, y)
     w = max(1, int(nd.native_scale(layout)))
-    pygame.draw.line(surface, axis, P(232, 390), P(588, 390), w)
-    pygame.draw.line(surface, axis, P(237, 140), P(237, 396), w)
+    # HD EXTENSION ui_polish: curves about 2.2 times and axes 1.5 times as
+    # bold, so a line reads at a glance on the dark graph.
+    cw = max(3, int(round(w * 2.2)))
+    aw = max(2, int(round(w * 1.5)))
+    pygame.draw.line(surface, axis, P(232, 390), P(588, 390), aw)
+    pygame.draw.line(surface, axis, P(237, 140), P(237, 396), aw)
+    label_px = int(px(screen, "cost") * 1.25)  # ui_polish: larger labels
     language = lang.engine_language_number()
     for k, label in enumerate(pages.x_labels(stardate, language)):
         x = 239 + 50 * k
-        infobox.line(surface, screen, label, R(screen, (x - 24, 396, x + 24,
-                                                        408)),
-                     px(screen, "cost"), NORMAL, "center")
+        infobox.line(surface, screen, label, R(screen, (x - 25, 396, x + 25,
+                                                        410)),
+                     label_px, HIGH, "center")
     if graph is None:
         return
     scale, step, curves = graph
-    infobox.line(surface, screen, str(scale), R(screen, (240, 132, 300, 144)),
-                 px(screen, "cost"), NORMAL)
+    infobox.line(surface, screen, str(scale), R(screen, (242, 130, 310, 145)),
+                 label_px, HIGH)
     # THE SHADOW IS THE BACKGROUND'S OWN DARK TONE — work order 196 G. The
     # original's shadow is palette 0xB1 one pixel down-right
     # (info.cpp:1339-1340), measured on its frame as (8, 28, 8): exactly the
@@ -470,5 +495,5 @@ def draw_graph(surface, screen, graph, order, stardate):
         colour = player_colour(screen._players[p])
         line = [P(0xEE + step * t, 390 - v) for t, v in enumerate(pts)]
         pygame.draw.lines(surface, shade, False,
-                          [(x + w, y + w) for x, y in line], w)
-        pygame.draw.lines(surface, colour, False, line, w)
+                          [(x + w, y + w) for x, y in line], cw)
+        pygame.draw.lines(surface, colour, False, line, cw)

@@ -176,9 +176,10 @@ def hit(rect, x, y):
 def draw_button(surface, rect, layout, label, style, state="normal"):
     """A shell button: the slanted button, its word in capitals and NO icon
     (decision 91 — the glyphs read as grey placeholder squares)."""
+    primary = label.strip().lower() in hudstyle.get().get("polish.primary_words")
     hud.slant_button(surface, rect, layout.scale,
                      _pointer(rect, state), label.upper(),
-                     icon=None, style_renderer=style)
+                     icon=None, style_renderer=style, primary=primary)
 
 
 def _pointer(rect, state):

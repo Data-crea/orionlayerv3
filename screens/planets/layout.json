@@ -14,8 +14,8 @@
       "scroll": 0
     },
     "_columns_note": "Shares of the header/rows width, laid out by core.listgrid.column_rects; the last entry is an absolute width and is 0 because the scroll column is its own box. Five columns in the original's order (plntsum.cpp:57-195 print at native x 61, 140, 217, 311, 386).",
-    "upper_font": 22,
-    "lower_font": 16,
+    "upper_font": 25,
+    "lower_font": 20,
     "disc_share": 0.72,
     "_disc_note": "The planet disc in the name cell, as a fraction of the band. The original draws a rotating planet per row (Draw_Rotating_Planets_, plntsum.cpp:694-726, _p_rotating_planet[climate * 5 + size]); HD draws the colony screen's still disc for the climate - DEVIATION: no rotation and no size variant, the same art the colony list uses.",
     "_hd_extension_fills": "HD EXTENSION: the A/B row fills and the selected-row fill are the colony list's (decision 57), drawn through core.listgrid with the palette's one home under colony_summary. The original's list has no row backgrounds.",

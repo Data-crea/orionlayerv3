@@ -43,9 +43,11 @@ HEADER_H = 32       # "CHOOSE YOUR RACE" header height
 TITLE_FONT = 34
 SUBTITLE_FONT = 19
 BODY_FONT = 19
-HEADING_FONT = 16
-TRAIT_FONT = 19
-NAME_FONT = 16
+# HD EXTENSION ui_polish: traits are the deciding information, so their
+# text and heading grow (19 -> 21, 16 -> 19); grid names 16 -> 18.
+HEADING_FONT = 19
+TRAIT_FONT = 21
+NAME_FONT = 18
 
 
 def grid_cell_rect(grid_rect, index):
@@ -139,6 +141,17 @@ def render_race_grid(surface, L, style, races, selected_id, rect,
         nx = sx + (sw - n_surf.get_width()) // 2
         ny = sy + port_h + (name_sh - n_surf.get_height()) // 2
         surface.blit(n_surf, (nx, ny))
+        if selected and not is_custom:
+            _name_underline(surface, n_surf, nx, ny, L.scale)
+
+
+def _name_underline(surface, name_surf, x, y, scale):
+    """HD EXTENSION ui_polish: the chosen race's name is underlined in the
+    frame's gold, so the choice reads without the frame."""
+    uy = y + name_surf.get_height() + max(1, int(scale))
+    # LOOK EXCEPTION marking: the chosen race's gold, as its frame (ui_polish)
+    pygame.draw.line(surface, COL_GOLD, (x, uy), (x + name_surf.get_width(), uy),
+                     max(2, int(2 * scale)))
 
 
 def _gold_frame(surface, rect, scale):

@@ -86,7 +86,9 @@ class NewGameScreen(ScreenBase):
                     "tech_level", "toggles")
     #: Word sizes in reference px — what the v2 sizes (36, 38, 32) came
     #: to at 1920x1080 through the cover scale.
-    TITLE_PX, LABEL_PX, TOGGLE_PX = 26, 28, 23
+    # HD EXTENSION ui_polish: the chosen value 28 -> 34 and the switch words
+    # 23 -> 26, so the current setting is the loudest word of its panel.
+    TITLE_PX, LABEL_PX, TOGGLE_PX = 26, 34, 26
     #: The switch's box, likewise (the v2 icon_size 80 at 1920x1080).
     TOGGLE_BOX_PX = 60
 
@@ -255,7 +257,9 @@ class NewGameScreen(ScreenBase):
             panel, pic, ty, ly = self._shell_slot(cat)
             # The outline UNDER the picture, just outside it: the picture
             # stays its source pixel for pixel (172's rule, check 006f).
-            hud.outline(surface, pic.inflate(4, 4), L.scale)
+            # HD EXTENSION ui_polish: the shown picture IS the chosen
+            # value, so its edge is the lit (selected) one.
+            hud.outline(surface, pic.inflate(4, 4), L.scale, lit=True)
             img = self.setting_picture(cat)
             if img is not None:
                 surface.blit(img, pic)
@@ -266,6 +270,13 @@ class NewGameScreen(ScreenBase):
             label = self._labels.get(cat, "")
             if label:
                 t = lfont.render(label, True, LABEL_COLOR)
+                # HD EXTENSION ui_polish: the value sits on a lit field,
+                # the HUD's 'on' state, as the selected entry of the panel.
+                plate = pygame.Rect(0, 0, max(t.get_width() * 1.5,
+                                              pic.w // 2),
+                                    t.get_height() + 6 * L.scale)
+                plate.center = (panel.centerx, ly + t.get_height() // 2)
+                hud.field(surface, plate, L.scale, on=True)
                 surface.blit(t, (panel.centerx - t.get_width() // 2, ly))
         t = self._cfg.get("toggles", {})
         font = self.style.get_font(L.font_size(self.TOGGLE_PX))
@@ -273,8 +284,11 @@ class NewGameScreen(ScreenBase):
             row, box = self._shell_toggle(i)
             hud.checkbox(surface, box, L.scale,
                          self._toggle_states.get(name, False))
+            on = self._toggle_states.get(name, False)
+            # HD EXTENSION ui_polish: an off switch's word is dimmed, an
+            # on switch's lit, so state reads from the text too.
             w = font.render(t.get("labels", {}).get(name, name).upper(),
-                            True, TOGGLE_LABEL_COLOR)
+                            True, LABEL_COLOR if on else (112, 128, 156))
             surface.blit(w, (box.right + box.w // 2,
                              row.centery - w.get_height() // 2))
 

@@ -35,8 +35,9 @@ def history(screen, surface, me):
         with lang.verbatim():       # the race's name is the game's (WO 408)
             infodraw.infobox.line(
                 surface, screen, screen._players[p].race_name,
-                infodraw.R(screen, (x, y, x + max(gap, 120) - 8, y + 14)),
-                infodraw.px(screen, "skill"), colour)
+                infodraw.R(screen, (x, y, x + max(gap, 120) - 8, y + 17)),
+                # HD EXTENSION ui_polish: legend names larger
+                int(infodraw.px(screen, "skill") * 1.15), colour)
         y += 19
         if k in (2, 5):
             x, y = x + gap, 64

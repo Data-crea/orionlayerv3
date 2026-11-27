@@ -284,12 +284,36 @@ def caption_lines(screen, slot):
 def draw_empty(surface, screen, slots):
     """The caption over every empty row's picture (`slots` as in
     `draw_frame_boxes`); nothing where the row has no picture."""
-    if slots is None or ldrpics.source("slot_empty") is None:
+    if slots is None:
+        return
+    if ldrpics.source("slot_empty") is None:
+        _draw_empty_plain(surface, screen, slots)
         return
     for i in range(geom.ROWS):
         if slots.get(i) is None:
             for surf, at in caption_lines(screen, i)[0]:
                 surface.blit(surf, at)
+
+
+def _draw_empty_plain(surface, screen, slots):
+    """HD EXTENSION ui_polish: without the player's empty-slot picture an
+    empty row was a blank box; it now carries the caption's title (the
+    same words, `ldrtexts`) in the HUD's empty state. Not in hire mode,
+    as the caption is not."""
+    from core import modtexts
+    from core.hud.empty import empty_state
+    view = getattr(screen, "_view", None)
+    if view is not None and view.hire_mode:
+        return
+    tab = "colony" if view is not None and \
+        view.view == geom.VIEW_COLONY else "ship"
+    words = modtexts.text(f"leaders.empty.{tab}.title") or ""
+    hint = modtexts.text(f"leaders.empty.{tab}.hint") or ""
+    for i in range(geom.ROWS):
+        if slots.get(i) is None:
+            empty_state(surface, nativedraw.rect(screen.layout, row_box(i)),
+                        f"{words}. {hint}" if hint else words,
+                        screen.layout.scale, screen.style)
 
 
 # ── The rows ──────────────────────────────────────────────
@@ -714,12 +738,27 @@ def draw_button(surface, screen, art, name, frame=0, dull=False,
     colour = hudtext.colour("button")
     if dull:
         colour = tuple(c // 2 for c in colour)
+    size = nativedraw.font_px(layout, "button")
+    if name in TAB_ORDER:
+        # HD EXTENSION ui_polish: the two tabs are the screen's primary mode
+        # switch — larger words, the chosen one bright with a lit bar under
+        # it, the other one quieter.
+        size = int(size * 1.15)
+        if frame:
+            colour = tuple(min(255, c + (255 - c) // 2) for c in colour)
+            bar = max(2, int(round(3 * layout.scale)))
+            # LOOK EXCEPTION marking: the chosen tab's lit bar
+            pygame.draw.rect(surface, hudtext.colour("value"),
+                             (r.x + r.h // 3, r.bottom - bar - 1,
+                              r.w - 2 * (r.h // 3), bar))
+        else:
+            colour = tuple(int(c * 0.8) for c in colour)
     word = BUTTON_WORDS[name]
     # NO GLYPH (work order 225, decision 91): the word alone, capitals.
     cx = r.centerx
     nativedraw.blit_text(surface, screen.style, word, cx,
-              r.y + (r.h - nativedraw.font_px(layout, "button")) // 2, r.w - 4,
-              nativedraw.font_px(layout, "button"), colour, "center")
+              r.y + (r.h - size) // 2, r.w - 4,
+              size, colour, "center")
     return r
 
 

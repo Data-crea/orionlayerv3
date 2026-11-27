@@ -509,6 +509,12 @@ def _mark_cell(surface, screen, cell, rect, hover):
     """
     width = max(2, int(round(3 * screen.layout.scale)))
     if cell.selected:
+        # HD EXTENSION ui_polish: the chosen ship is unmistakable — a
+        # thicker edge and a faint wash of the mark's colour over the cell
+        width += max(1, int(round(screen.layout.scale)))
+        wash = pygame.Surface(rect.size, pygame.SRCALPHA)
+        wash.fill(tuple(col("cell_selected"))[:3] + (38,))
+        surface.blit(wash, rect.topleft)
         draw_cell_mark(surface, screen, rect, col("cell_selected"), width)
     elif hover is not None and cell.slot == hover:
         draw_cell_mark(surface, screen, rect, col("cell_hover"),

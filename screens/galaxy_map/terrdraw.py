@@ -100,6 +100,9 @@ def _surface(terr):
     return surf
 
 
+FILL_SOFTEN = 0.8
+
+
 def render_fill(surface, view, terr, opacity_):
     """The glass, for the part of the territory that is in view."""
     from screens.galaxy_map import terrfield as tf
@@ -121,7 +124,10 @@ def render_fill(surface, view, terr, opacity_):
               oy + (terr.y0 + (j1 - 0.5) * c) * ky)
     size = (max(1, int(round(bx - ax))), max(1, int(round(by - ay))))
     img = pygame.transform.smoothscale(sub, size)
-    img.set_alpha(int(255 * opacity_))
+    # HD EXTENSION ui_polish: the glass fill is 20 % subtler than the slider
+    # says, so stars and names read through it; the borders are drawn from
+    # `opacity_` in render_borders and stay as strong as before.
+    img.set_alpha(int(255 * opacity_ * FILL_SOFTEN))
     surface.blit(img, (int(round(ax)), int(round(ay))))
 
 

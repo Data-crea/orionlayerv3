@@ -174,23 +174,48 @@ class ScoreScreen(ScreenBase):
         label = hudtext.colour("label")[:3]
         ink = hudtext.colour("value")[:3]
         dim = tuple(int(c * DOT_DIM) for c in label)
+        accent = label
         y = inner.y
         if header:
-            hudtext.blit(surface, self._engine_text(header, size, label),
-                         pygame.Rect(inner.x, y, inner.w, row_h),
-                         align="center")
+            # HD EXTENSION ui_polish: the player line larger, with a rule
+            # under it, so it heads the tally instead of floating over it.
+            head = self._engine_text(header, min(int(size * 1.15),
+                                                 int(row_h * 0.8)), accent)
+            hudtext.blit(surface, head, pygame.Rect(inner.x, y, inner.w,
+                                                    row_h), align="center")
+            pygame.draw.line(surface, dim, (inner.x, y + row_h - 2),
+                             (inner.right, y + row_h - 2), max(1, int(s)))
         y += row_h
         for kind, words, figure in rows:
-            if kind == "total":
+            total = kind == "total"
+            if total:
                 y += row_h // 2               # the line above the total
-                pygame.draw.line(surface, dim, (inner.x, y - row_h // 4),
+                # HD EXTENSION ui_polish: a heavier rule over the total
+                pygame.draw.line(surface, accent, (inner.x, y - row_h // 4),
                                  (inner.right, y - row_h // 4),
-                                 max(1, int(2 * s)))
+                                 max(2, int(3 * s)))
             small = kind == "defeated"
+            # HD EXTENSION ui_polish: three levels of weight. A category
+            # is bright ink, a single value of it (a defeated player) is
+            # smaller, dim and indented behind a thin bar, the total is the
+            # largest and in the accent colour on a lit band.
             f_size = max(10, int(size * (0.8 if small else 1.0)))
-            left = self._engine_text(words, f_size, label if small else ink)
-            right = self._engine_text(figure, f_size, ink)
+            if total:
+                f_size = max(10, min(int(size * 1.25), int(row_h * 0.85)))
+            left = self._engine_text(words, f_size,
+                                     label if small else ink)
+            right = self._engine_text(figure, f_size,
+                                      accent if total else
+                                      (label if small else ink))
             r = pygame.Rect(inner.x, y, inner.w, row_h)
+            if total:
+                hud.panel(surface, r.inflate(int(12 * s), 0), s, lit=True,
+                          dense=True)
+                r = r.inflate(-int(24 * s), 0)   # text clear of the band
+            elif small:
+                pygame.draw.line(surface, dim, (r.x + int(14 * s), r.y + 4),
+                                 (r.x + int(14 * s), r.bottom - 4),
+                                 max(2, int(2 * s)))
             hudtext.blit(surface, left, r, align="left")
             hudtext.blit(surface, right, r, align="right")
             self._dots(surface, left, right, r, f_size, dim)

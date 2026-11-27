@@ -46,6 +46,7 @@ from core import frameslot
 from core import lang
 from core.hud import blocks as hud
 from core.hud import shell
+from core.hud import tables
 from core.hud import text as hudtext
 from core.screen_base import ScreenBase
 
@@ -133,21 +134,45 @@ class HallOfFameScreen(ScreenBase):
             a = inner.x + (x0 - TABLE_X0) * inner.w // span
             b = inner.x + (x1 - TABLE_X0) * inner.w // span
             return pygame.Rect(a, y, b - a, row_h)
-        # NO HEADER ROW: the original has none (its picture carries the
-        # title and the rank numbers only — the native frame, work order
-        # 188). The rank numbers 1-10 stand at the rows' own fields
-        # (x 139-155, score.cpp:542-547).
+        # The rank numbers 1-10 stand at the rows' own fields (x 139-155,
+        # score.cpp:542-547). The original has NO header row; the one drawn
+        # here is HD's (INVENTION `ui_polish_header`): column words above the rows.
         label = hudtext.colour("label")
         y = inner.y
+        head_h = int(row_h * 0.6)
+        head = pygame.Rect(inner.x - int(REF_PAD * s) // 2, y,
+                           inner.w + int(REF_PAD * s), head_h)
+        tables.table_header(surface, head, s)
+        hsize = max(10, int(size * 0.62))
+        for key, x0, x1, align in (("rank", TABLE_X0, 157, "right"),) \
+                + COLUMNS:
+            r = column_rect(x0, x1, y)
+            r.h = head_h
+            r.w = max(r.w, int(70 * s)) if key == "rank" else r.w
+            hudtext.blit(surface, self.style.render_text(
+                self.words("col_" + key), hsize, label[:3]), r, align=align)
+        y += head_h
+        row_h = (inner.bottom - y) // max(1, len(rows))
         flash_on = (int(time.monotonic() * 1000) // FLASH_MS) % 2 == 0
         ink = hudtext.colour("value")
+        bright = (255, 255, 255)
         for row in rows:
+            n = rows.index(row) + 1
+            top = n <= 3
             if row["record"] == hof["flash"] and hof["flash"] >= 0 and \
                     flash_on:
                 hud.panel(surface, pygame.Rect(inner.x, y, inner.w, row_h),
                           s, lit=True, dense=True)
-            rank = self.style.render_text(str(rows.index(row) + 1), size,
-                                          label[:3])
+            if top:
+                # HD EXTENSION ui_polish: ranks 1-3 wear a thin accent bar
+                # and the brighter value colour, and a size step larger.
+                # LOOK EXCEPTION marking: the top ranks' thin accent bar
+                pygame.draw.rect(surface, label[:3], pygame.Rect(
+                    inner.x - int(REF_PAD * s) // 2, y + 4, max(3, int(4 * s)),
+                    row_h - 8))
+            rsize = int(size * 1.1) if top else size
+            rank = self.style.render_text(str(n), rsize, (
+                bright[:3] if top else label[:3]))
             hudtext.blit(surface, rank, column_rect(TABLE_X0, 157, y),
                          align="right")
             values = {"name": row["name"], "race": row["race"],
@@ -159,7 +184,9 @@ class HallOfFameScreen(ScreenBase):
                 # a name that equals a translation key is not translated
                 # (work order 407)
                 with lang.verbatim():
-                    t = self.style.render_text(values[key], size, ink[:3])
+                    t = self.style.render_text(
+                        values[key], rsize if top else size,
+                        bright[:3] if top else ink[:3])
                 if t.get_width() > r.w + int(40 * s) and align == "left":
                     # the original fits race and difficulty to their
                     # windows (score.cpp:363-385); HD lets a long word run

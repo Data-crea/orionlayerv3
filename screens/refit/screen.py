@@ -320,6 +320,8 @@ class RefitScreen(ScreenBase):
                 refdraw.draw_paragraph(surface, self, refwords.ship_lines(
                     self.ship_view(k), k, self._state, self.e, self.h,
                     self._parts), geom.SHIP_TEXT)
+            else:
+                refdraw.draw_info_empty(surface, self, self.word("no_ship"))
         elif self.kind == "designs":
             ship = self._picked_ship()
             title = (self.e(geom.E_PICK_DESIGN) or "%s").replace(
@@ -334,6 +336,8 @@ class RefitScreen(ScreenBase):
                 refdraw.draw_paragraph(surface, self, refwords.design_lines(
                     refwords.design_view(self._me(), self._hover), self.e,
                     self._parts), geom.DESIGN_TEXT)
+            else:
+                refdraw.draw_info_empty(surface, self, self.word("no_design"))
         if self.kind is not None:
             refdraw.draw_buttons(surface, self, self.kind)
         self.render_shell(surface)

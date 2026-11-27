@@ -841,6 +841,14 @@
     "Your civilization. Your rules. Your destiny.": "Deine Zivilisation. Deine Regeln. Dein Schicksal.",
     "Ships": "Schiffe",
     "Designs": "Entwürfe",
-    "CONSTRUCTION QUEUE": "BAUWARTESCHLANGE"
+    "CONSTRUCTION QUEUE": "BAUWARTESCHLANGE",
+    "No ship scanned": "Kein Schiff erfasst",
+    "Rank": "Rang",
+    "Score": "Punkte",
+    "GAME TYPE": "SPIELTYP",
+    "GAME": "SPIEL",
+    "No ship selected": "Kein Schiff gewählt",
+    "No available ships": "Keine verfügbaren Schiffe",
+    "No design selected": "Kein Design gewählt"
   }
 }

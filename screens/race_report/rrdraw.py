@@ -17,6 +17,8 @@ race the report is about.
                  order 315 B), reused here, never copied (work order
                  316 D)
 """
+import pygame
+
 from core.hud import blocks as hud
 from screens.info import infodraw
 from screens.info import infopages as pages
@@ -82,13 +84,35 @@ def draw_column(surface, screen, view, words, art):
         racesdraw.draw_icons(surface, screen, geom.SPY_GROUP, spies,
                              int(p.race), art)
     sx, sy, sw = geom.SPY_LINE
+    if spies:
+        _backing(surface, screen, spy_line, (sx, sy, sw, 12), "status")
     _centred(surface, screen, [spy_line], (sx, sy, sw, 12), "status",
              infodraw.NORMAL)
+    # HD EXTENSION ui_polish: the two treaty headings (ALLIANCES, WARS) in
+    # the highlight colour over the race names, so the lists read as two
+    # groups; the names keep the normal colour
+    heads = {t for t in (words.b(geom.B_ALLIES), words.b(geom.B_WARS)) if t}
     _centred(surface, screen, treaty, geom.TREATIES, "skill",
-             infodraw.NORMAL, top=True)
+             infodraw.NORMAL, top=True, heads=heads)
 
 
-def _centred(surface, screen, rows, box, key, colour, top=False):
+def _backing(surface, screen, text, box, key):
+    """HD EXTENSION ui_polish: the spy count's words stand over the spy
+    icons (the original's own overlap, racerprt.cpp:109-114); a dark pill
+    under them keeps them readable instead of crossing the figures."""
+    layout = screen.layout
+    x, y, w, h = box
+    r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
+    size = nd.font_px(layout, key)
+    surf = screen.style.render_text(text, size, infodraw.NORMAL)
+    pill = pygame.Surface((surf.get_width() + size, surf.get_height() + 4),
+                          pygame.SRCALPHA)
+    pill.fill((6, 12, 22, 200))
+    surface.blit(pill, pill.get_rect(center=(r.centerx, r.centery)))
+
+
+def _centred(surface, screen, rows, box, key, colour, top=False,
+             heads=()):
     """`Squeeze_Paragraph_Centered_`: each row centred in the box's width,
     the block centred in its height (or from its top)."""
     layout = screen.layout
@@ -97,12 +121,14 @@ def _centred(surface, screen, rows, box, key, colour, top=False):
     size = nd.font_px(layout, key)
     # HD EXTENSION `font_scale` (WO 356): the row pitch follows the text
     # size; the factor 1.0 leaves the pitch as it was.
-    step = max(1, int(size * fontscale.factor() * 1.15))
+    # HD EXTENSION ui_polish: text 10 % larger, pitch 1.15 -> 1.32 x size
+    size = int(size * 1.1)
+    step = max(1, int(size * fontscale.factor() * 1.32))
     rows = [t for t in rows if t is not None]
     total = step * len(rows)
     ty = r.y if top else r.y + max(0, (r.h - total) // 2)
     for t in rows:
         if t:
             nd.blit_text(surface, screen.style, t, r.centerx, ty, r.w, size,
-                         colour, "center")
+                         infodraw.HIGH if t in heads else colour, "center")
         ty += step

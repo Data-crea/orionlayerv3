@@ -181,7 +181,7 @@ def panel(surface, rect, scale, lit=False, filled=True, dense=False,
             fill=own or st.colour("panel.fill"), edge=edge,
             edge_w=_px(st.get("panel.edge_width"), scale),
             glow=_col(st, "panel.glow"),
-            glow_w=_px(st.get("panel.glow_width"), scale),
+            glow_w=_glow_w(st, scale),
             inner=_col(st, "panel.fill_edge"),
             inner_w=_px(st.get("panel.inner_glow"), scale),
             fill_alpha=1.0 if filled else 0.0,
@@ -293,12 +293,19 @@ def outline_inner(rect, scale):
     return rect.inflate(-2 * d, -2 * d)
 
 
+def _glow_w(st, scale, mult=1.0):
+    """Outer glow width, thinned by `chosen.polish.glow_scale` (UI polish,
+    HD EXTENSION): the frame must not outshine what it holds."""
+    return _px(st.get("panel.glow_width"), scale) * float(
+        st.get("polish.glow_scale")) * mult
+
+
 def glow_pad(scale):
     """Device px a panel's (or popup's) outer glow reaches past its rect
     — `raster.shape`'s pad for the panel's measured glow. A caller that
     must keep EVERYTHING it draws inside a box insets the panel by this
     (the help popup does)."""
-    g = _px(hudstyle.get().get("panel.glow_width"), scale)
+    g = _glow_w(hudstyle.get(), scale)
     return int(-(-g * 2.2 // 1)) + 2
 
 
@@ -463,9 +470,18 @@ def _label(surface, style_renderer, rect, label, role, state, icon, scale,
         hudtext.blit(surface, s, pygame.Rect(left, r.y, r.right - left, r.h))
 
 
+def _edge_w(st, scale, state, key="button.edge_width"):
+    """Edge width of a state: SELECTED is thicker than hover (UI polish,
+    HD EXTENSION `chosen.polish.active_edge_boost`) so the two are told
+    apart by line weight and not by colour alone."""
+    w = _px(st.get(key), scale)
+    return w * float(st.get("polish.active_edge_boost")) \
+        if state == "active" else w
+
+
 def slant_button(surface, rect, scale, state="normal", label="",
                  icon=None, style_renderer=None, underline=True,
-                 text_h=None):
+                 text_h=None, primary=False):
     """A nav button: parallelogram, dim edge, glowing underline, and its
     label (and icon, when the HUD has one) drawn in code. `text_h` sizes
     the word as if the button were that tall (two buttons of one group
@@ -474,21 +490,30 @@ def slant_button(surface, rect, scale, state="normal", label="",
     if rect.w < 6 or rect.h < 6:
         return
     st = hudstyle.get()
-    key = ("slant", rect.w, rect.h, round(scale, 4), state, underline)
+    key = ("slant", rect.w, rect.h, round(scale, 4), state, underline,
+           primary)
 
     def build():
         fill, edge = _button_colours(state)
+        if primary and state == "normal":
+            # PRIMARY ACTION (UI polish, HD EXTENSION): the one decision
+            # button of a screen wears the lit edge of TURN; a secondary
+            # button (RETURN, CANCEL) keeps the dim one.
+            edge = st.colour("action.edge")
         surf, pad = raster.shape(
             lambda w, h: raster.slanted(w, h, st.get("button.slant")),
             rect.w, rect.h, fill=fill, edge=edge,
-            edge_w=_px(st.get("button.edge_width"), scale),
-            glow=edge, glow_w=_px(st.get("panel.glow_width"), scale) * 0.6,
+            edge_w=(_px(st.get("action.edge_width"), scale) if primary
+                    else _edge_w(st, scale, state)),
+            glow=edge, glow_w=_glow_w(st, scale, 0.6),
             inner=st.colour("panel.fill_edge"),
             inner_w=_px(st.get("panel.inner_glow"), scale) * 0.5,
             ss=int(st.get("supersample")))
         if underline:
             _underline(surf, pad, rect.w, rect.h, scale,
-                       bright=state in ("hover", "active", "pressed"))
+                       bright=state in ("hover", "active", "pressed")
+                       or primary,
+                       idle=state == "normal" and not primary)
         return (_dim(surf) if state == "disabled" else surf), pad
     _blit_shape(surface, rect, _cached(key, build))
     if style_renderer is not None:
@@ -515,12 +540,12 @@ def slant_strip(surface, rect, scale):
             lambda w, h: raster.slanted(w, h, st.get("button.slant")),
             rect.w, rect.h, fill=fill, edge=edge, fill_alpha=0.0,
             edge_w=_px(st.get("button.edge_width"), scale),
-            glow=edge, glow_w=_px(st.get("panel.glow_width"), scale) * 0.6,
+            glow=edge, glow_w=_glow_w(st, scale, 0.6),
             ss=int(st.get("supersample")))
     _blit_shape(surface, rect, _cached(key, build))
 
 
-def _underline(surf, pad, w, h, scale, bright=False):
+def _underline(surf, pad, w, h, scale, bright=False, idle=False):
     """The glowing bar centred on the bottom edge (measured: 6 found,
     each `button.underline_width` wide and `underline_height` tall)."""
     st = hudstyle.get()
@@ -530,6 +555,11 @@ def _underline(surf, pad, w, h, scale, bright=False):
         uw *= 1.6
     core = st.colour("button.underline")
     glow = st.colour("action.edge")
+    if idle:
+        # a button at rest does not glow (UI polish, HD EXTENSION)
+        k = float(st.get("polish.idle_underline"))
+        core = tuple(int(c * k) for c in core[:3])
+        glow = tuple(int(c * k) for c in glow[:3])
     cx = pad + w / 2        # the box's centre, as the six measured are
     cy = pad + h
     g = pygame.Surface((int(uw * 2), int(uh * 5)), pygame.SRCALPHA)
@@ -593,7 +623,7 @@ def small_button(surface, rect, scale, state="normal", label="",
         surf, pad = raster.shape(
             lambda w, h: raster.chamfered(w, h, ch), rect.w, rect.h,
             fill=fill, edge=edge,
-            edge_w=_px(st.get("button.edge_width"), scale),
+            edge_w=_edge_w(st, scale, state),
             # NO OUTER GLOW: a small button sits inside a panel and draws
             # inside its own rect, nothing past it — which is what the
             # research EXIT button's check holds it to.

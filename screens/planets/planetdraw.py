@@ -148,8 +148,11 @@ def render_list(screen, surface, rows, cells, first, hover_index,
         surface, bands, cols, (), first,
         lambda li: (li < len(rows) and rows[li]["index"] == selected_planet),
         row_a, row_b, row_sel)
+    # HD EXTENSION ui_polish: the cell frames recede - the outline is half
+    # way to the row fill, so the values, not the grid, carry the eye.
+    quiet = tuple((int(p) + int(r)) // 2 for p, r in zip(plate[:3], row_a[:3]))
     listgrid.draw_cell_plates(surface, bands, cols, (), screen.style, scale,
-                              plate)
+                              quiet)
     hud.table_header(surface, header, scale)
     listgrid.draw_headings(surface, header, cols,
                            screen._data.get("headings", {}), screen.style,
@@ -203,11 +206,19 @@ def _render_planet_cell(screen, surface, col, by, bh, words, row, colour,
         y += surf.get_height()
 
 
+def _lift(colour, share):
+    """HD EXTENSION ui_polish: the sub-line ('3 Food', '5 prod/worker',
+    '20 max pop') is the owner's or neutral colour lifted toward white, so
+    the small numbers read at the same contrast as the main word."""
+    return tuple(int(c) + int((255 - int(c)) * share) for c in colour[:3])
+
+
 def _render_pair(style, surface, col, by, bh, pair, colour, upper, lower):
     x, w = col
     top, bottom = pair
     first = _text(style, top, upper, colour, w - 8) if top else None
-    second = _text(style, bottom, lower, colour, w - 8) if bottom else None
+    second = (_text(style, bottom, lower, _lift(colour, 0.35), w - 8)
+              if bottom else None)
     uh = first.get_height() if first else style.render_text(
         "X", upper, (0, 0, 0)).get_height()
     lh = style.render_text("X", lower, (0, 0, 0)).get_height()
@@ -275,8 +286,16 @@ def render_control(screen, surface, name, label, active=False, enabled=True,
     # visible margin (12 px a side) instead of the 4 px the fit leaves.
     size = textfit.fit_width_size(screen.style, label.upper(), size,
                                   rect.width - 24)
-    surf = _text(screen.style, label.upper(), size,
-                 CONTROL_TEXT if enabled else CONTROL_DISABLED,
+    # HD EXTENSION ui_polish: one on/off look for every toggle of this
+    # panel (sort keys, restrictions, send): ON is the lit fill and edge
+    # with a bright word, OFF the plain button with the quieter word.
+    if not enabled:
+        colour = CONTROL_DISABLED
+    elif active:
+        colour = _lift(CONTROL_TEXT, 0.6)
+    else:
+        colour = CONTROL_TEXT
+    surf = _text(screen.style, label.upper(), size, colour,
                  rect.width - 8)
     surface.blit(surf, surf.get_rect(center=rect.center))
 

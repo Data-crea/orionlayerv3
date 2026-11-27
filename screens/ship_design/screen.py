@@ -322,8 +322,11 @@ class ShipDesignScreen(ScreenBase):
             y = geom.WEAPON_ROW_Y0 + i * geom.ROW_STEP
             for x, label in ((geom.MINUS_X, "minus"), (geom.PLUS_X, "plus")):
                 f = sdwire.at_origin(live, x, y)
-                if f is not None and nd.field_hit(self.layout, f, screen_x,
-                                                  screen_y):
+                # HD EXTENSION ui_polish: hit on the drawn rect, which
+                # `sddraw.pm_rect` grows taller than the field
+                if f is not None and sddraw.pm_rect(
+                        self.layout, (f.x, f.y, f.x_end, f.y_end)
+                ).collidepoint(screen_x, screen_y):
                     if f.field_type == geom.TYPE_BUTTON:
                         self.send(f, f"{label} {i}")
                     return None       # a hidden field there: refused

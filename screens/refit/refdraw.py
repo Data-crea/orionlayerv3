@@ -20,13 +20,73 @@ Everything at the HD image of its native rectangle (`refgeom`, through
                  popup; HD shows it alone over the background — the popup
                  is under it, unchanged, and comes back with Cancel
 """
+import pygame
+
 from core.hud import blocks as hud
+from core.hud import empty as hud_empty
+from core.hud import style as hudstyle
 from core.hud import hover as hud_hover
 from core.hud import text as hudtext
-from screens.colony.coldraw import font, text
+from screens.colony.coldraw import font
 from core import nativedraw as nd
 
 from . import refgeom as geom
+
+
+#: HD EXTENSION ui_polish: the page's body words 12 % over the native size
+#: (as the Ship Designer's); `coldraw.text` caps a line at the key's size,
+#: so this is the same line with the cap raised.
+TEXT_BOOST = 1.12
+
+
+def text(surface, screen, words, native_x, native_y, native_w, key, role,
+         align="left"):
+    if not words:
+        return None
+    px, py = nd.point(screen.layout, native_x, native_y)
+    x0 = native_x - (native_w if align == "right" else
+                     native_w // 2 if align == "center" else 0)
+    wpx = nd.rect(screen.layout, (x0, native_y, x0 + native_w - 1,
+                                  native_y)).w
+    return nd.blit_text(surface, screen.style, words, px, py, wpx,
+                        int(round(font(screen.layout, key) * TEXT_BOOST)),
+                        hudtext.colour(role), align=align)
+
+
+def _dashed(surface, r, scale):
+    """HD EXTENSION ui_polish: an empty cell's dashed outline, so a slot
+    with no ship reads as an empty slot and not as a missing picture."""
+    col = hudstyle.get().colour("panel.edge_dim")
+    box = r.inflate(-max(6, int(8 * scale)), -max(6, int(8 * scale)))
+    dash, gap = max(4, int(6 * scale)), max(3, int(5 * scale))
+    for x in range(box.x, box.right, dash + gap):
+        x2 = min(x + dash, box.right)
+        pygame.draw.line(surface, col, (x, box.y), (x2, box.y))
+        pygame.draw.line(surface, col, (x, box.bottom - 1),
+                         (x2, box.bottom - 1))
+    for y in range(box.y, box.bottom, dash + gap):
+        y2 = min(y + dash, box.bottom)
+        pygame.draw.line(surface, col, (box.x, y), (box.x, y2))
+        pygame.draw.line(surface, col, (box.right - 1, y),
+                         (box.right - 1, y2))
+
+
+def _empty(surface, screen, native, words):
+    """INVENTION ui_polish: a panel with nothing in it says what is missing
+    (`words`, layout.json): the shared dashed outline, and the words at the
+    page's own body size (`hud_empty.empty_state` sets its text smaller than
+    these panels' words)."""
+    r = nd.rect(screen.layout, native)
+    hud_empty.empty_state(surface, r, " ", screen.layout.scale, screen.style)
+    if not words:
+        return
+    size = int(round(font(screen.layout, "value") * TEXT_BOOST * 1.2))
+    nd.blit_text(surface, screen.style, words, r.centerx, r.centery - size // 2,
+                 r.w - 40, size, hudtext.colour("sub"), align="center")
+
+
+def draw_info_empty(surface, screen, words):
+    _empty(surface, screen, geom.INFO_BOX, words)
 
 
 def draw_frame(surface, screen, title):
@@ -65,6 +125,7 @@ def draw_ships(surface, screen, cells, hover, first, total):
                                                  cells[i][1] is not None))
         _k, view, pic, refusal = cells[i]
         if view is None:
+            _dashed(surface, r, layout.scale)
             continue
         if pic is not None:
             big = nd.magnified(pic, layout)
@@ -79,6 +140,9 @@ def draw_ships(surface, screen, cells, hover, first, total):
             text(surface, screen, refusal, (geom.cell(i)[0] + geom.cell(i)[2]) // 2,
                  geom.cell(i)[1] + 22, 55, "line", "negative", align="center")
     hud.field(surface, nd.rect(layout, geom.INFO_BOX), layout.scale)
+    if total == 0:
+        # INVENTION ui_polish: no ship at all to refit
+        _empty(surface, screen, geom.GRID, screen.word("no_ships"))
     track = nd.rect(layout, geom.TRACK)
     if total >= geom.CELLS:
         # `Draw_Bar_Indicator_` (:414-433): rows of five, three on show.
@@ -97,6 +161,11 @@ def draw_designs(surface, screen, rows, hover):
         r = nd.rect(layout, geom.design_row(k))
         if k == hover:
             hud.field(surface, r, layout.scale, on=True)
+            # HD EXTENSION ui_polish: the chosen design's row also wears a
+            # lit left bar, as a selected table row does elsewhere
+            bar = max(3, int(4 * layout.scale))
+            pygame.draw.rect(surface, hudstyle.get().colour("field.on_edge"),
+                             (r.x, r.y, bar, r.h))
         role = "value" if matches else "sub"
         y = geom.design_row(k)[1] + 2
         if k == geom.GOTO_ROW:
@@ -118,7 +187,7 @@ def draw_paragraph(surface, screen, lines, box):
         return
     layout = screen.layout
     x, y, w, h = box
-    size = font(layout, "line")
+    size = int(round(font(layout, "line") * 1.15))  # ui_polish
     step = max(1, int(size * 1.2))
     r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
     ty = r.y

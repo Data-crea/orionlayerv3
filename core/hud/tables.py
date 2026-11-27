@@ -29,6 +29,12 @@ def table_header(surface, rect, scale):
     glass.draw(surface, r, dense=True, shade=st.colour("table.header"),
                shade_alpha=float(st.get("glass.header_shade")))
     separator(surface, r.x, r.right, r.bottom - 1, scale)
+    # THE HEADER RULE (UI polish, HD EXTENSION): a heavier line under the
+    # band so a header is told from a data row at a glance.
+    w = max(2, round(_px(st.get("separator.width"), scale)
+                     * float(st.get("polish.header_rule"))))
+    pygame.draw.line(surface, st.colour("panel.edge_dim"),
+                     (r.x, r.bottom - 1), (r.right - 1, r.bottom - 1), w)
 
 
 def table_row(surface, rect, scale, index, selected=False, fill=None):
@@ -56,9 +62,14 @@ def table_row(surface, rect, scale, index, selected=False, fill=None):
         # THE LIT EDGE, as a selected button wears it (work order 225,
         # decision 92: "selected" looks the same everywhere).
         edge = st.colour("field.on_edge")
-        w = max(1, round(_px(st.get("panel.edge_width"), scale) * 0.6))
+        w = max(1, round(_px(st.get("panel.edge_width"), scale) * 0.6
+                         * float(st.get("polish.active_edge_boost"))))
         pygame.draw.rect(surface, edge, r, w,
                          border_radius=max(2, int(4 * scale)))
+        # A LIT BAR on the left (UI polish, HD EXTENSION): the selected
+        # row is told from a hovered one by shape, not by colour alone.
+        bar = max(3, int(4 * scale))
+        pygame.draw.rect(surface, edge, (r.x, r.y, bar, r.h))
         return
     key = "table.row_a" if index % 2 == 0 else "table.row_b"
     glass.draw(surface, r, dense=True, shade=st.colour(key),
@@ -85,3 +96,17 @@ def scrollbar(surface, rect, scale, first=0, visible=1, total=1):
                    if total > visible else 0)
     pygame.draw.rect(surface, st.colour("mockup_colony.scroll_thumb"),
                      (track.x, ty, tw, th), border_radius=rad)
+
+
+def draw_number(surface, style, text, rect, role="value", scale=1.0,
+                align="right", colour_=None):
+    """A table's number cell: right aligned on a common edge with a small
+    inner margin, so the digits of one column stand under each other (UI
+    polish, HD EXTENSION: the screens aligned numbers each their own way).
+    The font is sized by the row's height, as every HUD word is."""
+    from core.hud import text as hudtext
+    r = pygame.Rect(rect)
+    s = hudtext.render(style, str(text), role, r.h, colour_, scale)
+    pad = max(2, int(r.h * 0.18))
+    return hudtext.blit(surface, s, pygame.Rect(r.x, r.y, r.w - pad, r.h),
+                        align=align)

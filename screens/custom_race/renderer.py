@@ -37,10 +37,12 @@ COL_BLOCKED    = _c("blocked",         (70, 75, 90))
 
 
 # Reference-space metrics
-CAT_FONT      = 16
-OPT_FONT      = 19
-CAT_HEADER_H  = 23
-OPT_ROW_H     = 28
+# HD EXTENSION ui_polish: trait text 19 -> 22 and category headers 16 -> 19
+# (rows and header band grown with them) so the traits read at a glance.
+CAT_FONT      = 19
+OPT_FONT      = 22
+CAT_HEADER_H  = 27
+OPT_ROW_H     = 31
 BOX_PAD_Y     = 7
 BOX_PAD_X     = 9
 CAT_GAP       = 11
@@ -48,7 +50,7 @@ SUB_GAP       = 16
 PANEL_INSET   = 22
 ICON_SIZE     = 18
 LABEL_GAP     = 9
-SPEC_ROW_H    = 32
+SPEC_ROW_H    = 34
 SPEC_GAP_Y    = 2
 SCROLLBAR_W   = 7
 #: The most the two lists grow to fill their panels (see `fill_factor`).
@@ -64,6 +66,22 @@ def icon(icons, cache, name, size):
     if key not in cache:
         cache[key] = pygame.transform.smoothscale(img, (size, size))
     return cache[key]
+
+
+def _leader(surface, x0, x1, y, scale, col):
+    """Dotted leader from a trait's name to its cost.
+    HD EXTENSION ui_polish: the cost sat a full panel width from its trait;
+    the dots tie the two together without moving the value column."""
+    step = max(4, int(6 * scale))
+    r = max(1, int(1 * scale))
+    for x in range(int(x0), int(x1), step):
+        pygame.draw.circle(surface, col, (x, int(y)), r)
+
+
+def _signed(n):
+    """HD EXTENSION ui_polish: an explicit + on a gain, so a cost's sign
+    is not told by colour alone."""
+    return "+%d" % n if n > 0 else str(n)
 
 
 # -- Race Picks -------------------------------------------
@@ -153,8 +171,14 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
         cat_blocked = (cat["trait_id"], "all") in blocked
         hx, hy = L.pos(entry["header"][0], entry["header"][1])
         hdr_col = COL_BLOCKED if cat_blocked else COL_CAT_HEADER
-        surface.blit(cat_font.render(cat["name"].upper(), True,
-                                     hdr_col), (hx, hy))
+        hdr = cat_font.render(cat["name"].upper(), True, hdr_col)
+        surface.blit(hdr, (hx, hy))
+        # HD EXTENSION ui_polish: a rule after the category name makes a
+        # category a header, distinct from the single traits below it.
+        hw, hh = L.size(entry["header"][2], entry["header"][3])
+        ry_ = hy + hh - max(2, int(3 * L.scale))
+        pygame.draw.line(surface, hdr_col, (hx, ry_),
+                         (hx + hw, ry_), max(1, int(L.scale)))
 
         bx, by = L.pos(entry["box"][0], entry["box"][1])
         bw, bh = L.size(entry["box"][2], entry["box"][3])
@@ -171,6 +195,10 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
             dimmed = cat_blocked or \
                 (cat["trait_id"], opt["value"]) in blocked
 
+            if selected and not dimmed:
+                # HD EXTENSION ui_polish: the chosen option's row is lit.
+                hud.field(surface, pygame.Rect(ox + 2, oy, ow - 4, oh),
+                          L.scale, on=True)
             ic = icon(icons, cache,
                       "radio_on" if selected else "radio_off", isize)
             if ic:
@@ -185,9 +213,12 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
             picks = opt["picks"]
             vcol = COL_BLOCKED if dimmed else (
                 COL_VALUE_NEG if picks < 0 else COL_VALUE_POS)
-            val = opt_font.render(str(picks), True, vcol)
-            surface.blit(val, (ox + ow - val.get_width() - pad_x,
-                               oy + (oh - val.get_height()) // 2))
+            val = opt_font.render(_signed(picks), True, vcol)
+            vx = ox + ow - val.get_width() - pad_x
+            surface.blit(val, (vx, oy + (oh - val.get_height()) // 2))
+            _leader(surface, lx + lbl.get_width() + 8 * L.scale,
+                    vx - 8 * L.scale, oy + oh * 0.68, L.scale,
+                    COL_BLOCKED)
 
 
 def picks_hit_test(L, categories, rect, fs, sx, sy):
@@ -266,9 +297,11 @@ def render_specials_panel(surface, L, style, specials, trait_state,
         picks = spec["picks"]
         vcol = COL_BLOCKED if dimmed else (
             COL_VALUE_NEG if picks < 0 else COL_VALUE_POS)
-        val = opt_font.render(str(picks), True, vcol)
-        surface.blit(val, (ox + ow - val.get_width() - pad_x * 2,
-                           oy + (oh - val.get_height()) // 2))
+        val = opt_font.render(_signed(picks), True, vcol)
+        vx = ox + ow - val.get_width() - pad_x * 2
+        surface.blit(val, (vx, oy + (oh - val.get_height()) // 2))
+        _leader(surface, lx + lbl.get_width() + 8 * L.scale,
+                vx - 8 * L.scale, oy + oh * 0.68, L.scale, COL_BLOCKED)
 
     surface.set_clip(prev_clip)
 

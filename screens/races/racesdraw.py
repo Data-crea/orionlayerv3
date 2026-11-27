@@ -57,6 +57,7 @@ from core import nativedraw as nd
 from . import racesband
 from . import racesgeom as geom
 from . import racesleaders
+from core.hud.empty import empty_state
 from . import racesnocontact
 from . import racesrows
 from . import racesstyle
@@ -288,15 +289,13 @@ def _cover_box(surface, screen, i):
 
 
 def _no_contact(surface, screen, i, art):
-    tx, ty = geom.TEXT[i]
-    at = nd.point(screen.layout, tx + geom.NO_CONTACT_DX,
-                  ty + geom.NO_CONTACT_DY)
+    # HD EXTENSION ui_polish: NO CONTACT is the quietest state — dim text in
+    # a dashed empty outline, so it can never be mistaken for a treaty
+    # (WAR / NO TREATY carry a coloured edge and brighter text).
     with lang.verbatim():               # the engine's word (WO 408)
-        nd.blit_text(surface, screen.style, screen.words_no_contact, at[0],
-                     at[1],
-                     nd.rect(screen.layout, (0, 0, geom.TEXT_BOX[0], 0)).w,
-                     nd.font_px(screen.layout, "name"), ink(art, "normal"),
-                     "center")
+        empty_state(surface, nd.rect(screen.layout, geom.treaty_box(i)),
+                    screen.words_no_contact, screen.layout.scale,
+                    screen.style)
 
 
 def _draw_text(surface, screen, slot, art):
@@ -308,16 +307,26 @@ def _draw_text(surface, screen, slot, art):
     tx, ty = geom.TEXT[slot.index]
     box = nd.rect(screen.layout, (tx, ty, tx + geom.TEXT_BOX[0] - 1,
                                   ty + geom.TEXT_BOX[1] - 1))
+    # HD EXTENSION ui_polish: the treaty field's edge carries the state too
+    racesstyle.treaty_edge(
+        surface, nd.rect(screen.layout, geom.treaty_box(slot.index)),
+        racestreaty.COLOURS[slot.treaty], slot.treaty, screen.layout.scale)
     if _draw_treaty(surface, screen, slot, box, art):
         return
     size = nd.font_px(screen.layout, "skill")
     step = box.h // max(3, len(slot.lines))
     size = min(size, max(nd.MIN_FONT, int(step * 0.85)))
     y = box.y + (box.h - step * len(slot.lines)) // 2
-    for line in slot.lines:
+    for n, line in enumerate(slot.lines):
+        colour, px = ink(art, "normal"), size
+        if n == 0 and line == slot.title:
+            # HD EXTENSION ui_polish: the treaty's label is the state the
+            # player scans for — larger, in the treaty's semantic colour
+            colour = racestreaty.COLOURS[slot.treaty]
+            px = min(int(size * 1.35), max(nd.MIN_FONT, int(step * 0.95)))
         with lang.verbatim():           # the engine's treaty line (WO 408)
             nd.blit_text(surface, screen.style, line, box.centerx, y, box.w,
-                         size, ink(art, "normal"), "center")
+                         px, colour, "center")
         y += step
 
 
@@ -574,10 +583,8 @@ def _draw_missions(surface, screen, i, mission):
         state = ("disabled" if mission is None else
                  "active" if k == mission else "normal")
         hud.small_button(surface, r, layout.scale, state)
-        colour = hudtext.colour("button")
-        if state == "disabled":
-            colour = tuple(v // 2 for v in colour)
-        size = nd.font_px(layout, "cost")
+        colour = racesstyle.state_ink(state)
+        size = int(nd.font_px(layout, "cost") * 1.12)
         nd.blit_text(surface, screen.style, word, r.centerx,
                      r.y + (r.h - size) // 2, r.w - 2, size, colour,
                      "center")
@@ -602,9 +609,7 @@ def draw_buttons(surface, screen, live, armed):
         state = hover.pointer_state(r, "disabled" if name not in live else
                                   "active" if name == armed else "normal")
         hud.small_button(surface, r, layout.scale, state)
-        colour = hudtext.colour("button")
-        if state == "disabled":
-            colour = tuple(v // 2 for v in colour)
+        colour = racesstyle.state_ink(state)
         size = nd.font_px(layout, "button")
         nd.blit_text(surface, screen.style, WORDS[name], r.centerx,
                      r.y + (r.h - size) // 2, r.w - 4, size, colour,

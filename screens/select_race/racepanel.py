@@ -138,6 +138,16 @@ def _card(surface, L, style, find, cache, trait, rect, fs_scale, hover):
     """One trait or the government as a card: the HUD's field block
     (lit while the mouse is over it), the icon, the name, the value."""
     hud.field(surface, rect, L.scale, on=hover)
+    # HD EXTENSION ui_polish: a bar on the card's left edge in the trait's
+    # good / bad / neutral colour, so the key decision info is told apart
+    # at a glance (the value's own colour, no new data).
+    good = trait.get("good")
+    bar = (rnd.COL_GOOD if good is True else rnd.COL_BAD
+           if good is False else rnd.COL_NEUTRAL)
+    # LOOK EXCEPTION data: the card's bar carries the trait's good / bad /
+    # neutral value colour, not a panel colour (ui_polish)
+    pygame.draw.rect(surface, bar, (rect.x + 1, rect.y + 3,
+                                    max(3, int(4 * L.scale)), rect.h - 6))
     px = max(8, int(ICON_H * L.scale))
     pad = max(4, int(CARD_PAD * L.scale))
     folder, key = ("govs", GOV_KEYS.get(trait.get("gov_id"), "")) \
@@ -200,7 +210,7 @@ def render_traits(surface, L, style, race, rect, cache, find=None,
         return None
     hfont = style.get_font(L.font_size(int(rnd.HEADING_FONT * fs_scale)))
     hx, hy = L.pos(rx, ry)
-    surface.blit(hfont.render("RACE TRAITS", True, rnd.COL_LABEL), (hx, hy))
+    surface.blit(hfont.render("RACE TRAITS", True, rnd.COL_HEADING), (hx, hy))
     rows = [t for t in race.get("traits", []) if not t.get("government")]
     gov = next((t for t in race.get("traits", [])
                 if t.get("government")), None)
@@ -220,7 +230,7 @@ def render_traits(surface, L, style, race, rect, cache, find=None,
         if hov:
             over = (card, t)
     gx, gy = L.pos(rx, gov_y - 2)
-    surface.blit(hfont.render("GOVERNMENT", True, rnd.COL_LABEL), (gx, gy))
+    surface.blit(hfont.render("GOVERNMENT", True, rnd.COL_HEADING), (gx, gy))
     if gov:
         x, y = L.pos(rx, gov_y + 22)
         card = pygame.Rect(x, y, int(rw * L.scale), int(CARD_H * L.scale))

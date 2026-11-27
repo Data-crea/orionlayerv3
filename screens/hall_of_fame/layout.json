@@ -1,13 +1,19 @@
 {
   "_comment": "The Hall of Fame (work order 188 Part 6). Its words are ARTWORK in the original \u2014 SCORE.LBX entry 15 carries the title and the rank numbers 1-10 beside the rows (seen on the native frame, work order 188: the picture has NO column headers, which the source reading had assumed) \u2014 so the title is typed here per decision 15, the numbers are drawn, and a mod replaces this file.",
   "words": {
-    "title": "HALL OF FAME"
+    "title": "HALL OF FAME",
+    "col_rank": "Rank",
+    "col_name": "Name",
+    "col_race": "Race",
+    "col_difficulty": "Difficulty",
+    "col_score": "Score"
   },
   "marks": {
     "deviation_hud_table": "The table in HUD panels on the universal background, where the original draws SCORE.LBX 15's picture (title, header and its own frame) with its own cursor (SCORE.LBX 16).",
     "deviation_flash": "The new entry flashes as a lit row blinking at the original's pace (every 6 draw ticks, score.cpp:397-405), where the original cycles the row's palette colours.",
     "unverified_reset_key": "The original's 'C' multi-hotkey field (Init_Hall_Of_Fame_Screen, exit_hotkey_handle) re-creates the default file on disk (Hall_Of_Fame_Screen, Create_Default_HOF_File); HD forwards the key through core.keyfwd, so it reaches the game (work order 230 E). Never run live.",
-    "hd_extension_plate_frame": "With a painted frame the screen fills the window: the rows, the rank numbers and the title sit in the plate's own fields (layout.json frame_fields)."
+    "hd_extension_plate_frame": "With a painted frame the screen fills the window: the rows, the rank numbers and the title sit in the plate's own fields (layout.json frame_fields).",
+    "invention_ui_polish_header": "INVENTION ui_polish: the column words above the rows (Rank, Name, Race, Difficulty, Score) are HD's own; the original's picture has no header (work order 188). Ranks 1-3 are drawn brighter and larger with an accent bar (HD EXTENSION ui_polish)."
   },
   "frame_fields": {
     "_comment": "The painted plate's fields (work order 361, mark plate_frame) in the 3840x2160 frame's own pixels: the picture is cover-cropped to the window, so the fields are measured on the whole screen; used only while a mod's frames/hall_of_fame.png is drawn. The rank cells and the title plate are empty in the picture: the screen writes both.",

@@ -75,7 +75,8 @@ def render_race_traits(surface, L, style, race, rect, cache, find=None,
 
 #: The description text, HD EXTENSION `race_panel_pictures`: a size up,
 #: the light body colour and a tighter line (Data's mockup of 25 Oct 2026).
-DESC_FONT = 20
+# HD EXTENSION ui_polish: 20 -> 22 (the box scrolls what no longer fits).
+DESC_FONT = 22
 DESC_LINE = 1.45
 SCROLLBAR_W = 5           # reference px
 
@@ -143,7 +144,7 @@ def _desc_colour(kind):
 #: tooltip keeps DESC_LINE and `_desc_colour`): a line a fifth taller,
 #: soft grey for plain text, 12 reference px of room inside the box, and
 #: a half line between paragraphs.
-RACE_LINE = 1.74
+RACE_LINE = 1.6
 RACE_PAD = 12
 PARA_GAP = 0.5
 PARA_CHARS = 240
