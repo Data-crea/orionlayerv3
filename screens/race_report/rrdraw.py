@@ -89,26 +89,32 @@ def draw_column(surface, screen, view, words, art):
     if spies:
         sx, sw = sx + sw * 2 // 5, sw * 3 // 5       # no figures: the line stays centred
     if spies:
-        _backing(surface, screen, spy_line, (sx, sy, sw, 12), "status")
+        _backing(surface, screen, spy_line, (sx, sy, sw, 12), "status",
+                 DETAIL_UP)
     _centred(surface, screen, [spy_line], (sx, sy, sw, 12), "status",
-             infodraw.NORMAL)
+             infodraw.NORMAL, up=DETAIL_UP)
     # HD EXTENSION ui_polish: the two treaty headings (ALLIANCES, WARS) in
     # the highlight colour over the race names, so the lists read as two
     # groups; the names keep the normal colour
     heads = {t for t in (words.b(geom.B_ALLIES), words.b(geom.B_WARS)) if t}
     # HD EXTENSION ui_polish2: the race names in the brighter reading tone
     _centred(surface, screen, treaty, geom.TREATIES, "skill",
-             infodraw.READ, top=True, heads=heads)
+             infodraw.READ, top=True, heads=heads, up=DETAIL_UP)
 
 
-def _backing(surface, screen, text, box, key):
+#: HD EXTENSION ui_final: the spy count and the ALLIANCES/WARS block +6 %
+#: (pitch follows); the panel is wide and tall enough for both.
+DETAIL_UP = 1.06
+
+
+def _backing(surface, screen, text, box, key, up=1.0):
     """HD EXTENSION ui_polish: the spy count's words stand over the spy
     icons (the original's own overlap, racerprt.cpp:109-114); a dark pill
     under them keeps them readable instead of crossing the figures."""
     layout = screen.layout
     x, y, w, h = box
     r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
-    size = infodraw.px(screen, key)
+    size = int(infodraw.px(screen, key) * up)
     surf = screen.style.render_text(text, size, infodraw.NORMAL)
     pill = pygame.Surface((surf.get_width() + size, surf.get_height() + 4),
                           pygame.SRCALPHA)
@@ -117,13 +123,13 @@ def _backing(surface, screen, text, box, key):
 
 
 def _centred(surface, screen, rows, box, key, colour, top=False,
-             heads=()):
+             heads=(), up=1.0):
     """`Squeeze_Paragraph_Centered_`: each row centred in the box's width,
     the block centred in its height (or from its top)."""
     layout = screen.layout
     x, y, w, h = box
     r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
-    size = infodraw.px(screen, key)
+    size = int(infodraw.px(screen, key) * up)
     # HD EXTENSION `font_scale` (WO 356): the row pitch follows the text
     # size; the factor 1.0 leaves the pitch as it was.
     # HD EXTENSION ui_polish: pitch 1.15 -> 1.32 x size; ui_system: the

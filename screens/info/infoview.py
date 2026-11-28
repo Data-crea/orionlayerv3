@@ -9,6 +9,7 @@ import pygame
 from core import lang
 from core import modtexts
 
+from core import fontscale
 from . import (infochart, infodraw, infofacts, infogeom as geom, inforace, inforef, infoprose,
                infopages as pages)
 
@@ -104,6 +105,14 @@ def _facts(me, app):
     return "\n".join(lines)
 
 
+# HD EXTENSION ui_final: the Tech Review reads larger inside its unchanged
+# boxes: list rows +10 %, facts +10 % up to text factor 1.10 (at 1.20 the five lines no longer fit their box: they keep the base size), description +14 % (text and line
+# height together, `infobox.Box` steps down if a long text would not fit).
+TECH_LIST_UP = 1.10
+TECH_TEXT_UP = 1.10
+TECH_BODY_UP = 1.14
+
+
 def tech(screen, surface, me):
     groups = pages.tech_review(me, screen.tech_tab)
     totals = pages.tech_totals(screen.tech_tab)
@@ -132,7 +141,7 @@ def tech(screen, surface, me):
     screen.search.render(surface, screen,
                          infodraw.R(screen, geom.TECH_SEARCH))
     infodraw.rows(surface, screen, "tech.list", geom.TECH_LIST, items,
-                  screen.tech_app)
+                  screen.tech_app, size_mul=TECH_LIST_UP)
     title, body = pages.record(screen.tech_app) if screen.tech_app is not None \
         else ("", "")
     name = T(f"info.tech.app.{screen.tech_app}.name", "") \
@@ -175,11 +184,12 @@ def tech(screen, surface, me):
     # it and the other applications of the field you have (`infofacts`).
     infodraw.text(surface, screen, "tech.facts", geom.TECH_FACTS,
                   _facts(me, screen.tech_app), size_key="status",
-                  colour=infodraw.HIGH)
+                  colour=infodraw.HIGH,
+                  size_mul=TECH_TEXT_UP if fontscale.factor() <= 1.1 else 1.0)
     with lang.verbatim():          # the game's application text (WO 408)
         infodraw.text(surface, screen, f"tech.body.{screen.tech_app}",
                       geom.TECH_BODY, body, size_key="status",
-                      colour=infodraw.READ)
+                      colour=infodraw.READ, size_mul=TECH_BODY_UP)
     gsize = infodraw.group_size(screen, [
         (geom.tech_tab_rect(k), T(f"info.tech.tab.{key}", key))
         for k, key in enumerate(pages.TECH_TABS)])

@@ -54,10 +54,13 @@ CAT_FONT      = system.font_px("section")
 # all 24 Special Abilities stay visible without a scroll); 20 (`body`)
 # looked too small against the 24 cost, so the option name takes the
 # `panel_title` size 22 and the cost the `metric` role.
-OPT_FONT      = system.font_px("panel_title")
-VAL_FONT      = system.font_px("metric")
+# HD EXTENSION ui_final: names 22 -> 24 and costs 24 -> 26 (about +9 %), the
+# Race Picks row 35 -> 36; the Special Abilities row stays 34 (24 traits
+# without a scroll) and the 24 px name still sits inside it.
+OPT_FONT      = int(round(system.font_px("panel_title") * 1.09))
+VAL_FONT      = int(round(system.font_px("metric") * 1.09))
 CAT_HEADER_H  = 31
-OPT_ROW_H     = 35
+OPT_ROW_H     = 36
 BOX_PAD_Y     = 7
 BOX_PAD_X     = 9
 CAT_GAP       = 11

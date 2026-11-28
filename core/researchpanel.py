@@ -132,7 +132,7 @@ GROUND = (9, 13, 18)
 #: The option rows are one step smaller and lighter in stroke than the
 #: technology names (half `BOLD`: one device px, where the names take two
 #: at 4K), so the names stand out over them.
-ROW_FONT = 16      # = the system's `secondary` (px at 1080p); check 080k holds the band's centring at it
+ROW_FONT = 18      # HD EXTENSION ui_final: +12 % (int px: 17 would be +6 %) over the system `secondary` 16 (px at 1080p); check 080k holds the band centring at it
 #: HD EXTENSION ui_polish: the decision's words stand larger -- the
 #: technology rows stay 14 (Data's band-centring rule, check 080k, fails at 15 and 16), the field name 19 -> 21, the cost
 #: 14 -> 17 and in the lit cost colour, the category label stays 14.

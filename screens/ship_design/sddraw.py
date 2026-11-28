@@ -123,9 +123,16 @@ TONE = {"value": "text_primary", "title": "text_primary",
         "label": "text_secondary", "sub": "text_secondary"}
 
 
+#: HD EXTENSION ui_final: the pitched lines (weapon matrix, specials'
+#: descriptions) 9 % over their type role. The pitch (13 native px, so every
+#: hit rect) is untouched; the line's size is still fitted to ROW_FILL of it
+#: above factor 1.0, so rows cannot collide (check 090zzzzzzzzj).
+PITCH_UP = 1.09
+
+
 def pitch_font(layout, key):
-    """Window size of `key` on a row pitch: its type role's."""
-    return system.font(layout, PITCH_ROLE[key])
+    """Window size of `key` on a row pitch: its type role's, PITCH_UP over."""
+    return int(system.font(layout, PITCH_ROLE[key]) * PITCH_UP)
 
 
 def _t(surface, screen, words, x, y, w, key="value", role="value",

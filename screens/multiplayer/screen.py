@@ -44,6 +44,10 @@ log = logging.getLogger("multiplayer")
 
 REF_BUTTON = (330, 60)
 REF_GAP = 18
+# HD EXTENSION ui_final: the functional group (GAME TYPE panel, arrow, GAME
+# panel) was small in the wide panel; one factor scales boxes, buttons, gaps,
+# the link and the words together, so relative positions stay as they were.
+GROUP_SCALE = 1.12
 
 
 class MultiplayerScreen(ScreenBase):
@@ -154,13 +158,14 @@ class MultiplayerScreen(ScreenBase):
         # carries selected/hover/disabled); the three block kinds sized
         # the word each by its own box before, so START NEW GAME and
         # NETWORK differed.
-        self._button_word(surface, rect, self.words(key), state)
+        self._button_word(surface, rect, self.words(key), state, GROUP_SCALE
+                          if kind in ("toggle", "slant") else 1.0)
         if field is not None:
             self._rects[key] = (rect, field)
             if kind == "slant":
                 self._slanted.add(key)
 
-    def _button_word(self, surface, rect, word, state):
+    def _button_word(self, surface, rect, word, state, grow=1.0):
         if not word:
             return
         # available-but-unselected must not look disabled: only a really
@@ -168,7 +173,9 @@ class MultiplayerScreen(ScreenBase):
         col = system.colour("disabled" if state == "disabled"
                             else "text_primary")
         surf = self.style.render_text(word.upper(),
-                                      system.font(self.layout, "button"), col)
+                                      self.layout.font_size(
+                                          int(system.font_px("button") * grow)),
+                                      col)
         hudtext.blit(surface, surf, rect)
 
     def _panel(self, surface, title, w_ref, h_ref):
@@ -195,17 +202,18 @@ class MultiplayerScreen(ScreenBase):
         btns = mpsetup.buttons(fields)
         chosen = mpsetup.selected(fields,
                                   getattr(self._state, "settings_raw", None))
-        bw, bh = int(REF_BUTTON[0] * s), int(REF_BUTTON[1] * s)
-        gap = int(REF_GAP * s)
+        g = GROUP_SCALE
+        bw, bh = int(REF_BUTTON[0] * s * g), int(REF_BUTTON[1] * s * g)
+        gap = int(REF_GAP * s * g)
         self._caption(surface, panel, s)
         # HD EXTENSION ui_polish: the two columns were a panel width apart
         # with nothing between them. They are now two grouped boxes, each
         # with a heading, set close to the middle with a connector from the
         # game type to the actions (the type decides what the actions do):
         # the empty area shrinks, no function is added.
-        pad = int(30 * s)
-        head = int(44 * s)
-        link = int(150 * s)
+        pad = int(30 * s * g)
+        head = int(44 * s * g)
+        link = int(150 * s * g)
         group_w = bw + 2 * pad
         # DEVIATION `comm_info_v1_only` (work order 437 F1): v2 has no COMM
         # INFO (`field_id_setup = -1000`), so its slot is not drawn there
@@ -229,7 +237,8 @@ class MultiplayerScreen(ScreenBase):
                 # system's `panel_title`, text_secondary, centred on the
                 # band above the first button.
                 t = self.style.render_text(
-                    title, system.font(L, "panel_title"),
+                    title, L.font_size(int(system.font_px("panel_title")
+                                           * g)),
                     system.colour("text_secondary"))
                 hudtext.blit(surface, t, pygame.Rect(
                     gx + pad, top, bw, head + pad // 2 - int(4 * s)),
@@ -241,11 +250,11 @@ class MultiplayerScreen(ScreenBase):
                              lit=key == chosen, kind=kind)
         # the connector: a line with an arrowhead, type -> actions
         ly = top + group_h // 2
-        x0 = left_x + group_w + int(14 * s)
-        x1 = left_x + group_w + link - int(24 * s)
+        x0 = left_x + group_w + int(14 * s * g)
+        x1 = left_x + group_w + link - int(24 * s * g)
         col = hudtext.colour("sub")[:3]
         pygame.draw.line(surface, col, (x0, ly), (x1, ly), max(2, int(2 * s)))
-        ah = int(10 * s)
+        ah = int(10 * s * g)
         # LOOK EXCEPTION marking: the connector's arrowhead, a glyph of the
         # group link in the HUD's sub text colour (ui_polish)
         pygame.draw.polygon(surface, col, [(x1 + 2 * ah, ly),

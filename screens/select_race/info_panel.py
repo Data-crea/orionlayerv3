@@ -78,7 +78,10 @@ def render_race_traits(surface, L, style, race, rect, cache, find=None,
 #: The description text, HD EXTENSION `race_panel_pictures`: a size up,
 #: the light body colour and a tighter line (Data's mockup of 25 Oct 2026).
 # HD EXTENSION ui_polish: 20 -> 22 (the box scrolls what no longer fits).
-DESC_FONT = system.font_px("description")  # HD EXTENSION ui_system: was 22
+# HD EXTENSION ui_system: was 22
+# HD EXTENSION ui_final: 18 -> 20 (+11 %, the whole-px step nearest 8-10 %);
+# the line and paragraph gaps are multiples of the size, so they follow.
+DESC_FONT = int(round(system.font_px("description") * 1.1))
 DESC_LINE = 1.45
 SCROLLBAR_W = 5           # reference px
 

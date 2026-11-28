@@ -172,7 +172,8 @@ def _cell(row, x, y, width, row_h, cfg, style, layout):
     """The column's pieces and where they go — ONE function for the
     drawing and the BUY hit test (decision 5, work order 322 B1)."""
     name = row.get("producing") or ""
-    small = system.font(layout, "description")
+    # HD EXTENSION ui_final: 18 -> 19 ref px, still squeezed to the cell
+    small = layout.font_size(round(system.font_px("description") * 1.06))
     floor = layout.font_size(cfg.get("build_font_min", 10))
     sizes = list(range(small, floor - 1, -1)) or [small]
 

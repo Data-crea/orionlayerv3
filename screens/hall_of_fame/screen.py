@@ -149,7 +149,9 @@ class HallOfFameScreen(ScreenBase):
         head = pygame.Rect(inner.x - int(REF_PAD * s) // 2, y,
                            inner.w + int(REF_PAD * s), head_h)
         tables.table_header(surface, head, s)
-        hsize = system.font(L, "table_header")
+        # HD EXTENSION ui_final: the header +7 % over its role, so it is not
+        # weaker than the rows it heads (same colour, same band).
+        hsize = int(system.font(L, "table_header") * 1.07)
         for key, x0, x1, align in (("rank", TABLE_X0, 157, "right"),) \
                 + COLUMNS:
             r = column_rect(x0, x1, y)

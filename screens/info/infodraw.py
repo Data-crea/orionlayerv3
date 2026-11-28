@@ -251,7 +251,7 @@ HOWTO_ART_H = 0.32
 
 def rows(surface, screen, key, native, items, selected=None, lit=None,
          icons=None, reserve=0.0, back=False, marks=False,
-         anchor=(0.5, 0.5), tone=None):
+         anchor=(0.5, 0.5), tone=None, size_mul=1.0):
     """A scrolling list of one-line rows — `(text, payload, header)` — each
     shrunk to its width. Returns nothing; its hit rects go to
     `screen._hits[key]` as (rect, payload). `icons`, when given, maps a
@@ -266,7 +266,10 @@ def rows(surface, screen, key, native, items, selected=None, lit=None,
     inner = hud.panel_inner(box, screen.layout.scale).inflate(-4, -4)
     # HD EXTENSION `font_scale` (WO 356): the pitch follows the text size
     # (the factor is 1.0 by default, so the product is unchanged).
-    step = int(px(screen, "skill") * fontscale.factor() * 1.35)
+    # HD EXTENSION ui_final: `size_mul` lets the Tech Review's list read
+    # larger (words and pitch together); 1.0 keeps every other list as it was.
+    rsize = int(px(screen, "skill") * size_mul)
+    step = int(rsize * fontscale.factor() * 1.35)
     if marks:
         inner = inner.inflate(-10, -12)       # clear of the box's edge
         # HD EXTENSION `howto_prose` for a topic list: looser rows, as many
@@ -331,8 +334,8 @@ def rows(surface, screen, key, native, items, selected=None, lit=None,
                 line.w -= max(4, step // 4) + 10
             if count:
                 infobox.line(surface, screen, count, line,
-                             px(screen, "skill"), colour, "right")
-                line.w -= px(screen, "skill") * 4
+                             rsize, colour, "right")
+                line.w -= rsize * 4
             if indent:
                 line = line.move(indent * max(12, step - 6), 0)
                 line.w -= indent * max(12, step - 6)
@@ -347,8 +350,7 @@ def rows(surface, screen, key, native, items, selected=None, lit=None,
                                    r.centery - pic.get_height() // 2))
                 line = line.move(side + 8, 0)
                 line.w -= side + 8
-            infobox.line(surface, screen, text, line, px(screen, "skill"),
-                         colour)
+            infobox.line(surface, screen, text, line, rsize, colour)
             if payload is not None:
                 hits.append((r, payload))
         y += step

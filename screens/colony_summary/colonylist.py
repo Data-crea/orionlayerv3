@@ -297,8 +297,10 @@ def render(surface, rows, area, cfg, layout, style, first=0,
     # copy of that expression is how the drawing and the hit-test
     # start to disagree.
     # HD EXTENSION ui_system: table roles replace name_font/small_font.
-    name_px = system.font(layout, "table")
-    small_px = system.font(layout, "description")
+    # HD EXTENSION ui_final: +5 % on the two row texts (20 -> 21, 18 -> 19
+    # ref px); the 66 px band and the 345 px name column leave the room.
+    name_px = layout.font_size(round(system.font_px("table") * 1.05))
+    small_px = layout.font_size(round(system.font_px("description") * 1.06))
 
     # ── ONE PLATE PER CELL OF EVERY BAND, COLONIES OR NOT ───────
     # **A DEVIATION IN KIND, and the original has no drawing call at
