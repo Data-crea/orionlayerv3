@@ -460,7 +460,9 @@ class View:
             room = r.right - px(16) - tx
             text(o["name"], (tx, r.y + px(SCAN_GAP)), 30, value, room=room)
             # the level on the title's line (work order 297)
-            lw = o["level_word"] or f"Level {o['level']}"
+            # HD EXTENSION ui_de: "Level 3" translated before the officer's
+            # mark is joined to it (a joined string matches no key)
+            lw = o["level_word"] or lang.tr(f"Level {o['level']}")
             # the level first: a long title is what the cell rule cuts
             what = " · ".join(p for p in (f"{lw} {m.officer_mark}",
                                           o["title"]) if p)

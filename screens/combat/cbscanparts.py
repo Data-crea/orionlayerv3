@@ -260,7 +260,9 @@ def breakdown(index, units, players, leader, attacker, defender, names,
             return None
         b, i, oi, rec = best
         b = b if value is None else value(b)
-        who = f"{label} ({str(rec.name)})"
+        # HD EXTENSION ui_de: the role word translated before it is joined
+        # to the officer's stored name (a joined string matches no key)
+        who = f"{lang.tr(label)} ({str(rec.name)})"
         if i == index:
             return who, b
         # an officer is counted on a ship in stasis too (`counts`)
