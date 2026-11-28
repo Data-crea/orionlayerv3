@@ -90,6 +90,10 @@ ASTEROID, GAS_GIANT, PLANET = 1, 2, 3
 # for readable economy words at HD (the layout's rows still hold them).
 NATIVE_TEXT = {"title": 12, "line": 8, "value": 11, "button": 9, "small": 8,
                "number": 20}
+#: HD EXTENSION ui_polish3: the colony page's own sizes for the building list
+#: and the small production words (8 -> 9, +12 %); a SEPARATE key because
+#: ship_design reads "small" through `font` and must stay as it was.
+NATIVE_TEXT["small_hd"] = 9
 #: "number": HD EXTENSION `row_end_number`'s size, measured off Data's
 #: numbers_mockup.png (work order 326): its digits are 26 px in a 65 px
 #: row, 0.4 of it; the HD font's digits are 0.7 of its size (21 px at
@@ -612,7 +616,7 @@ def _build(surface, screen, view, state, words, names):
     text(surface, screen, name, (x1 + x2) // 2, y1, x2 - x1, "value",
          "value", align="center")
     text(surface, screen, words.autobuild(view), *geom.AUTOBUILD_CENTRE,
-         110, "small", "label", align="center")
+         110, "small_hd", "label", align="center")
     cost, turns = view.product(state)        # open fix 38
     spent = cost if view.colony.bought_outright else \
         view.colony.production_spent
@@ -649,11 +653,11 @@ def _build(surface, screen, view, state, words, names):
     if turns_at is not None:
         nd.blit_text(surface, screen.style, words.turns(turns), *turns_at,
                      nd.rect(layout, (0, 0, 80, 0)).w,
-                     font(layout, "small"), hudtext.colour("value"),
+                     font(layout, "small_hd"), hudtext.colour("value"),
                      align="right")
     else:
         text(surface, screen, words.turns(turns), *geom.BUILD_TURNS_RIGHT,
-             80, "small", "value", align="right")
+             80, "small_hd", "value", align="right")
     return layout
 
 

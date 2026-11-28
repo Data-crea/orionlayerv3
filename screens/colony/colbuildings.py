@@ -461,8 +461,10 @@ def panel_rect(screen):
 #: squeezed exactly as before. It stands in `boxes.json`; the entry here is
 #: the same box for a file that lacks it (a mod written before this box
 #: existed replaces the whole file), and check 090pl holds the two equal.
+# HD EXTENSION ui_polish3: width 180 -> 205 (+14 %) so the one-size list can
+# grow ~14 % (14 -> 16 px at 1080p); the width, not the row, was the limit.
 LIST_BOX = "col_buildings"
-LIST_ENTRY = {"name": LIST_BOX, "rect": [28, 417, 180, 564],
+LIST_ENTRY = {"name": LIST_BOX, "rect": [28, 417, 205, 564],
               "anchor_v": "top"}
 
 
@@ -517,8 +519,11 @@ def row_size(layout, row):
     """The font of a row: the panel's small size, less when the row is
     squeezed (a row as tall as the panel makes it: the words fit it)."""
     from . import coldraw
-    return min(max(nd.MIN_FONT, int(row.h * 0.9)),
-               coldraw.font(layout, "small"))
+    # HD EXTENSION ui_polish3: "small_hd" (9 native, was 8) and the row's
+    # own height as the squeeze bound (was 0.9 of it) so the names grow
+    # ~12 % where the row has the room; a squeezed row still shrinks them.
+    return min(max(nd.MIN_FONT, int(row.h * 0.95)),
+               coldraw.font(layout, "small_hd"))
 
 
 def label(style, text, size, max_w, colour):

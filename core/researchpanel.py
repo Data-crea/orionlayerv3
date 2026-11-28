@@ -131,7 +131,7 @@ GROUND = (9, 13, 18)
 #: The option rows are one step smaller and lighter in stroke than the
 #: technology names (half `BOLD`: one device px, where the names take two
 #: at 4K), so the names stand out over them.
-ROW_FONT = 14
+ROW_FONT = 16
 #: HD EXTENSION ui_polish: the decision's words stand larger -- the
 #: technology rows stay 14 (Data's band-centring rule, check 080k, fails at 15 and 16), the field name 19 -> 21, the cost
 #: 14 -> 17 and in the lit cost colour, the category label stays 14.
@@ -183,15 +183,19 @@ def _bolden(surf, b):
     return out
 
 
-def _ink_drop(scale, bold):
-    """How far `shadowed` draws the letters below where `render_text`
-    would: the outline's one-step offset, and the heavier stroke's
-    extra rows, half of which move the middle of the ink. The hover
-    band is centred on the cap line, so it follows the drawn letters
-    by this much (the smoke check measures the drawing, decision 5)."""
-    b = max(1, int(round(scale * bold))) if bold else 0
-    d = max(1, int(round(scale)))
-    return int(round(max(1, d // 2) + b / 2.0))
+def _drawn_span(style, size, scale, bold):
+    """(top, bottom) of the capitals as `shadowed` draws them, relative
+    to the label's anchor.
+
+    HD EXTENSION ui_polish3: measured off the drawing (decision 5), not
+    corrected by a formula. The outline's offset and the heavier stroke
+    move the ink by amounts that round differently at every size; the
+    old `_ink_drop` rounded half a pixel the wrong way, which broke the
+    band's centring (check 080k) at row font 16.
+    """
+    box = shadowed(style, researchband.REFERENCE, size, (255, 255, 255),
+                   scale, bold).get_bounding_rect()
+    return box.top, box.bottom
 
 
 def shadowed(style, text, size, color, scale, bold=BOLD):
@@ -364,8 +368,10 @@ def row_label(layout, style, entry, row, text):
     with _game(not entry.placeholder):
         size = _fit(style, text or "", width, layout.font_size(ROW_FONT))
     band = researchband.band(layout, style, size, (label_x, label_y),
-                             *entry.band_span())
-    return size, width, band.move(0, _ink_drop(layout.scale, ROW_BOLD))
+                             *entry.band_span(),
+                             span=_drawn_span(style, size, layout.scale,
+                                              ROW_BOLD))
+    return size, width, band
 
 
 def _inks():

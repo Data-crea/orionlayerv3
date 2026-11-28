@@ -53,7 +53,8 @@ def cap_span(style, size):
     return box.top, box.bottom
 
 
-def band(layout, style, size, label_native, x1_native, x2_native):
+def band(layout, style, size, label_native, x1_native, x2_native,
+         span=None):
     """The band's WINDOW rectangle for a label drawn at `label_native`.
 
     `size` is the size the label is ACTUALLY drawn at, after the shrink
@@ -63,9 +64,16 @@ def band(layout, style, size, label_native, x1_native, x2_native):
     rows the shrink touches.
 
     The x span is the row's, which is transcribed; only y is ours.
+
+    HD EXTENSION ui_polish3: `span` is the (top, bottom) of the letters
+    AS DRAWN when the caller draws them heavier and offset (the research
+    rows, `researchpanel.shadowed`); it replaces the plain cap span, so
+    the band follows the measured ink exactly and not a rounded
+    correction of it. The rounded correction was half a pixel off at
+    every size and a whole pixel off at row font 16.
     """
     _, ly = geom_mod.window_point(label_native, layout)
-    top, bottom = cap_span(style, size)
+    top, bottom = span if span else cap_span(style, size)
     x, _, w, h = geom_mod.window_rect(
         (x1_native, 0, x2_native, HEIGHT - 1), layout)
     return pygame.Rect(x, round(ly + (top + bottom) / 2.0 - h / 2.0), w, h)
