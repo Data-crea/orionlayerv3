@@ -185,6 +185,12 @@ class InfoScreen(ScreenBase):
             getattr(infoview, PAGES[self.page])(self, surface, me)
         self.render_shell(surface)
         self.render_help(surface)
+        # HD EXTENSION `race_hover_help`: the line under the pointer explains
+        # itself without a click (the right-click help dims; this does not)
+        tip = getattr(self, "_race_tip", None)
+        if tip is not None and self.page == RACES and not self.help.visible:
+            from . import racetip
+            racetip.draw(surface, self, *tip)
 
     # ── Right-click help (billhelp.cpp:3-40, info.cpp:1936-1947) ──
 
@@ -215,6 +221,15 @@ class InfoScreen(ScreenBase):
         self.help.open(help_id, *entry)
         return True
 
+    def trait_at(self, x, y):
+        """(row rect, help id) of the race special under a window point, or
+        None — what the hover tip and the right click both resolve."""
+        for rows in getattr(self, "_race_rows", {}).values():
+            for r, ident in rows:
+                if r.collidepoint(x, y):
+                    return r, ident
+        return None
+
     def trait_help_at(self, x, y):
         """A race's special under a window point: its help id, as the race
         page's own list puts them first (info.cpp:1719-1751). HD wraps the
@@ -236,6 +251,7 @@ class InfoScreen(ScreenBase):
         return p is not None and r[0] <= p[0] <= r[2] and r[1] <= p[1] <= r[3]
 
     def handle_click(self, screen_x, screen_y):
+        self._race_tip = None
         if self.help_consumes_click(screen_x, screen_y):
             return None
         p = self._native(screen_x, screen_y)
@@ -292,6 +308,13 @@ class InfoScreen(ScreenBase):
     def handle_mouse_motion(self, screen_x, screen_y):
         """A row under the pointer is selected, as the original's lists do
         on the mouse alone (info.cpp:1541, :1116)."""
+        self._race_tip = None
+        if self.page == RACES and not self.help.visible:
+            at = self.trait_at(screen_x, screen_y)
+            if at is not None:
+                entry = self.helptext.entry(at[1])
+                if entry is not None:
+                    self._race_tip = (at[0], entry)
         hit = self._hit(screen_x, screen_y)
         if hit is not None and self.page == TECH and isinstance(hit, int):
             self.tech_app = hit
