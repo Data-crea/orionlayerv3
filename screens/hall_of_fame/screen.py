@@ -161,7 +161,6 @@ class HallOfFameScreen(ScreenBase):
         row_h = (inner.bottom - y) // max(1, len(rows))
         flash_on = (int(time.monotonic() * 1000) // FLASH_MS) % 2 == 0
         ink = system.colour("text_primary")
-        bright = ink
         for row in rows:
             n = rows.index(row) + 1
             top = n <= 3

@@ -100,12 +100,6 @@ ROW_FILL = 0.8
 TEXT_BOOST = 1.12
 
 
-#: The original's native sizes (before the colony page's ui_polish
-#: enlargement of `coldraw.NATIVE_TEXT`): a line on a row pitch stands on
-#: these, so the rows keep the gap the pitch gives them.
-PITCH_NATIVE = {"title": 12, "line": 7, "value": 9, "button": 9, "small": 7,
-                "number": 17}
-
 #: HD EXTENSION ui_polish2: the pitched lines (weapon and special rows, Beam
 #: Defense) 12 % over the original's native size, for readable table
 #: figures. The engine's field rows fix the 13 px pitch (hit rects), so the
@@ -174,10 +168,9 @@ def _t(surface, screen, words, x, y, w, key="value", role="value",
 
 def _num(surface, screen, words, right, y, w, pitch=geom.ROW_STEP):
     """HD EXTENSION ui_polish: a number of the weapon matrix, right aligned
-    on a native edge so the digits of a column stand under each other (what
-    `tables.draw_number` does for a table; it sizes the digits by the cell's
-    height, which in these low rows gives smaller digits than the row's
-    names, so the line is the page's own `_t`, right aligned)."""
+    on a native edge so the digits of a column stand under each other (sized
+    by the page's own `_t`, right aligned, so the digits match the row's
+    names)."""
     _t(surface, screen, words, right, y, w, align="right", pitch=pitch)
 
 

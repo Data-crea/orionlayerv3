@@ -20,7 +20,6 @@ _c = palette.for_section("empire_identity")
 
 
 # Same thin blue lines as the Custom Race category boxes
-COL_HEADER     = _c("header",       (120, 170, 255))
 COL_HINT       = _c("hint",         (168, 176, 196))
 COL_SELECTED   = _c("banner_selected", (70, 140, 255))
 COL_HOVER      = _c("banner_hover", (60, 90, 150))

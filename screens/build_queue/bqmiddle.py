@@ -65,7 +65,6 @@ def summary(surface, screen, view, state, names, product):
     line = system.font(screen.layout, "body")
     # a line's height grows with the text-size factor, the pitch does not
     pitch = max(pitch, int(line * max(1.0, fontscale.factor()) * 1.5))
-    accent = hudtext.colour("label")
     y += int(pitch * 0.3)
     x0 = box.x + pad + (int(pitch * 1.25) if hudart.icon(
         "coin", int(pitch * 0.8)) is not None else 0)
@@ -126,7 +125,6 @@ def scene(surface, screen, box):
 
 def queue_heading(surface, screen, view, queue_row):
     """CONSTRUCTION QUEUE between the large box and the first row."""
-    height = surface.get_height()
     desc = nd.rect(screen.layout, w.DESCRIPTION_BOX)
     first = nd.rect(screen.layout, queue_row(view, 0))
     room = first.top - desc.bottom

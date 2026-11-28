@@ -144,7 +144,6 @@ ROW_NAME_DIM = palette.col("colony_summary", "row_name_dim",
 #: name: it is context for the row, not its identity.
 DETAIL_COLOR = palette.col("colony_summary", "row_detail",
                            (132, 148, 180))
-NO_FARM_COLOR = palette.col("colony_summary", "no_farming", (150, 120, 110))
 #: The cell plate's line is the HUD outline since decision 71
 #: (`listgrid.row_palette()[3]`, `panel.edge_dim`).
 # SINCE DECISION 71 (work order 169) THE FOUR COLOURS BELOW ARE THE HUD

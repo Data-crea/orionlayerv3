@@ -71,9 +71,20 @@ def _facts(me, app):
 
     def fill(key, **kw):
         text = T(key, "") or ""
+        # The block is drawn as one multi-line text, which is no key of the
+        # table, so each line is translated here (German audit, 28 Nov).
+        # A line that carries a game name is translated by its label only:
+        # the name is stored text and stays as the game sent it.
+        if "name" in kw or "names" in kw:
+            head, brace, tail = text.partition("{")
+            label = head.rstrip()
+            text = lang.tr(label) + head[len(label):] + brace + tail
+            for name, value in kw.items():
+                text = text.replace("{" + name + "}", str(value))
+            return text
         for name, value in kw.items():
             text = text.replace("{" + name + "}", str(value))
-        return text
+        return lang.tr(text)
 
     lines = [fill("info.tech.facts.cost_hyper" if hyper
                   else "info.tech.facts.cost", n=cost),

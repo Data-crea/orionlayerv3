@@ -320,7 +320,10 @@ def _draw_empty_plain(surface, screen, slots):
             # HD EXTENSION ui_system: caption role, text_secondary (the
             # sentence was dim and hard to read), one look with Fleets/Refit
             placeholder.draw(surface, nativedraw.rect(screen.layout, row_box(i)),
-                             f"{words}. {hint}" if hint else words,
+                             # translated part by part: the joined sentence
+                             # is no key of the table (German audit, 28 Nov)
+                             f"{lang.tr(words)}. {lang.tr(hint)}" if hint
+                             else words,
                              screen.layout, screen.style)
 
 

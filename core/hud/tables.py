@@ -96,17 +96,3 @@ def scrollbar(surface, rect, scale, first=0, visible=1, total=1):
                    if total > visible else 0)
     pygame.draw.rect(surface, st.colour("mockup_colony.scroll_thumb"),
                      (track.x, ty, tw, th), border_radius=rad)
-
-
-def draw_number(surface, style, text, rect, role="value", scale=1.0,
-                align="right", colour_=None):
-    """A table's number cell: right aligned on a common edge with a small
-    inner margin, so the digits of one column stand under each other (UI
-    polish, HD EXTENSION: the screens aligned numbers each their own way).
-    The font is sized by the row's height, as every HUD word is."""
-    from core.hud import text as hudtext
-    r = pygame.Rect(rect)
-    s = hudtext.render(style, str(text), role, r.h, colour_, scale)
-    pad = max(2, int(r.h * 0.18))
-    return hudtext.blit(surface, s, pygame.Rect(r.x, r.y, r.w - pad, r.h),
-                        align=align)

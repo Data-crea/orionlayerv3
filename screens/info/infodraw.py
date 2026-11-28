@@ -468,11 +468,6 @@ def prose(surface, screen, key, native, body, struct=None, given=None,
     return box.text_end
 
 
-def _guide_art():
-    from . import inforef
-    return inforef.art("guide")
-
-
 def group_size(screen, items, margin=20):
     """HD EXTENSION ui_fit: ONE word size for a row of buttons
     [(native rect, label)] — the longest word sets it (German TECHNOLOGIE

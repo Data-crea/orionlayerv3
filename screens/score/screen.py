@@ -61,8 +61,6 @@ REF_FONT, MAX_FILL = 30, 0.62
 #: How tall the rows of people are, in text rows (HD's layout, not the
 #: original's pixels): the figures' row and the portraits' row.
 ICON_UNITS, PORTRAIT_UNITS = 1.5, 2.2
-#: The dim run of the leaders' dots (`Print_Score_String`: palette 0xD0..0xD1).
-DOT_DIM = 0.55
 
 
 def exit_field(fields, wanted=None):
