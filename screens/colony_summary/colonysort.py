@@ -294,16 +294,24 @@ def render(surface, buttons, active_key, mouse, style):
     # button's. Decision 71 made them slanted HUD buttons. The colour
     # arguments are kept for the callers and no longer read: a key's
     # colours are the HUD style's, one home for every button.
-    for button in buttons:
+    # HD EXTENSION ui_fit: ONE size for the seven keys, from the longest
+    # word (German BEVOELKERUNG was squeezed to its own, smaller size).
+    from core import groupfit
+    from core.hud import text as hudtext
+    words = [display(b.label).upper() for b in buttons]
+    size = groupfit.label_size(style, "button", buttons[0].hit.h if buttons
+                               else 20, [(w, b.hit.w) for w, b in
+                                         zip(words, buttons)])
+    for button, word in zip(buttons, words):
         if button.key == active_key:
             state = "active"
         elif button.hit.collidepoint(*mouse):
             state = "hover"
         else:
             state = "normal"
-        hud.small_button(surface, button.hit, _scale_of(surface), state,
-                         display(button.label).upper(),
-                         style_renderer=style)
+        hud.small_button(surface, button.hit, _scale_of(surface), state)
+        groupfit.draw(surface, style, word, button.hit, size,
+                      hudtext.colour("button"))
 
 
 def render_return(surface, screen):

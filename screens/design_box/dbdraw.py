@@ -75,16 +75,24 @@ from screens.colony import coldraw
 from core import nativedraw as nd
 from screens.ship_design import sdart
 
+from screens.build_queue import bqfit
 from . import dbfit, dbmock, dbpics, dbgeom as geom
 
 
 def _t(surface, screen, words, x, y, w, key="value", role="value",
-       align="left", colour=None):
+       align="left", colour=None, size=None):
     """`x` is the anchor the original prints at; right / centre alignment
     are anchored there (`nativedraw.blit_text`), as its `Print_Right_` /
     `Print_Centered_` are; `w` is the width a word is fitted to."""
     return coldraw.text(surface, screen, words, x, y, w, key, role,
-                        align=align, colour=colour)
+                        align=align, colour=colour, size=size)
+
+
+def _head_px(screen):
+    """HD EXTENSION `ui_fit`: a table's column heads wear the system's
+    `table_header` role, one size for all, never above the rows' own."""
+    from core.hud import system
+    return system.font(screen.layout, "table_header")
 
 
 def _rect(f):
@@ -98,8 +106,29 @@ def _row_h(screen, field):
     return int(round(geom.WEAPON_STEP * nd.native_scale(screen.layout)))
 
 
+def _wpx(layout, x, w):
+    """A native width in window px where it stands (each panel has its own
+    scale), as `_row` and `coldraw.text` measure it."""
+    return nd.rect(layout, (x, 0, x + w - 1, 0)).w
+
+
+def _table_size(screen, cells, row_h):
+    """HD EXTENSION `ui_fit`: ONE size for every word of a picker's table
+    (role `table`): the longest word against its own column sets it, so no
+    row (the highlighted one least of all) is smaller than another; below
+    `compact` the words are cut with an ellipsis (`bqfit.draw`). `cells` are
+    (text, window px width)."""
+    from core import textfit
+    from core.hud import system
+    size = system.font(screen.layout, "table")
+    if row_h:
+        size = textfit.fit_height_size(screen.style, size, row_h - 2)
+    return bqfit.common_size(screen.style, cells, size,
+                             system.font(screen.layout, "compact"))
+
+
 def _row(surface, screen, words, x, y, w, role="value", align="left",
-         row_h=0):
+         row_h=0, size=None):
     """One line of a table row at a native anchor, ONE SIZE for every row
     word (Data, 21 November 2026: the notes were smaller than the names and
     the words sat on the top edge of their row, under the chosen row's
@@ -109,16 +138,16 @@ def _row(surface, screen, words, x, y, w, role="value", align="left",
     if not words:
         return None
     layout = screen.layout
-    size = coldraw.font(layout, "value")
+    size = size or coldraw.font(layout, "value")
     px, py = nd.point(layout, x, y)
     x0 = x - (w if align == "right" else w // 2 if align == "center" else 0)
     wpx = nd.rect(layout, (x0, y, x0 + w - 1, y)).w
     colour = tuple(role) if isinstance(role, tuple) else \
         hudtext.colour(role)
     h = screen.style.render_text("Wg", size, colour[:3]).get_height()
-    return nd.blit_text(surface, screen.style, words, px,
-                        py + max(0, (row_h - h) // 2), wpx, size, colour,
-                        align=align)
+    return bqfit.draw(surface, screen.style, words, px,
+                      py + max(0, (row_h - h) // 2), wpx, size, colour,
+                      align=align)
 
 
 def draw(surface, screen, box, names):
@@ -141,7 +170,8 @@ def _generic(surface, screen, box, names):
     shield = box.box["replacement_type"] == geom.REPLACEMENT_SHIELD
     cols = geom.SHIELD_COLS if shield else geom.COMPUTER_COLS
     heads = [_t(surface, screen, names.h(sid), x0 + dx,
-                by + geom.GENERIC_HEAD_Y, 0xC0, "value", "label")
+                by + geom.GENERIC_HEAD_Y, 0xC0, "value", "label",
+                size=_head_px(screen))
              for sid, dx in cols]
     size = coldraw.font(screen.layout, "value")
     allrows = box.box["rows"]
@@ -200,13 +230,25 @@ def _weapon(surface, screen, box, names):
         for sid, dx, align in geom.WEAPON_HEADS:
             w = 0x50
             _t(surface, screen, names.h(sid), x0 + dx, head_y, w, "value",
-               "label", align)
+               "label", align, size=_head_px(screen))
     chosen = box.box["chosen"]
     first = max(0, box.box["first_row"])
     cols = geom.WEAPON_COLS
     # THE CHOSEN ROW'S FRAME ends where the table's words end (the widest
     # note drawn), not at the row field's far edge
-    size = coldraw.font(screen.layout, "value")
+    cells = []
+    for y, row, field in rows:
+        wp = row["extra"]
+        nm = names.h(geom.NO_WEAPON) if wp <= 0 else \
+            f"{names.part('weapons', wp) or ''} (1)"
+        cells += [(nm, _wpx(screen.layout, x0 + cols["name"], 0xA8)),
+                  (row["text"], _wpx(screen.layout, x0 + cols["damage"] - 0x30,
+                                     0x30))]
+        if wp > 0:
+            cells.append((names.weapon_note(wp),
+                          _wpx(screen.layout, x0 + cols["note"], 0x120)))
+    size = _table_size(screen, cells, min(
+        (_row_h(screen, f) for _y, _r, f in rows), default=0))
     note_end = 0
     for y, row, field in rows:
         if row["extra"] > 0:
@@ -216,9 +258,9 @@ def _weapon(surface, screen, box, names):
                 wpx = nd.rect(screen.layout, (x0 + cols["note"], y,
                                               x0 + cols["note"] + 0x11F,
                                               y)).w
-                fitted = nd.fit(screen.style, note, wpx, size)
+                shown = bqfit.ellipsize(screen.style, note, size, wpx)
                 note_end = max(note_end, nx + screen.style.render_text(
-                    note, fitted, (255, 255, 255)).get_width())
+                    shown, size, (255, 255, 255)).get_width())
     for k, (y, row, field) in enumerate(rows):
         weapon = row["extra"]
         role = "value" if row["unlocked"] or weapon <= 0 else "sub"
@@ -241,15 +283,15 @@ def _weapon(surface, screen, box, names):
             n = 1 if row["space"] > 0 and row["unlocked"] else 0
             name = f"{names.part('weapons', weapon) or ''} ({n})"
         _row(surface, screen, name, x0 + cols["name"], y, 0xA8, role,
-             row_h=rh)
+             row_h=rh, size=size)
         _row(surface, screen, row["text"], x0 + cols["damage"], y, 0x30,
-             role, "right", rh)
+             role, "right", rh, size)
         for col in ("cost", "space"):
             _row(surface, screen, str(row[col]), x0 + cols[col], y, 0x20,
-                 role, "right", rh)
+                 role, "right", rh, size)
         if weapon > 0:
             _row(surface, screen, names.weapon_note(weapon),
-                 x0 + cols["note"], y, 0x120, "sub", row_h=rh)
+                 x0 + cols["note"], y, 0x120, "sub", row_h=rh, size=size)
     dbmock.track(surface, screen, box.scroll_buttons(), first, 10,
                  len(box.box["rows"]))
     _arc_box(surface, screen, box, art)
@@ -354,10 +396,22 @@ def _special(surface, screen, box, names):
     bx, by = box.origin
     for sid, dx in geom.SPECIAL_HEADS:
         _t(surface, screen, names.h(sid), bx + dx, by + geom.SPECIAL_HEAD_DY,
-           0x70, "value", "label")
+           0x70, "value", "label", size=_head_px(screen))
     cols = geom.SPECIAL_COLS
     rows = box.box["rows"]
     slot = box.box["slot"]
+    cells = []
+    for _y, row, _f in box.rows():
+        it = row["item"]
+        cells.append((names.part("specials", it) if it else
+                      names.h(geom.NO_SPECIAL),
+                      _wpx(screen.layout, bx + cols["name"], 0xA0)))
+        if it:
+            cells.append((names.description(it),
+                          _wpx(screen.layout, bx + cols["description"],
+                               0x130)))
+    size = _table_size(screen, cells, min(
+        (_row_h(screen, f) for _y, _r, f in box.rows()), default=0))
     for y, row, _field in box.rows():
         item = row["item"]
         name = names.part("specials", item) if item else \
@@ -376,14 +430,14 @@ def _special(surface, screen, box, names):
                 dbmock.hover_bar(surface, fr.inflate(-2, -2))
             dbmock.row_rule(surface, fr)
         _row(surface, screen, name, bx + cols["name"], y, 0xA0, role,
-             row_h=rh)
+             row_h=rh, size=size)
         for col in ("space", "cost"):
             _row(surface, screen, str(row[col]), bx + cols[col], y, 0x28,
-                 role, align="right", row_h=rh)
+                 role, align="right", row_h=rh, size=size)
         if item:
             _row(surface, screen, names.description(item),
                  bx + cols["description"], y, 0x130,
-                 "sub" if fit else role, row_h=rh)
+                 "sub" if fit else role, row_h=rh, size=size)
     dbmock.track(surface, screen, box.scroll_buttons(),
                  max(0, box.box["first_row"]), 10, len(rows))
 

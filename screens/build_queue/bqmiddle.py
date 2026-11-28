@@ -14,13 +14,15 @@ original prints nothing over the queue's seven rows.
 # HD EXTENSION `build_summary_mockup`: see the docstring.
 import pygame
 
-from core import buildicons
+from core import buildicons, fontscale
+from core.hud import system
 from core.hud import art as hudart
 from core import nativedraw as nd
 from core.hestrings import printf
 from core.hud import text as hudtext
 
 from . import bqcolour as col
+from . import bqfit
 from . import bqwire as w
 
 #: Shares of the window's height.
@@ -39,7 +41,10 @@ def summary(surface, screen, view, state, names, product):
     box = nd.rect(screen.layout, w.SUMMARY_BOX)
     pad = max(6, int(box.h * 0.05))
     name, _st = names.product(product, state)
-    size = max(nd.MIN_FONT, int(height * TITLE))
+    # HD EXTENSION `ui_fit`: the product's name wears the `screen_title`
+    # role (it was 0.030 of the height, 32 px at 1080: the largest word on
+    # the page), the numbers the `body` role, one size for all of them
+    size = system.font(screen.layout, "screen_title")
     nd.blit_text(surface, screen.style, name, box.x + pad, box.y + pad,
                  box.w - 2 * pad, size, col.TITLE)
     y = box.y + pad + int(size * 1.45)
@@ -57,9 +62,18 @@ def summary(surface, screen, view, state, names, product):
     if turns is not None:
         lines.append((E_TURNS, turns))
     pitch = int(height * PITCH)
-    line = max(nd.MIN_FONT, int(height * LINE))
+    line = system.font(screen.layout, "body")
+    # a line's height grows with the text-size factor, the pitch does not
+    pitch = max(pitch, int(line * max(1.0, fontscale.factor()) * 1.5))
     accent = hudtext.colour("label")
     y += int(pitch * 0.3)
+    x0 = box.x + pad + (int(pitch * 1.25) if hudart.icon(
+        "coin", int(pitch * 0.8)) is not None else 0)
+    texts = [printf(screen.e(eid), value) for eid, value in lines
+             if screen.e(eid)]
+    line = bqfit.common_size(screen.style, [(t, box.right - pad - x0)
+                                            for t in texts], line,
+                             system.font(screen.layout, "compact"))
     for eid, value in lines:
         fmt = screen.e(eid)
         if not fmt:
@@ -69,9 +83,10 @@ def summary(surface, screen, view, state, names, product):
         if icon is not None:
             surface.blit(icon, (x, y + (pitch - icon.get_height()) // 2))
             x += int(pitch * 1.25)
-        nd.blit_text(surface, screen.style, printf(fmt, value), x,
-                     y + (pitch - line) // 2 - 2, box.right - pad - x, line,
-                     col.INFO)
+        h = screen.style.render_text("Wg", line, col.INFO).get_height()
+        bqfit.draw(surface, screen.style, printf(fmt, value), x,
+                   y + (pitch - h) // 2, box.right - pad - x, line,
+                   col.INFO)
         y += pitch
 
 
@@ -117,7 +132,8 @@ def queue_heading(surface, screen, view, queue_row):
     room = first.top - desc.bottom
     if room < 12:
         return
-    size = max(nd.MIN_FONT, min(int(height * 0.021), int(room * 0.55)))
+    # HD EXTENSION `ui_fit`: the `section` role, within the room it has
+    size = min(system.font(screen.layout, "section"), max(nd.MIN_FONT, int(room * 0.7)))
     cx = (first.left + first.right) // 2
     word = screen.word("queue")
     nd.blit_text(surface, screen.style, word, cx, desc.bottom + room // 2

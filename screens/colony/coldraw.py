@@ -68,6 +68,7 @@ from core import colonyfacts
 from screens.colony_summary import colonysurfaces, colonytrack
 from screens.colony_summary.colonyplanets import painted as painted_planet
 from screens.colony_summary.colonyplanets import set_for as planet_set_for
+from core import fontscale
 from core import nativedraw as nd
 from core import nativeview as nat
 
@@ -135,11 +136,32 @@ def text(surface, screen, words, native_x, native_y, native_w, key, role,
 
 
 def lines(surface, screen, words, native_x, native_y, native_w, key, role,
-          pitch):
-    """A paragraph whose `\\n` the original's `_Print_Paragraph_` breaks."""
+          pitch, size=None):
+    """A paragraph whose `\\n` the original's `_Print_Paragraph_` breaks.
+    `size` (window px): the one size a caller chose for several paragraphs
+    (HD EXTENSION `ui_fit`)."""
     for i, line in enumerate((words or "").split("\n")):
-        text(surface, screen, line, native_x, native_y + i * pitch,
-             native_w, key, role)
+        # HD EXTENSION `ui_fit`: the line pitch grows with the text size
+        text(surface, screen, line, native_x,
+             native_y + i * int(round(pitch * max(1.0, fontscale.factor()))),
+             native_w, key, role, size=size)
+
+
+def common_lines_size(screen, paragraphs, native_w, key):
+    """HD EXTENSION `ui_fit`: ONE size for every line of every paragraph:
+    `text` fits each line to the width alone, so the planets' two-line names
+    read in different sizes ('CyberToller -' large, '(M Verstrahlt-' small).
+    The longest line sets it, never below the `compact` role (then the
+    per-line fit cuts as before)."""
+    from core.hud import system
+    w = nd.rect(screen.layout, (0, 0, native_w - 1, 0)).w
+    size = font(screen.layout, key)
+    floor = min(size, system.font(screen.layout, "compact"))
+    for para in paragraphs:
+        for line in (para or "").split("\n"):
+            if line:
+                size = min(size, nd.fit(screen.style, line, w, size))
+    return max(floor, size)
 
 
 # ── The whole picture ────────────────────────────────────────────────
@@ -447,6 +469,9 @@ def _system(surface, screen, view, state, words):
     size = max(1, int(20 * nd.native_scale(screen.layout)))
     # WO 331: a planet is a turning sphere here too, at the sprite's own
     # size, whether or not the original's pictures are extracted
+    psize = common_lines_size(screen, [words.summary(p, state)
+                                        for p in view.system if p is not None],
+                              geom.SYS_TEXT_W, "line")
     for i, planet in enumerate(view.system):
         (cx, cy), (tx, ty) = geom.sys_row(i)
         if art.available:
@@ -480,7 +505,7 @@ def _system(surface, screen, view, state, words):
             surface.blit(pic, (x - pic.get_width() // 2,
                                y - pic.get_height() // 2))
         lines(surface, screen, words.summary(planet, state), tx, ty,
-              geom.SYS_TEXT_W, "line", "label", 8)
+              geom.SYS_TEXT_W, "line", "label", 8, size=psize)
 
 
 def _centred(surface, screen, pic, native_x, native_y):
@@ -661,10 +686,19 @@ def _build(surface, screen, view, state, words, names):
                          (bar.x + 1, bar.bottom - 1 - filled,
                           bar.w - 2, filled))
     if turns_at is not None:
-        nd.blit_text(surface, screen.style, words.turns(turns), *turns_at,
-                     nd.rect(layout, (0, 0, 80, 0)).w,
-                     font(layout, "small_hd"), hudtext.colour("value"),
-                     align="right")
+        # HD EXTENSION `ui_fit`: the turns line stands over the room picture
+        # and (German: "1 Spielzug/-züge") ran over its bright edge; it gets
+        # a dark plate and its right edge stays inside the picture.
+        tw = nd.rect(layout, (0, 0, 80, 0)).w
+        word = words.turns(turns)
+        tsize = nd.fit(screen.style, word, tw, font(layout, "small_hd"))
+        tsurf = screen.style.render_text(word, tsize,
+                                         hudtext.colour("value"))
+        tr = tsurf.get_rect(topright=turns_at)
+        plate = pygame.Surface((tr.w + 8, tr.h + 2), pygame.SRCALPHA)
+        plate.fill((0, 0, 0, 150))
+        surface.blit(plate, (tr.x - 4, tr.y - 1))
+        surface.blit(tsurf, tr.topleft)
     else:
         text(surface, screen, words.turns(turns), *geom.BUILD_TURNS_RIGHT,
              80, "small_hd", "value", align="right")
@@ -894,6 +928,18 @@ def _buttons(surface, screen, state):
                                          (f.x, f.y, f.x_end, f.y_end))))
     # one word size for both (Data, 15 Nov 2026): the taller field's
     text_h = max((r.h for _k, _f, r in live), default=None)
+    # HD EXTENSION `ui_fit`: ONE size for both words that is also a size at
+    # which each fits ITS button. BUY's field is the narrower one: its word
+    # was shrunk by `hudtext.blit`'s smoothscale to the field's width while
+    # CHANGE's stayed large (KAUFEN tiny next to ÄNDERN). The shared height
+    # now steps down until both words fit unscaled.
+    while text_h and text_h > 6 and any(
+            screen.style.render_text(
+                screen.word(k).upper(),
+                hudtext.size_for(screen.style, "button", text_h), (255,) * 3
+            ).get_width() > r.w - 2 * int(hud.slant_offset(r))
+            for k, _f, r in live):
+        text_h -= 1
     for key, f, r in live:
         dim = key == "buy" and f.field_type != geom.TYPE_BUTTON
         hud.slant_button(surface, r, screen.layout.scale,

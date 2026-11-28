@@ -229,17 +229,25 @@ class PlanetsScreen(ScreenBase):
                                   words.get("sort_heading"))
         planetdraw.render_heading(self, surface, "restrict_heading",
                                   words.get("restrict_heading"))
+        send = self._data.get("send", {})
+        sort_size = planetdraw.group_size(self, [
+            ("sort_" + b["key"], b["label"])
+            for b in self._data.get("sort", {}).get("buttons", [])])
+        side_size = planetdraw.group_size(self, [
+            ("restrict_" + b["key"], b["label"])
+            for b in self._data.get("restrictions", {}).get("buttons", [])]
+            + [("send_" + k, send.get(k, {}).get("label"))
+               for k in ("colony", "outpost")])
         for spec in self._data.get("sort", {}).get("buttons", []):
             planetdraw.render_control(self, surface, "sort_" + spec["key"],
                                       spec["label"],
                                       active=spec["key"] == self._list.sort_key,
-                                      mouse=mouse)
+                                      mouse=mouse, group=sort_size)
         for spec in self._data.get("restrictions", {}).get("buttons", []):
             planetdraw.render_control(self, surface, "restrict_" + spec["key"],
                                       spec["label"],
                                       active=self._filters[spec["key"]],
-                                      mouse=mouse)
-        send = self._data.get("send", {})
+                                      mouse=mouse, group=side_size)
         for key in ("colony", "outpost"):
             spec = send.get(key, {})
             state = planetsend.button_state(planetsend.block(self._state),
@@ -249,7 +257,7 @@ class PlanetsScreen(ScreenBase):
                 active=state == "active",
                 enabled=self._send_available(spec.get("hotkey", "?"))
                 if state is None else state != "disabled",
-                mouse=mouse)
+                mouse=mouse, group=side_size)
         planetdraw.render_divider(self, surface)
         planetdraw.render_return(self, surface,
                                  self._data.get("return", {}).get("label"))

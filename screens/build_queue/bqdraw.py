@@ -40,7 +40,8 @@ check 090q:
 """
 import pygame
 
-from core import prodname
+from core import fontscale, prodname
+from core.hud import system
 from core.hestrings import printf
 from core.hud import blocks as hud
 from core.hud import hover as hud_hover
@@ -49,6 +50,7 @@ from screens.colony.coldraw import font, text
 from core import nativedraw as nd
 
 from . import bqcolour as col
+from . import bqfit
 from . import bqgrid
 from . import bqlist
 from . import bqmiddle
@@ -274,8 +276,11 @@ def _description(surface, screen, view, state, product):
     if product in (w.NONE, w.SEPARATOR, None):
         return
     box = nd.rect(screen.layout, w.DESCRIPTION_BOX)
-    size = font(screen.layout, "value")
-    pitch = int(size * ROW_PITCH)
+    # HD EXTENSION `ui_fit`: the `body` role (was 11 native px scaled, 28 px
+    # at 1440); a line's height grows with the text-size factor, so the pitch
+    # does too
+    size = system.font(screen.layout, "body")
+    pitch = int(size * ROW_PITCH * max(1.0, fontscale.factor()))
     # the table's margin: 2.5 % of the box's width at the sides, half a line
     # at the top (Data's mockup: the words do not touch the box's edge)
     pad_x = max(shell.inset(screen.ref_layout), int(box.w * PAD_X))
@@ -316,7 +321,34 @@ ROW_PITCH, PAD_X, HEAD_GAP = 1.4, 0.025, 0.42
 def _design_table(surface, screen, inner, size, pitch, rows):
     """`refwords.design_lines`' rows: (label, value) pairs first, then
     (head,) rows (the format ends in a colon) each followed by item rows
-    of one or two words."""
+    of one or two words.
+
+    HD EXTENSION `ui_fit`: ONE size for every cell of the table, chosen from
+    the longest against ITS column (labels, values, both item columns), the
+    first item column ending where the second begins (the two columns of
+    weapons overlapped in German); the labels in the system's
+    `text_secondary`; below `compact` a word is cut with an ellipsis."""
+    st = screen.style
+    gap = max(6, size // 2)
+    col1 = int(inner.w * (SECOND_AT - ITEM_INDENT)) - gap
+    cells, heads = [], False
+    for row in rows:
+        if len(row) == 1 and row[0].endswith(":"):
+            heads = True
+            cells.append((row[0], inner.w))
+        elif heads or len(row) == 1:
+            for i, word in enumerate(row):
+                cells.append((word, col1 if i == 0 and len(row) > 1 else
+                              inner.w - int(inner.w * (
+                                  ITEM_INDENT if i == 0 else SECOND_AT))))
+        else:
+            label, value = row
+            cells.append((label, int(inner.w * VALUE_AT) - gap))
+            cells.append((value, inner.w - (int(inner.w * VALUE_AT)
+                                            if label else 0)))
+    size = bqfit.common_size(st, cells, size,
+                             system.font(screen.layout, "compact"))
+    label_ink = system.colour("text_secondary")
     y = inner.y
     heads = False
     for row in rows:
@@ -328,22 +360,23 @@ def _design_table(surface, screen, inner, size, pitch, rows):
                 y += int(pitch * HEAD_GAP)
             if y + pitch > inner.bottom:
                 break
-            nd.blit_text(surface, screen.style, row[0], inner.x, y, inner.w,
-                         size, col.LABEL)
+            bqfit.draw(surface, st, row[0], inner.x, y, inner.w, size,
+                       label_ink)
         elif heads or len(row) == 1:            # one or two items
             for i, word in enumerate(row):
                 at = inner.x + int(inner.w * (ITEM_INDENT if i == 0
                                               else SECOND_AT))
-                nd.blit_text(surface, screen.style, word, at, y,
-                             inner.right - at, size, col.ITEM)
+                end = at + col1 if i == 0 and len(row) > 1 else inner.right
+                bqfit.draw(surface, st, word, at, y, end - at, size,
+                           col.ITEM)
         else:                                   # label and value
             label, value = row
             if label:
-                nd.blit_text(surface, screen.style, label, inner.x, y,
-                             int(inner.w * VALUE_AT), size, col.LABEL)
+                bqfit.draw(surface, st, label, inner.x, y,
+                           int(inner.w * VALUE_AT) - gap, size, label_ink)
             at = inner.x + int(inner.w * VALUE_AT) if label else inner.x
-            nd.blit_text(surface, screen.style, value, at, y,
-                         inner.right - at, size, col.VALUE)
+            bqfit.draw(surface, st, value, at, y, inner.right - at, size,
+                       col.VALUE)
         y += pitch
 
 
@@ -371,6 +404,16 @@ def _queue(surface, screen, view, state, names):
     field (work order 223), the row being edited 'on'."""
     active = view.active_queue_row()
     items = list(view.items[:7]) + [w.NONE] * (7 - len(view.items[:7]))
+    # HD EXTENSION `ui_fit`: the entries wear the `body` role, ONE size for
+    # all seven (chosen from the longest name), never one per row
+    qx, qy = nd.point(screen.layout, w.QUEUE_TEXT_X - w.QUEUE_W // 2, 0)
+    qw = nd.rect(screen.layout, (w.QUEUE_TEXT_X - w.QUEUE_W // 2, 0,
+                                 w.QUEUE_TEXT_X + w.QUEUE_W // 2, 0)).w
+    qsize = bqfit.common_size(
+        screen.style, [(names.product(p, state)[0], qw) for p in items
+                       if p != w.NONE],
+        system.font(screen.layout, "body"),
+        system.font(screen.layout, "compact"))
     for i, product in enumerate(items):
         hud.field(surface, nd.rect(screen.layout, queue_row(view, i)),
                   screen.layout.scale,
@@ -378,8 +421,9 @@ def _queue(surface, screen, view, state, names):
         name, _st = names.product(product, state) if product != w.NONE \
             else ("", "ok")
         y = w.QUEUE_TEXT_Y + i * w.QUEUE_PITCH
-        text(surface, screen, name, w.QUEUE_TEXT_X, y, w.QUEUE_W, "value",
-             "value", align="center", colour=col.QUEUE)
+        px, py = nd.point(screen.layout, w.QUEUE_TEXT_X, y)
+        bqfit.draw(surface, screen.style, name, px, py, qw, qsize, col.QUEUE,
+                   align="center")
 
 
 def _summary(surface, screen, view, state, names, hover):

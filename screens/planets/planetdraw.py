@@ -279,8 +279,24 @@ def scroll_arrows(screen):
             pygame.Rect(rect.x, rect.bottom - a, a, a))
 
 
+def group_size(screen, pairs):
+    """HD EXTENSION ui_fit: ONE word size for a group of controls
+    [(name, label)] — the largest at which the longest label fits its
+    button (German MINERALIEN / AUSSENPOSTENSCHIFF SENDEN were squeezed
+    alone, smaller than their neighbours)."""
+    from core import groupfit
+    cells = []
+    for name, label in pairs:
+        rect = window(screen, name)
+        if rect and label:
+            cells.append((label.upper(), rect.width - 24))
+    base = system.font(screen.layout, "button")
+    return groupfit.common_size(screen.style, cells, base,
+                                max(8, int(base * 0.6)))
+
+
 def render_control(screen, surface, name, label, active=False, enabled=True,
-                   mouse=None):
+                   mouse=None, group=None):
     rect = window(screen, name)
     if not rect or not label:
         return
@@ -303,6 +319,8 @@ def render_control(screen, surface, name, label, active=False, enabled=True,
     # visible margin (12 px a side) instead of the 4 px the fit leaves.
     size = textfit.fit_width_size(screen.style, label.upper(), size,
                                   rect.width - 24)
+    if group is not None:
+        size = group
     # HD EXTENSION ui_polish: one on/off look for every toggle of this
     # panel (sort keys, restrictions, send): ON is the lit fill and edge
     # with a bright word, OFF the plain button with the quieter word.

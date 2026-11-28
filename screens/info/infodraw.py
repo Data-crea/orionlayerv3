@@ -115,13 +115,16 @@ def draw_frame(surface, screen, page):
     else:
         nd.draw_box(surface, screen, geom.CONTENT)
     layout = screen.layout
+    tab_size = group_size(screen, [
+        (geom.tab_rect(k), T(f"info.tab.{n}", n))
+        for k, n in enumerate(pages_names())], margin=8)
     for k, name in enumerate(pages_names()):
         r = R(screen, geom.tab_rect(k))
         hud.small_button(surface, r, layout.scale,
                          "active" if k == page else "normal")
         infobox.line(surface, screen, T(f"info.tab.{name}", name).upper(),
                      r.inflate(
-            -8, 0), px(screen, "button"),
+            -8, 0), tab_size,
                      # HD EXTENSION ui_system: the page's own tab is the
                      # active selection (cyan), the others text_primary
                      system.colour("selected" if k == page
@@ -192,12 +195,22 @@ def draw_chart(surface, screen, player):
                  # HD EXTENSION ui_polish: the net income larger
                  int(px(screen, "status") * 1.2), RED if net < 0 else HIGH,
                  "center")
-    for (x, y), key in ((geom.INCOME_HEAD_AT, "info.chart.income"),
-                        (geom.MAINT_HEAD_AT, "info.chart.maintenance")):
-        infobox.line(surface, screen, T(key, "") or "",
-                     R(screen, (x - 56, y - 7, x + 56, y + 7)),
-                     # HD EXTENSION ui_polish: the two headings larger
-                     int(px(screen, "note") * 1.1), HIGH, "center")
+    # HD EXTENSION ui_fit: the two headings stand 78 native apart, so each
+    # gets half of that (they were 112 wide and ran into one another in
+    # German), and ONE size fitted to the longer word.
+    from core import groupfit
+    heads = ((geom.INCOME_HEAD_AT, "info.chart.income"),
+             (geom.MAINT_HEAD_AT, "info.chart.maintenance"))
+    head_rects = [R(screen, (x - 38, y - 7, x + 38, y + 7))
+                  for (x, y), _k in heads]
+    head_size = groupfit.common_size(
+        screen.style,
+        [(T(k, "") or "", r.w - 4) for r, (_p, k) in zip(head_rects, heads)],
+        # HD EXTENSION ui_polish: the two headings larger
+        int(px(screen, "note") * 1.1))
+    for r, (_p, key) in zip(head_rects, heads):
+        infobox.line(surface, screen, T(key, "") or "", r, head_size, HIGH,
+                     "center")
     x0, y0 = geom.LABEL_AT
     w = geom.LABEL_SIZE[0]
     names = ("income", "buildings", "freighters", "ships", "spies",
@@ -460,7 +473,16 @@ def _guide_art():
     return inforef.art("guide")
 
 
-def button(surface, screen, native, words, active=False):
+def group_size(screen, items, margin=20):
+    """HD EXTENSION ui_fit: ONE word size for a row of buttons
+    [(native rect, label)] — the longest word sets it (German TECHNOLOGIE
+    was squeezed alone, smaller than its neighbours)."""
+    from core import groupfit
+    cells = [((w or "").upper(), R(screen, n).w - margin) for n, w in items]
+    return groupfit.common_size(screen.style, cells, px(screen, "button"))
+
+
+def button(surface, screen, native, words, active=False, group=None):
     r = R(screen, native)
     hud.small_button(surface, r, screen.layout.scale,
                      "active" if active else "normal")
@@ -473,6 +495,8 @@ def button(surface, screen, native, words, active=False):
     size = nd.fit(screen.style, label, r.w - 20,
                   textfit.fit_width_size(screen.style, label,
                                          px(screen, "button"), r.w - 20))
+    if group is not None:
+        size = group
     infobox.line(surface, screen, label, r.inflate(-6, 0), size,
                  system.colour("selected" if active else "text_primary"),
                  "center")

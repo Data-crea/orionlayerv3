@@ -51,6 +51,7 @@ import pygame
 from core.hud import blocks as hud
 from core.hud import hover
 from core.hud import text as hudtext
+from core import groupfit
 from core import lang
 from core import nativedraw as nd
 
@@ -580,15 +581,21 @@ def _draw_missions(surface, screen, i, mission):
     `racesspies`). `mission` None: no buttons, the words greyed, as the
     background shows them under a slot with none (empty or eliminated)."""
     layout = screen.layout
+    # SYSTEM EXCEPTION ui_system: mission buttons are 30 px high; the
+    # table_header size (18) is the largest that fits the row
+    size = system.font(layout, "table_header")
+    # HD EXTENSION ui_fit: one size for the three words (German VERSTECKEN
+    # was squeezed alone, smaller than SPIONAGE/SABOTAGE)
+    size = groupfit.common_size(
+        screen.style,
+        [(w, nd.rect(layout, geom.mission_rect(i, k)).w - 6)
+         for k, w in enumerate(WORDS["missions"])], size)
     for k, word in enumerate(WORDS["missions"]):
         r = nd.rect(layout, geom.mission_rect(i, k))
         state = ("disabled" if mission is None else
                  "active" if k == mission else "normal")
         hud.small_button(surface, r, layout.scale, state)
         colour = racesstyle.state_ink(state)
-        # SYSTEM EXCEPTION ui_system: mission buttons are 30 px high; the
-        # table_header size (18) is the largest that fits the row
-        size = system.font(layout, "table_header")
         nd.blit_text(surface, screen.style, word, r.centerx,
                      r.y + (r.h - size) // 2, r.w - 2, size, colour,
                      "center")
@@ -597,6 +604,17 @@ def _draw_missions(surface, screen, i, mission):
 def draw_buttons(surface, screen, live, armed):
     layout = screen.layout
     from core.hud import shell
+    # HD EXTENSION ui_fit: the four word buttons share ONE size, fitted to
+    # the room right of their glyph (the glyph used to sit under the word:
+    # German KRIEG ERKLAEREN ran into it).
+    plain = [n for n in geom.BUTTONS if n != "exit"]
+    base = system.font(layout, "button")
+    cells = []
+    for n in plain:
+        r0 = nd.rect(layout, geom.button_rect(n))
+        g0 = max(4, r0.h - 2 * max(2, r0.h // 5))
+        cells.append((WORDS[n], r0.w - 2 * (max(3, r0.h // 3) + g0) - 4))
+    bsize = groupfit.common_size(screen.style, cells, base)
     for name in geom.BUTTONS:
         if name == "exit" and hasattr(screen, "exit_rect"):
             # The closing action: slanted, in the panel's corner (225).
@@ -605,7 +623,9 @@ def draw_buttons(surface, screen, live, armed):
                               "disabled" if name not in live else "normal")
             er = screen.exit_rect()
             g = max(6, er.h // 3)
-            racesstyle.glyph(surface, "back", (er.x + er.h // 2,
+            # HD EXTENSION ui_fit: the arrow stands further left, clear of
+            # the word (it touched ZURUECK/RETURN above text factor 1.0)
+            racesstyle.glyph(surface, "back", (er.x + er.h // 4,
                                                er.centery - g // 2, g, g),
                              name not in live)
             continue
@@ -614,11 +634,13 @@ def draw_buttons(surface, screen, live, armed):
                                   "active" if name == armed else "normal")
         hud.small_button(surface, r, layout.scale, state)
         colour = racesstyle.state_ink(state)
-        size = system.font(layout, "button")
-        nd.blit_text(surface, screen.style, WORDS[name], r.centerx,
-                     r.y + (r.h - size) // 2, r.w - 4, size, colour,
-                     "center")
         g = max(4, r.h - 2 * max(2, r.h // 5))
+        gx = r.x + max(3, r.h // 3)
+        # the word is centred in the room right of the glyph
+        room = pygame.Rect(gx + g + 4, r.y, r.right - gx - g - 8, r.h)
+        nd.blit_text(surface, screen.style, WORDS[name], room.centerx,
+                     r.y + (r.h - bsize) // 2, room.w, bsize, colour,
+                     "center")
         racesstyle.glyph(surface, name if name != "exit" else "back",
                          (r.x + max(3, r.h // 3), r.y + (r.h - g) // 2, g, g),
                          state == "disabled")

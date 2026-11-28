@@ -188,7 +188,17 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
         hx, hy = L.pos(entry["header"][0], entry["header"][1])
         hdr_col = COL_BLOCKED if cat_blocked else COL_CAT_HEADER
         hdr = cat_font.render(cat["name"].upper(), True, hdr_col)
-        surface.blit(hdr, (hx, hy))
+        # HD EXTENSION ui_fit: the heading sits on its rule (bottom of its
+        # band), not at the band's top, so at a text factor above 1.0 it
+        # keeps clear of the panel title above (RACE PICKS touched
+        # BEVOELKERUNG); a heading wider than the half column is squeezed
+        # by the same group size below.
+        hw0, hh0 = L.size(entry["header"][2], entry["header"][3])
+        if hdr.get_width() > hw0:
+            hdr = pygame.transform.smoothscale(
+                hdr, (hw0, max(1, hdr.get_height() * hw0 // hdr.get_width())))
+        surface.blit(hdr, (hx, max(hy, hy + hh0 - hdr.get_height()
+                                   - max(2, int(2 * L.scale)))))
         # HD EXTENSION ui_polish: a rule after the category name makes a
         # category a header, distinct from the single traits below it.
         hw, hh = L.size(entry["header"][2], entry["header"][3])

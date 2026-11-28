@@ -501,6 +501,12 @@ def list_geometry(screen, n, placement):
     if box is not None and n > 0:
         pad = max(2, nd.rect(layout, (0, 0, 2, 0)).w)
         nat = nd.rect(layout, geom.building_row(0)).h
+        # HD EXTENSION `ui_fit`: the native pitch was 1.15 x the words (they
+        # touched, and more with the text-size factor); 1.4 x the row's font,
+        # the box's room still bounds it
+        from . import coldraw
+        nat = max(nat, int(coldraw.font(layout, "small_hd")
+                           * max(1.0, fontscale.factor()) * 1.4))
         room = box.h - 2 * pad
         if box.w > 2 * pad and room > 0:
             pitch = max(1, min(nat, room // n))

@@ -27,6 +27,7 @@ from core.hud import text as hudtext
 from core import nativedraw as nd
 
 from . import bqcolour as col
+from . import bqfit
 from . import bqproduct as prod
 from . import bqwire as w
 
@@ -294,12 +295,15 @@ def draw(surface, screen, view, state, names, hover, geoms, row_bright,
     dim = hudtext.colour("sub")
     chosen = hover if hover is not None else view.items[0]
     pb, po, head, _gap = pitches(height)
+    # HD EXTENSION `ui_fit`: ONE size for every row of both lists (role
+    # `table`) and one for the group heads (role `section`), chosen from the
+    # longest name; nativedraw.blit_text had shrunk each row to its own.
+    size, head_size = _sizes(screen, view, state, names, geoms, pb, po)
     for kind, g in geoms.items():
         if g.vp is None:
             continue
         building = kind == "building"
         pitch = pb if building else po
-        size = max(nd.MIN_FONT, int(pitch * (0.68 if building else 0.54)))
         was = surface.get_clip()
         surface.set_clip(g.vp)
         groups = {}
@@ -317,7 +321,7 @@ def draw(surface, screen, view, state, names, hover, geoms, row_bright,
             if rect.bottom < g.vp.y or rect.y > g.vp.bottom:
                 continue
             if r.kind == "head":
-                _head(surface, screen, rect, r.group, size, accent)
+                _head(surface, screen, rect, r.group, head_size, accent)
                 continue
             e = view.buildings[r.index] if building else view.others[r.index]
             bright = row_bright(e["id"], building)
@@ -336,12 +340,48 @@ def draw(surface, screen, view, state, names, hover, geoms, row_bright,
             x += int(pitch * (1.9 if building else 2.1)) + 6
             ink = col.SELECTED if e["id"] == chosen else col.ROW
             ink = ink if bright or building else dim
-            nd.blit_text(surface, screen.style, name, x,
-                         rect.centery - size // 2 - 1, rect.right - x - 4,
-                         size, ink)
+            bqfit.draw(surface, screen.style, name, x,
+                       rect.centery - screen.style.render_text(
+                           "Wg", size, ink).get_height() // 2,
+                       rect.right - x - 4, size, ink)
         surface.set_clip(was)
         if g.bar is not None:
             _scroll_bar(surface, g, accent)
+
+
+def _sizes(screen, view, state, names, geoms, pb, po):
+    """(row size, head size): the system's `table` and `section` roles,
+    squeezed (never per row) until the longest name and the longest head
+    fit their widths and the smallest row pitch."""
+    from core import textfit
+    from core.hud import system
+    row, head = system.font(screen.layout, "table"), \
+        system.font(screen.layout, "section")
+    floor = system.font(screen.layout, "compact")
+    cells, heads = [], []
+    for kind, g in geoms.items():
+        if g.vp is None:
+            continue
+        building = kind == "building"
+        pitch = pb if building else po
+        x0 = max(6, pitch // 3) + int(pitch * (1.9 if building else 2.1)) + 6
+        for r in g.rows:
+            rect = g.row_rect(r)
+            if r.kind == "head":
+                key = GROUP_KEYS[r.group] if r.group < len(GROUP_KEYS) \
+                    else None
+                heads.append((screen.word(key) if key else "",
+                              rect.w - max(6, rect.h // 4) * 2
+                              - int(rect.h * 0.62) - 4))
+                continue
+            e = view.buildings[r.index] if building else view.others[r.index]
+            cells.append((names.product(e["id"], state)[0], rect.w - x0 - 4))
+    # a row's band bounds the glyphs above 1.0 (fit_height_size keeps the
+    # accepted size at 1.0 and below)
+    row = textfit.fit_height_size(screen.style, row, pb - 2)
+    head = textfit.fit_height_size(screen.style, head, pb - 2)
+    return (bqfit.common_size(screen.style, cells, row, floor),
+            bqfit.common_size(screen.style, heads, head, floor))
 
 
 def _head(surface, screen, rect, group, size, accent):
@@ -354,9 +394,10 @@ def _head(surface, screen, rect, group, size, accent):
     if icon is not None:
         surface.blit(icon, (x, rect.centery - icon.get_height() // 2))
         x += icon.get_width() + max(6, rect.h // 4)
-    nd.blit_text(surface, screen.style, word, x,
-                 rect.centery - int(size * 0.62), rect.right - x - 4,
-                 int(size * 1.25), accent)
+    bqfit.draw(surface, screen.style, word, x,
+               rect.centery - screen.style.render_text(
+                   "Wg", size, accent).get_height() // 2,
+               rect.right - x - 4, size, accent)
     # LOOK EXCEPTION marking: the rule under a group's head in the frame colour's accent (HD EXTENSION build_lists_mockup)
     pygame.draw.line(surface, tuple(int(c * 0.6) for c in accent),
                      (rect.x + 4, rect.bottom - 1),

@@ -299,6 +299,27 @@ def draw_labels(surface, screen, words, enabled=None, art=None,
     (`fltart.radio`); without it, a filled backing in the screen's blue
     — which is what the original's lit frame is — and the word on top.
     """
+    # HD EXTENSION ui_fit: ONE word size per group of buttons (the five wide
+    # ones, the two arrows), from the longest word — German UNTERSTUETZUNG
+    # was squeezed alone, smaller than KAMPF next to it.
+    from core import groupfit
+    groups = {}
+    for name, key in CONTROL_WORDS:
+        rect = _rect(screen, name)
+        text = words.get(key)
+        if rect is None or not text or name in ("btn_leaders", "btn_return"):
+            continue
+        groups.setdefault(name in ("prev_fleet", "next_fleet"), []).append(
+            (name, text.upper(), rect))
+    gsize = {}
+    for members in groups.values():
+        base = max(8, int(min(r.height for _n, _t, r in members)
+                          * fltfonts.CONTROL_SHARE))
+        size = groupfit.common_size(
+            screen.style, [(t, r.width - 2 * max(4, r.height // 8))
+                           for _n, t, r in members], base)
+        for n, _t, _r in members:
+            gsize[n] = size
     for name, key in CONTROL_WORDS:
         rect = _rect(screen, name)
         text = words.get(key)
@@ -334,6 +355,12 @@ def draw_labels(surface, screen, words, enabled=None, art=None,
             continue          # slanted: the block draws its word (flthud)
         # CAPITALS, NO GLYPH (work order 225, decision 91). This screen's
         # own size, not the shared default (work order 326, `fltfonts`).
+        if name in gsize:
+            colour = hudtext.colour("button")
+            surf = screen.style.render_text(text.upper(), gsize[name],
+                                            colour)
+            surface.blit(surf, surf.get_rect(center=rect.center))
+            continue
         icons.fitted_word(surface, screen.style, rect, text.upper(),
                           hudtext.colour("button"), icon=None, dim=not live,
                           share=fltfonts.CONTROL_SHARE)

@@ -42,10 +42,14 @@ def history(screen, surface, me):
         if k in (2, 5):
             x, y = x + gap, 64
     block = getattr(state, "info_screen", None)
-    for k, key in enumerate(("population", "production", "fleet", "tech")):
+    keys = ("population", "production", "fleet", "tech")
+    gsize = infodraw.group_size(screen, [
+        (geom.history_button_rect(k), T(f"info.history.metric.{key}", key))
+        for k, key in enumerate(keys)])
+    for k, key in enumerate(keys):
         infodraw.button(surface, screen, geom.history_button_rect(k),
                         T(f"info.history.metric.{key}", key),
-                        bool(screen.hist_bits >> k & 1))
+                        bool(screen.hist_bits >> k & 1), group=gsize)
     if block is None:
         infodraw.text(surface, screen, "history.graph", geom.HISTORY_GRAPH,
                       T("info.history.no_block", ""))
@@ -165,9 +169,13 @@ def tech(screen, surface, me):
         infodraw.text(surface, screen, f"tech.body.{screen.tech_app}",
                       geom.TECH_BODY, body, size_key="status",
                       colour=infodraw.READ)
+    gsize = infodraw.group_size(screen, [
+        (geom.tech_tab_rect(k), T(f"info.tech.tab.{key}", key))
+        for k, key in enumerate(pages.TECH_TABS)])
     for k, key in enumerate(pages.TECH_TABS):
         infodraw.button(surface, screen, geom.tech_tab_rect(k),
-                        T(f"info.tech.tab.{key}", key), k == screen.tech_tab)
+                        T(f"info.tech.tab.{key}", key), k == screen.tech_tab,
+                        group=gsize)
 
 def races(screen, surface, me):
     n = int(getattr(screen._state, "num_players", 0) or 0) or 8
