@@ -29,6 +29,7 @@ import logging
 import time
 import pygame
 from core import banner as bn
+from core.hud import system
 from core.screen_base import ScreenBase
 from core.widgets.text_input import TextInput
 from core.injection import (InjectionChain, is_name_dialog,
@@ -39,10 +40,13 @@ from screens.empire_identity.renderer import (
     draw_thin_box, draw_title_hint, draw_centered,
     render_banner_grid, banner_hit_test, render_image_box,
     draw_icon_ruler, draw_icon_star, render_preview_text,
-    COL_HEADER,
 )
 
 log = logging.getLogger("empire_identity")
+
+
+def _mix(a, b):
+    return tuple((x + y) // 2 for x, y in zip(a, b))
 
 
 class EmpireIdentityScreen(ScreenBase):
@@ -104,14 +108,27 @@ class EmpireIdentityScreen(ScreenBase):
         # (proposed open fix 73).
         self._ruler = TextInput(
             value="", max_len=self._data.get("ruler_max_len", 15),
-            placeholder="The game's proposal", font_ref=30,
+            placeholder="The game's proposal",
+            font_ref=system.font_px("metric"),
             allowed=game_accepts,
             on_submit=lambda v: self._accept(), on_cancel=self._cancel)
         self._home = TextInput(
             value=home_default, max_len=self._data.get("home_max_len", 12),
-            placeholder="Home system", font_ref=30,
+            placeholder="Home system",
+            font_ref=system.font_px("metric"),
             allowed=game_accepts,
             on_submit=lambda v: self._accept(), on_cancel=self._cancel)
+        # HD EXTENSION ui_system: both fields wear the system's colours;
+        # cyan only for the focused one (focus = selection).
+        field_cols = {"border": _mix(system.colour("text_tertiary"),
+                                     system.colour("inset")),
+                      "focus": system.colour("selected"),
+                      "text": system.colour("text_primary"),
+                      "placeholder": system.colour("text_tertiary"),
+                      "caret": system.colour("selected")}
+        self._ruler.colours = dict(field_cols)
+        self._home.colours = dict(field_cols)
+        self._ruler.display_font = self._home.display_font = True
         self._focus = "ruler"
         self._set_focus("ruler")
         self._chain = None
@@ -246,11 +263,12 @@ class EmpireIdentityScreen(ScreenBase):
             draw_thin_box(surface, L, pr, fill=False)
         hr = self.box_rect("preview_header")
         if hr:
-            font = self.style.get_font(L.font_size(
-                int(19 * self.box_font_scale_stored("preview_header"))))
-            draw_centered(surface, font,
+            # HD EXTENSION ui_system: the same `section` role and colour
+            # as the three headings of the top panel.
+            font = system.font(L, "section")
+            draw_centered(surface, self.style.get_font(font),
                           labels.get("preview_title", "Empire Preview").upper(),
-                          COL_HEADER, L.rect(hr))
+                          system.colour("text_primary"), L.rect(hr))
         br = self.box_rect("preview_banner")
         if br and self._stand:
             px, py = L.pos(br[0], br[1])

@@ -30,10 +30,11 @@ invention rather than a transcription.
 import pygame
 
 from core.hud import blocks as hud
+from core.hud import system
 from screens.custom_race.renderer import _c
 
 # Only used when the screen has no background surface to borrow.
-COL_TEXT = _c("popup_text", (216, 88, 78))
+COL_TEXT = _c("popup_text", system.colour("negative"))
 
 FONT     = 26      # reference units, before font_scale
 LINE_GAP = 8       # reference units between wrapped lines

@@ -7,7 +7,8 @@ import pygame
 from core.hud import blocks as hud
 from core import mouse, palette
 from core.config import ORION2RE_VERSION
-from core.hud import shell
+from core.hud import shell, system
+from core.hud import text as hudtext
 from core.screen_base import ScreenBase
 from screens.main_menu.easteregg import EasterEgg
 
@@ -335,9 +336,17 @@ class MainMenuScreen(ScreenBase):
                 hud.slant_button(
                     surface, box.screen_rect, self.layout.scale,
                     "hover" if box.hover else "normal",
-                    box.style.get("label", ""), icon=box.icon,
-                    style_renderer=self.style,
-                    text_h=int(box.screen_rect.h * 1.2))
+                    "", icon=box.icon, style_renderer=self.style)
+                # HD EXTENSION ui_system: the word is the system's `button`
+                # role (the same px as every other button), not a cap-height
+                # fraction of this box; slant_button only draws the shape.
+                word = box.style.get("label", "")
+                if word:
+                    surf = self.style.render_text(
+                        word.upper(),
+                        system.font(self.layout, "button"),
+                        hudtext.colour("button"))
+                    hudtext.blit(surface, surf, box.screen_rect)
             else:
                 box.render(surface, self.layout, self.style)
 

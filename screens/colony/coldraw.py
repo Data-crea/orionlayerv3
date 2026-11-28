@@ -75,6 +75,7 @@ from . import colart
 from . import colbuildings
 from . import colroads
 from . import colprod
+from core.hud import system
 from . import colsurface
 from . import colgeom as geom
 from . import colwire
@@ -100,9 +101,18 @@ NATIVE_TEXT["small_hd"] = 9
 #: 30, measured), so 0.4 / 0.7 of the 30 native px row: 17.
 #: Output icon master size — the Colonies screen's `output.icon_size`.
 ICON_MASTER = 31
+#: HD EXTENSION ui_system: the system role that is the least size of a key,
+#: so the building list and the planet list never fall under the system's
+#: secondary/description size on a small window (the native scale alone would).
+SYSTEM_FLOOR = {"small_hd": "secondary", "line": "secondary",
+                "button": "button"}
+
+
 def font(layout, key):
-    return max(nd.MIN_FONT,
-               int(round(NATIVE_TEXT[key] * nd.native_scale(layout))))
+    px = max(nd.MIN_FONT,
+             int(round(NATIVE_TEXT[key] * nd.native_scale(layout))))
+    role = SYSTEM_FLOOR.get(key)
+    return max(px, system.font(layout, role)) if role else px
 
 
 def text(surface, screen, words, native_x, native_y, native_w, key, role,

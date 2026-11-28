@@ -31,7 +31,7 @@ import textwrap
 import pygame
 
 from core.hud import blocks as hud
-from core.hud import shell
+from core.hud import shell, system
 from core.hud import text as hudtext
 from core.injection import InjectionChain, game_accepts, name_keys, paced_keys
 from core.screen_base import ScreenBase
@@ -140,19 +140,36 @@ class MultiplayerScreen(ScreenBase):
         if kind == "toggle":
             # A TYPE is a toggle inside the panel: rectangular, "selected"
             # while chosen (work order 225, decisions 88 and 92).
-            hud.small_button(surface, rect, s, state, self.words(key),
+            hud.small_button(surface, rect, s, state, "",
                              style_renderer=self.style)
         elif kind == "slant":
             # An action of the screen: slanted (decision 87).
-            hud.slant_button(surface, rect, s, state, self.words(key),
+            hud.slant_button(surface, rect, s, state, "",
                              style_renderer=self.style)
         else:
-            hud.action_button(surface, rect, s, state, self.words(key),
+            hud.action_button(surface, rect, s, state, "",
                               style_renderer=self.style)
+        # HD EXTENSION ui_system: every button of this screen wears the
+        # system's `button` size and one colour in every state (the shape
+        # carries selected/hover/disabled); the three block kinds sized
+        # the word each by its own box before, so START NEW GAME and
+        # NETWORK differed.
+        self._button_word(surface, rect, self.words(key), state)
         if field is not None:
             self._rects[key] = (rect, field)
             if kind == "slant":
                 self._slanted.add(key)
+
+    def _button_word(self, surface, rect, word, state):
+        if not word:
+            return
+        # available-but-unselected must not look disabled: only a really
+        # disabled button's word is dimmed (the shape is dimmed too).
+        col = system.colour("disabled" if state == "disabled"
+                            else "text_primary")
+        surf = self.style.render_text(word.upper(),
+                                      system.font(self.layout, "button"), col)
+        hudtext.blit(surface, surf, rect)
 
     def _panel(self, surface, title, w_ref, h_ref):
         win_w, win_h = surface.get_size()
@@ -208,9 +225,15 @@ class MultiplayerScreen(ScreenBase):
             hud.panel(surface, boxes[wkey], s, dense=True)
             title = self.words(wkey)
             if title and title != wkey.upper():
-                t = hudtext.render(self.style, title, "button", int(54 * s),
-                                   colour_=hudtext.colour("sub"))
-                surface.blit(t, (gx + pad, top + pad // 2))
+                # HD EXTENSION ui_system: both group titles are the
+                # system's `panel_title`, text_secondary, centred on the
+                # band above the first button.
+                t = self.style.render_text(
+                    title, system.font(L, "panel_title"),
+                    system.colour("text_secondary"))
+                hudtext.blit(surface, t, pygame.Rect(
+                    gx + pad, top, bw, head + pad // 2 - int(4 * s)),
+                    align="left")
             y = top + head + pad // 2
             for i, key in enumerate(keys):
                 r = pygame.Rect(gx + pad, y + i * (bh + gap), bw, bh)
@@ -233,8 +256,9 @@ class MultiplayerScreen(ScreenBase):
             note = self.words("online_note")
             grp = boxes["group_actions"]
             for k, line in enumerate(textwrap.wrap(note, 44)[:3]):
-                t = hudtext.render(self.style, line, "button", int(34 * s),
-                                   colour_=hudtext.colour("sub"))
+                t = self.style.render_text(
+                    line, system.font(L, "caption"),
+                    system.colour("text_secondary"))
                 surface.blit(t, (grp.centerx - t.get_width() // 2,
                                  grp.bottom + int(20 * s)
                                  + k * (t.get_height() + int(4 * s))))
@@ -251,9 +275,14 @@ class MultiplayerScreen(ScreenBase):
         x0, x1 = hud.separator_span(panel, s)
         hud.separator(surface, x0, x1, band.y, s)
         mid = band.centerx
-        t = hudtext.render(self.style, title, "title", int(40 * s))
-        h = hudtext.render(self.style, hint, "button", int(46 * s),
-                           colour_=hudtext.colour("sub"))
+        # HD EXTENSION ui_system: caption title = `section`/text_primary,
+        # its hint = `caption`/text_secondary.
+        t = self.style.render_text(title, system.font(self.ref_layout,
+                                                      "section"),
+                                   system.colour("text_primary"))
+        h = self.style.render_text(hint, system.font(self.ref_layout,
+                                                     "caption"),
+                                   system.colour("text_secondary"))
         gap = int(6 * s)
         top = band.y + (band.h - t.get_height() - gap - h.get_height()) // 2
         surface.blit(t, (mid - t.get_width() // 2, top))
@@ -266,9 +295,11 @@ class MultiplayerScreen(ScreenBase):
         inp, cancel, accept = mpsetup.comm_fields(fields)
         from . import mpwire
         engine_text = mpwire.endpoint(self._state)
+        # HD EXTENSION ui_system: label = body/text_secondary, typed
+        # value = body/text_primary
         label = self.style.render_text(self.words("endpoint"),
-                                       max(10, int(28 * s)),
-                                       hudtext.colour("label")[:3])
+                                       system.font(self.layout, "body"),
+                                       system.colour("text_secondary"))
         surface.blit(label, (panel.x + int(50 * s), panel.y + int(50 * s)))
         box = pygame.Rect(panel.x + int(50 * s), panel.y + int(100 * s),
                           panel.w - int(100 * s), int(64 * s))
@@ -276,8 +307,8 @@ class MultiplayerScreen(ScreenBase):
                   dense=True)
         text = self._endpoint.value if self._endpoint is not None else \
             (engine_text or "")
-        t = self.style.render_text(text, max(10, int(30 * s)),
-                                   hudtext.colour("value")[:3])
+        t = self.style.render_text(text, system.font(self.layout, "body"),
+                                   system.colour("text_primary"))
         surface.blit(t, (box.x + int(16 * s),
                          box.centery - t.get_height() // 2))
         if inp is not None:

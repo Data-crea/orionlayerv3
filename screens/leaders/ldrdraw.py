@@ -32,6 +32,7 @@ import numpy as np
 import pygame
 
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
 
 from core import lang
@@ -63,16 +64,21 @@ TEXT_FALLBACK = {"normal": (120, 156, 192), "selected": (160, 208, 236),
 #: a value below zero (Famous' cost) in orange-red — Data's choice in work
 #: order 278; the original draws both in the row's one colour
 #: (officer.cpp:3747-3837).
-MOCKUP_INK = {"name": (243, 247, 251), "status": (186, 218, 236),
-              "skill": (127, 216, 237), "starred": (225, 199, 117),
-              "value": (213, 234, 246), "negative": (235, 150, 120)}
+MOCKUP_INK = {"name": (220, 228, 237), "status": (145, 168, 189),
+              "skill": (145, 168, 189), "starred": (231, 179, 103),
+              "value": (220, 228, 237), "negative": (228, 119, 119)}
+# HD EXTENSION ui_system: the row's words wear the system roles (name and
+# value text_primary, status and skill labels text_secondary, the starred
+# skill gold, a negative value the negative colour); the skill names were
+# cyan, which is reserved for selection.
 
 
 def row_inks(art, lit):
     """{role: colour} for a row's words: the mockup's (`mockup_ink`,
     `skill_colours`), or the original's lit colour for every word."""
     if lit:
-        sel = text_colour(art, "selected")
+        # HD EXTENSION ui_system: a lit row is the selected cyan
+        sel = system.colour("selected")
         return {key: sel for key in MOCKUP_INK}
     return dict(MOCKUP_INK)
 
@@ -301,7 +307,7 @@ def _draw_empty_plain(surface, screen, slots):
     same words, `ldrtexts`) in the HUD's empty state. Not in hire mode,
     as the caption is not."""
     from core import modtexts
-    from core.hud.empty import empty_state
+    from core import placeholder
     view = getattr(screen, "_view", None)
     if view is not None and view.hire_mode:
         return
@@ -311,9 +317,11 @@ def _draw_empty_plain(surface, screen, slots):
     hint = modtexts.text(f"leaders.empty.{tab}.hint") or ""
     for i in range(geom.ROWS):
         if slots.get(i) is None:
-            empty_state(surface, nativedraw.rect(screen.layout, row_box(i)),
-                        f"{words}. {hint}" if hint else words,
-                        screen.layout.scale, screen.style)
+            # HD EXTENSION ui_system: caption role, text_secondary (the
+            # sentence was dim and hard to read), one look with Fleets/Refit
+            placeholder.draw(surface, nativedraw.rect(screen.layout, row_box(i)),
+                             f"{words}. {hint}" if hint else words,
+                             screen.layout, screen.style)
 
 
 # ── The rows ──────────────────────────────────────────────
@@ -735,24 +743,21 @@ def draw_button(surface, screen, art, name, frame=0, dull=False,
         r = nativedraw.rect(layout, (x, y, x + w - 1, y + h - 1))
     state = "disabled" if dull else ("active" if frame else "normal")
     hud.small_button(surface, r, layout.scale, state)
-    colour = hudtext.colour("button")
-    if dull:
-        colour = tuple(c // 2 for c in colour)
-    size = nativedraw.font_px(layout, "button")
+    # HD EXTENSION ui_system: button role; text_primary when available,
+    # `disabled` only when really unavailable, selected for the chosen tab
+    colour = system.colour("disabled" if dull else "text_primary")
+    size = system.font(layout, "button")
     if name in TAB_ORDER:
         # HD EXTENSION ui_polish: the two tabs are the screen's primary mode
-        # switch — larger words, the chosen one bright with a lit bar under
-        # it, the other one quieter.
-        size = int(size * 1.15)
+        # switch — the chosen one cyan (selected) with a lit bar under it,
+        # the other one in the normal text colour (available, not disabled).
         if frame:
-            colour = tuple(min(255, c + (255 - c) // 2) for c in colour)
+            colour = system.colour("selected")
             bar = max(2, int(round(3 * layout.scale)))
             # LOOK EXCEPTION marking: the chosen tab's lit bar
-            pygame.draw.rect(surface, hudtext.colour("value"),
+            pygame.draw.rect(surface, system.colour("selected"),
                              (r.x + r.h // 3, r.bottom - bar - 1,
                               r.w - 2 * (r.h // 3), bar))
-        else:
-            colour = tuple(int(c * 0.8) for c in colour)
     word = BUTTON_WORDS[name]
     # NO GLYPH (work order 225, decision 91): the word alone, capitals.
     cx = r.centerx
@@ -773,7 +778,7 @@ def draw_strip(surface, screen, native, text, art):
         return
     r = strip_rect(screen.layout, native)
     size = nativedraw.font_px(screen.layout, "strip")
-    ink = text_colour(art, "normal")
+    ink = system.colour("text_primary")         # HD EXTENSION ui_system
     room = r.w - 6
     with lang.verbatim():           # the engine's strip words (WO 408)
         _strip_lines(surface, screen, r, text, size, ink, room)

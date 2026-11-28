@@ -19,22 +19,27 @@ radio_on, checkbox_off) and are cached per pixel size.
 import pygame
 from core import palette
 from core.hud import blocks as hud
+from core.hud import system
 
 # Bound once here; description.py imports this same _c instead of
 # redefining it, so the whole screen shares one "custom_race"
 # color lookup instead of three separate access patterns.
 _c = palette.for_section("custom_race")
 
-# HD EXTENSION ui_polish2: brighter heading blue, so it parts from the entries.
-COL_CAT_HEADER = _c("cat_header",     (120, 186, 245))
-COL_LABEL      = _c("label",          (90, 122, 168))
-COL_OPTION     = _c("option_label",   (206, 212, 226))
-COL_OPTION_SEL = _c("option_selected", (236, 242, 255))
-COL_VALUE_POS  = _c("pick_pos",       (80, 200, 120))
-COL_VALUE_NEG  = _c("pick_neg",       (216, 88, 78))
-COL_CHECK      = _c("check_mark",     (86, 214, 122))
+# HD EXTENSION ui_system: the colour roles. Category headings are the
+# section role in text_secondary; an option is text_primary, the chosen one
+# the selection colour; a cost is positive / negative by its sign; a blocked
+# option is the one really disabled thing here.
+COL_CAT_HEADER = _c("cat_header",     system.colour("text_secondary"))
+COL_LABEL      = _c("label",          system.colour("text_secondary"))
+COL_OPTION     = _c("option_label",   system.colour("text_primary"))
+COL_OPTION_SEL = _c("option_selected", system.colour("selected"))
+COL_VALUE_POS  = _c("pick_pos",       system.colour("positive"))
+COL_VALUE_NEG  = _c("pick_neg",       system.colour("negative"))
+COL_CHECK      = _c("check_mark",     system.colour("selected"))
+COL_RULE       = _c("cat_rule",       system.colour("text_tertiary"))
 
-COL_BLOCKED    = _c("blocked",         (70, 75, 90))
+COL_BLOCKED    = _c("blocked",         system.colour("disabled"))
 
 
 # Reference-space metrics
@@ -44,9 +49,13 @@ COL_BLOCKED    = _c("blocked",         (70, 75, 90))
 # 28 (own font, so a cost outweighs its name); rows and header band grow
 # with them so nothing clips (the Special Abilities rows stay 34: all 24 traits
 # must stay visible without a scroll, as in phase 1).
-CAT_FONT      = 21
-OPT_FONT      = 25
-VAL_FONT      = 28
+CAT_FONT      = system.font_px("section")
+# SYSTEM EXCEPTION ui_system: the rows keep their phase-2 height (35 / 34 so
+# all 24 Special Abilities stay visible without a scroll); 20 (`body`)
+# looked too small against the 24 cost, so the option name takes the
+# `panel_title` size 22 and the cost the `metric` role.
+OPT_FONT      = system.font_px("panel_title")
+VAL_FONT      = system.font_px("metric")
 CAT_HEADER_H  = 31
 OPT_ROW_H     = 35
 BOX_PAD_Y     = 7
@@ -184,8 +193,8 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
         # category a header, distinct from the single traits below it.
         hw, hh = L.size(entry["header"][2], entry["header"][3])
         ry_ = hy + hh - max(2, int(3 * L.scale))
-        pygame.draw.line(surface, hdr_col, (hx, ry_),
-                         (hx + hw, ry_), max(2, int(2 * L.scale)))
+        pygame.draw.line(surface, COL_BLOCKED if cat_blocked else COL_RULE,
+                         (hx, ry_), (hx + hw, ry_), max(1, int(L.scale)))
 
         bx, by = L.pos(entry["box"][0], entry["box"][1])
         bw, bh = L.size(entry["box"][2], entry["box"][3])

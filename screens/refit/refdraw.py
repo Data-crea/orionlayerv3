@@ -23,9 +23,9 @@ Everything at the HD image of its native rectangle (`refgeom`, through
 import pygame
 
 from core.hud import blocks as hud
-from core.hud import empty as hud_empty
 from core.hud import style as hudstyle
 from core.hud import hover as hud_hover
+from core.hud import system
 from core.hud import text as hudtext
 from screens.colony.coldraw import font
 from core import nativedraw as nd
@@ -76,13 +76,10 @@ def _empty(surface, screen, native, words):
     (`words`, layout.json): the shared dashed outline, and the words at the
     page's own body size (`hud_empty.empty_state` sets its text smaller than
     these panels' words)."""
-    r = nd.rect(screen.layout, native)
-    hud_empty.empty_state(surface, r, " ", screen.layout.scale, screen.style)
-    if not words:
-        return
-    size = int(round(font(screen.layout, "value") * TEXT_BOOST * 1.2))
-    nd.blit_text(surface, screen.style, words, r.centerx, r.centery - size // 2,
-                 r.w - 40, size, hudtext.colour("sub"), align="center")
+    # HD EXTENSION ui_system: the shared placeholder (caption role)
+    from core import placeholder
+    placeholder.draw(surface, nd.rect(screen.layout, native), words,
+                     screen.layout, screen.style)
 
 
 def draw_info_empty(surface, screen, words):
@@ -187,7 +184,9 @@ def draw_paragraph(surface, screen, lines, box):
         return
     layout = screen.layout
     x, y, w, h = box
-    size = int(round(font(layout, "line") * 1.15))  # ui_polish
+    # HD EXTENSION ui_system: `description` size; heading gold (header
+    # accent), labels text_secondary, values text_primary
+    size = system.font(layout, "description")
     step = max(1, int(size * 1.2))
     r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
     ty = r.y
@@ -196,16 +195,16 @@ def draw_paragraph(surface, screen, lines, box):
             break
         if len(row) == 1:
             nd.blit_text(surface, screen.style, row[0], r.x, ty, r.w, size,
-                         hudtext.colour("label"))
+                         system.colour("gold"))
         elif row[0] == "":
             nd.blit_text(surface, screen.style, row[1], r.x, ty, r.w, size,
-                         hudtext.colour("value"))
+                         system.colour("text_primary"))
         else:
             a, b = row
             nd.blit_text(surface, screen.style, a, r.x, ty, r.w // 2 - 4,
-                         size, hudtext.colour("label"))
+                         size, system.colour("text_secondary"))
             nd.blit_text(surface, screen.style, b, r.x + r.w // 2, ty,
-                         r.w // 2, size, hudtext.colour("value"))
+                         r.w // 2, size, system.colour("text_primary"))
         ty += step
 
 

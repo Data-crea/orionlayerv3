@@ -27,6 +27,8 @@ OMISSION `system_pictures`); the ship view keeps its glass panel.
 """
 import pygame
 
+from core.hud import system
+
 from core.structs import planet as planet_struct
 from core.structs import star as star_struct
 from screens.galaxy_map import sysorbits
@@ -187,6 +189,6 @@ def draw(surface, screen, game_state, art, star):
     with lang.verbatim():           # the star's name is the game's (WO 408)
         nativedraw.blit_text(surface, screen.style, stars[star].name,
                              r.centerx, r.y + size // 2, r.w - 8,
-                             int(size * 1.2),
-                             ldrdraw.text_colour(art, "normal"), "center")
+                             system.font(layout, "panel_title"),
+                             system.colour("text_primary"), "center")
     return hits

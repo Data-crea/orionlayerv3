@@ -28,10 +28,13 @@ import pygame
 
 from . import inforef
 
-GOLD = (240, 176, 64)
-GREEN = (120, 225, 110)
-RED = (240, 85, 70)
-TAG_RED = (210, 60, 50)
+#: HD EXTENSION ui_system: gold, a modifier's good and bad, and the
+#: ELIMINATED tag are the system's roles.
+from core.hud import system as _system
+GOLD = _system.colour("gold")
+GREEN = _system.colour("positive")
+RED = _system.colour("negative")
+TAG_RED = _system.colour("negative")
 OUT_DIM = 0.5                 # a race that is out: its portrait's brightness
 PORTRAIT_SHARE = 0.58         # of the card's width, from its right edge
 FADE = 0.7                    # of the portrait's width: transparent -> solid
@@ -231,7 +234,8 @@ def card(surface, screen, key, rect, player, colour, out, words, tag, unit,
         if pic_i is not None:
             surface.blit(pic_i, (rect.x + pad, y + (pitch - pic_i.get_height()) // 2))
         tx = rect.x + pad + ipx + pad // 2
-        text = style.render_text(name_.rstrip(": "), size, (232, 236, 242))
+        text = style.render_text(name_.rstrip(": "), size,
+                                 _system.colour("text_primary"))
         surface.blit(text, (tx, y + (pitch - text.get_height()) // 2))
         if value:
             vimg = style.render_text(

@@ -20,6 +20,7 @@ module's docstring lists as omitted.
 import logging
 
 from core import lang, textfit
+from core.hud import system
 
 from . import fltrows
 from . import fltshippic
@@ -168,7 +169,8 @@ def panel_block(screen, lines, words=None, rect=None, px=None):
         keep.pop()
         dropped += 1
     marker = screen.style.render_text(
-        more.replace("{n}", str(dropped)), size, col("label_dim"))
+        more.replace("{n}", str(dropped)), size,
+        system.colour("text_secondary"))
     keep.append(marker)
     return keep, size, dropped
 
@@ -502,9 +504,10 @@ def draw_panel(surface, screen, lines, words=None):
     if rect is not None and not lines and words and words.get("panel_empty"):
         # INVENTION ui_polish `panel_empty`: an empty data panel says so
         # (layout.json words) instead of a blank box
-        from core.hud.empty import empty_state
-        empty_state(surface, rect, words["panel_empty"], screen.layout.scale,
-                    screen.style)
+        # HD EXTENSION ui_system: the shared placeholder look (caption)
+        from core import placeholder
+        placeholder.draw(surface, rect, words["panel_empty"], screen.layout,
+                         screen.style)
         return
     if rect is None or not lines:
         return

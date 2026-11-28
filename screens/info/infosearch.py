@@ -49,6 +49,9 @@ class SearchField:
         inner = self._rect.inflate(-int(self._rect.h * 0.6), 0)
         shown = self.value + ("|" if self.focused else "")
         typed = bool(self.value or self.focused)
+        # HD EXTENSION ui_system: typed text is `body` / text_primary, the
+        # placeholder a `caption` in text_tertiary
         infobox.line(surface, screen, shown if typed else self.placeholder,
-                     inner, infodraw.px(screen, "skill"),
-                     infodraw.HIGH if typed else infodraw.NORMAL)
+                     inner, infodraw.px(screen, "skill" if typed else "cost"),
+                     infodraw.HIGH if typed else
+                     infodraw.system.colour("text_tertiary"))

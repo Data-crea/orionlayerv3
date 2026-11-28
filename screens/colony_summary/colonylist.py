@@ -85,6 +85,7 @@ import pygame
 
 from core import lang
 from core import palette
+from core.hud import system
 
 from core import textfit
 from core import zoomtables
@@ -296,8 +297,9 @@ def render(surface, rows, area, cfg, layout, style, first=0,
     # the one place the row pitch is computed (decision 5). A local
     # copy of that expression is how the drawing and the hit-test
     # start to disagree.
-    name_px = layout.font_size(cfg.get("name_font", 20))
-    small_px = layout.font_size(cfg.get("small_font", 15))
+    # HD EXTENSION ui_system: table roles replace name_font/small_font.
+    name_px = system.font(layout, "table")
+    small_px = system.font(layout, "description")
 
     # ── ONE PLATE PER CELL OF EVERY BAND, COLONIES OR NOT ───────
     # **A DEVIATION IN KIND, and the original has no drawing call at
@@ -557,7 +559,9 @@ def _draw_name_block(surface, row, x, y, name_w, row_h, cfg,
     # HD EXTENSION ui_polish: table values at higher contrast - the unselected
     # name and the detail line are lifted toward white; the selected colony's
     # name is full white so it stands out of the stripe.
-    colour = ROW_NAME_LIT if scanned else _lift(ROW_NAME_DIM, 0.4)
+    # HD EXTENSION ui_system: every colony's name is text_primary; the
+    # scanned one is told by the row's lit bar, never by dimming the others.
+    colour = ROW_NAME_LIT
     with lang.verbatim():       # the planet's name is the game's (WO 408)
         lines = [(style.render_text(
             _fit(row["name"], style, name_px, room, cfg), name_px, colour),
@@ -585,8 +589,8 @@ def _lift(colour, share):
 
 
 # The scanned colony's name as drawn (what a pixel probe finds).
-ROW_NAME_LIT = _lift(ROW_NAME, 0.45)
-DETAIL_LIT = _lift(DETAIL_COLOR, 0.4)
+ROW_NAME_LIT = system.colour("text_primary")
+DETAIL_LIT = system.colour("text_secondary")   # HD EXTENSION ui_system
 
 
 def _fit(text, style, px, room, cfg):
@@ -886,10 +890,13 @@ def _draw_no_farming(surface, boxes, band, cfg, layout, style):
     # count that does not (fundament, Evidence).
     box_h = max(1, round(NATIVE_LABEL_BOX_H * band_h / NATIVE_ROW_PITCH))
     y_off = round(NATIVE_LABEL_Y_OFFSET * band_h / NATIVE_ROW_PITCH)
-    px = layout.font_size(cfg.get("no_farming_font", NO_FARM_FONT_REF))
+    # HD EXTENSION ui_system: NO FARMING is a functional hint, not a headline:
+    # body size, text_tertiary (it was 30 px in a warm brown).
+    px = system.font(layout, "body")
     lines, _size = textfit.squeeze_lines(
         style, label, column.width, box_h,
-        [px - n for n in range(0, max(1, px - 7))], NO_FARM_COLOR[:3])
+        [px - n for n in range(0, max(1, px - 7))],
+        system.colour("text_tertiary"))
     y = top + y_off
     for surf in lines:
         ink = surf.get_bounding_rect()

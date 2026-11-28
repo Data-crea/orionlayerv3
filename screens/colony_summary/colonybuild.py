@@ -82,10 +82,12 @@ the click is tested against is `buy_rect`, the drawing's own (decision 5).
 import pygame
 
 from core import palette
+from core.hud import system
 from core import textfit
 
-BUILD_NAME = palette.col("colony_summary", "build_name", (196, 208, 232))
-BUILD_TURNS = palette.col("colony_summary", "build_turns", (132, 148, 180))
+# HD EXTENSION ui_system: the production column wears the table roles.
+BUILD_NAME = system.colour("text_primary")
+BUILD_TURNS = system.colour("text_secondary")
 BUY_TEXT = palette.col("colony_summary", "buy_text", (198, 214, 240))
 
 
@@ -170,7 +172,7 @@ def _cell(row, x, y, width, row_h, cfg, style, layout):
     """The column's pieces and where they go — ONE function for the
     drawing and the BUY hit test (decision 5, work order 322 B1)."""
     name = row.get("producing") or ""
-    small = layout.font_size(cfg.get("small_font", 15))
+    small = system.font(layout, "description")
     floor = layout.font_size(cfg.get("build_font_min", 10))
     sizes = list(range(small, floor - 1, -1)) or [small]
 

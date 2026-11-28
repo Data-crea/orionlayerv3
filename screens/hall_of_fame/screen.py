@@ -46,6 +46,7 @@ from core import frameslot
 from core import lang
 from core.hud import blocks as hud
 from core.hud import shell
+from core.hud import system
 from core.hud import tables
 from core.hud import text as hudtext
 from core.screen_base import ScreenBase
@@ -57,7 +58,7 @@ log = logging.getLogger("hall_of_fame")
 #: field starts at 139 (:542-547). HD keeps the proportions inside its
 #: table: each column is a fraction of 139..500.
 COLUMNS = (("name", 164, 281, "left"), ("race", 292, 354, "left"),
-           ("difficulty", 364, 449, "left"), ("score", 458, 500, "right"))
+           ("difficulty", 364, 449, "left"), ("score", 458, 494, "right"))  # ui_system: clear of the lit row band
 TABLE_X0, TABLE_X1 = 139, 500
 #: The flash's pace: one step every 6 draw ticks of 55 ms (score.cpp:
 #: 397-405) — the lit row blinks at twice that period.
@@ -115,7 +116,11 @@ class HallOfFameScreen(ScreenBase):
             return
         L = self.ref_layout
         s = L.scale
-        size = max(10, int(REF_FONT * s))
+        # HD EXTENSION ui_system: names, races, difficulty and rank are the
+        # `body` role, the score figure the `metric` role, the column words
+        # the `table_header` role in text_secondary (was one 30 px size).
+        size = system.font(L, "body")
+        msize = system.font(L, "metric")
         rows = hof["rows"]
         if self._render_plate(surface, rows, hof):
             self.render_shell(surface)
@@ -137,13 +142,14 @@ class HallOfFameScreen(ScreenBase):
         # The rank numbers 1-10 stand at the rows' own fields (x 139-155,
         # score.cpp:542-547). The original has NO header row; the one drawn
         # here is HD's (INVENTION `ui_polish_header`): column words above the rows.
-        label = hudtext.colour("label")
+        label = system.colour("text_secondary")
+        gold = system.colour("gold")
         y = inner.y
         head_h = int(row_h * 0.6)
         head = pygame.Rect(inner.x - int(REF_PAD * s) // 2, y,
                            inner.w + int(REF_PAD * s), head_h)
         tables.table_header(surface, head, s)
-        hsize = max(10, int(size * 0.62))
+        hsize = system.font(L, "table_header")
         for key, x0, x1, align in (("rank", TABLE_X0, 157, "right"),) \
                 + COLUMNS:
             r = column_rect(x0, x1, y)
@@ -154,8 +160,8 @@ class HallOfFameScreen(ScreenBase):
         y += head_h
         row_h = (inner.bottom - y) // max(1, len(rows))
         flash_on = (int(time.monotonic() * 1000) // FLASH_MS) % 2 == 0
-        ink = hudtext.colour("value")
-        bright = (255, 255, 255)
+        ink = system.colour("text_primary")
+        bright = ink
         for row in rows:
             n = rows.index(row) + 1
             top = n <= 3
@@ -167,12 +173,12 @@ class HallOfFameScreen(ScreenBase):
                 # HD EXTENSION ui_polish: ranks 1-3 wear a thin accent bar
                 # and the brighter value colour, and a size step larger.
                 # LOOK EXCEPTION marking: the top ranks' thin accent bar
-                pygame.draw.rect(surface, label[:3], pygame.Rect(
+                pygame.draw.rect(surface, gold[:3], pygame.Rect(
                     inner.x - int(REF_PAD * s) // 2, y + 4, max(3, int(4 * s)),
                     row_h - 8))
             rsize = int(size * 1.1) if top else size
             rank = self.style.render_text(str(n), rsize, (
-                bright[:3] if top else label[:3]))
+                gold[:3] if top else label[:3]))
             hudtext.blit(surface, rank, column_rect(TABLE_X0, 157, y),
                          align="right")
             values = {"name": row["name"], "race": row["race"],
@@ -184,9 +190,11 @@ class HallOfFameScreen(ScreenBase):
                 # a name that equals a translation key is not translated
                 # (work order 407)
                 with lang.verbatim():
+                    fs = msize if key == "score" else size
                     t = self.style.render_text(
-                        values[key], rsize if top else size,
-                        bright[:3] if top else ink[:3])
+                        values[key], int(fs * 1.08) if top else fs,
+                        gold[:3] if (top and key == "score")
+                        else ink[:3])
                 if t.get_width() > r.w + int(40 * s) and align == "left":
                     # the original fits race and difficulty to their
                     # windows (score.cpp:363-385); HD lets a long word run
@@ -222,8 +230,8 @@ class HallOfFameScreen(ScreenBase):
                                box.y + y0 * box.h // ph,
                                max(1, (x1 - x0) * box.w // pw),
                                max(1, (y1 - y0) * box.h // ph))
-        ink = hudtext.colour("value")
-        label = hudtext.colour("label")
+        ink = system.colour("text_primary")
+        label = system.colour("text_secondary")
         tx0, ty0, tx1, ty1 = spec["title"]
         tr = at(tx0, tx1, ty0, ty1)
         hud.panel(surface, tr, self.ref_layout.scale, dense=True)
@@ -234,7 +242,10 @@ class HallOfFameScreen(ScreenBase):
         pad = int(spec.get("pad", 12) * box.w / pw)
         for n, (row, (y0, y1)) in enumerate(zip(rows, spec["rows"]), 1):
             field = at(spec["columns"][0][1], spec["columns"][-1][2], y0, y1)
-            size = max(10, int(field.h * spec.get("font", 0.62)))
+            size = max(10, min(system.font(self.ref_layout, "body"),
+                               int(field.h * spec.get("font", 0.62))))
+            msize = max(10, min(system.font(self.ref_layout, "metric"),
+                                int(field.h * spec.get("font", 0.62))))
             if row["record"] == hof["flash"] and hof["flash"] >= 0 and \
                     flash_on:
                 hud.panel(surface, field, self.ref_layout.scale, lit=True,
@@ -251,7 +262,9 @@ class HallOfFameScreen(ScreenBase):
                 # a name that equals a translation key is not translated
                 # (work order 407)
                 with lang.verbatim():
-                    t = self.style.render_text(values[key], size, ink[:3])
+                    t = self.style.render_text(
+                        values[key], msize if key == "score" else size,
+                        ink[:3])
                 if t.get_width() > r.w and align == "left":
                     t = t.subsurface(pygame.Rect(0, 0, r.w, t.get_height()))
                 hudtext.blit(surface, t, r, align=align)

@@ -1269,19 +1269,19 @@
     "_note": "The Fleets screen's colours, THE ORIGINAL'S OWN, resolved from the game's palette (FONTS.LBX entry 9, which fonts::Load_Palette_(8, 0, 255) installs at flt1.cpp:557) at the indices the engine names. `_source` gives the index and the engine line for each. They are still read through palette.col, so a skin or a colour-blind palette overrides them exactly as before; what changed is that the DEFAULT is no longer this project's guess at the original.",
     "_panel_look_note": "HD EXTENSION panel_look (Data's mockup, 21 November 2026): the colours of the ship card's new look, OURS and not the original's palette - the words white, the name light blue on its tab, the headings gold, a rule under the head and a gold line between the columns.",
     "panel_text": [
-      236,
-      242,
-      250
+      220,
+      228,
+      237
     ],
     "panel_title": [
-      150,
-      224,
-      250
+      220,
+      228,
+      237
     ],
     "panel_heading": [
-      232,
-      176,
-      40
+      231,
+      179,
+      103
     ],
     "panel_rule": [
       70,
@@ -1325,14 +1325,14 @@
     ],
     "_panel_paragraph_note": "The colony/transport/outpost paragraph (work order 159). THE LAYOUT IS A TRANSCRIPTION AND THIS COLOUR IS NOT. Print_Scanned_Ship_Data_ sets font style 3 with MISC::Get_Mox_Font_Colors_(3, 111, 116, ...) and _mox_font_colors_offset = 0x72 (flt2.cpp:566-571), which builds a ramp over MOO2 PALETTE INDICES 111..116 - the palette lives in the player's own installation, and resolving it to RGB needs that file plus a native screenshot of this panel to confirm against. Neither was available to work order 159, which was forbidden a live run, so the value below is the panel's existing label colour and is marked here rather than presented as the original's. Parked in dev:doc/briefs/159-parked-for-data.md.",
     "panel_paragraph": [
-      72,
-      144,
-      56
+      220,
+      228,
+      237
     ],
     "label": [
-      72,
-      144,
-      56
+      220,
+      228,
+      237
     ],
     "label_dim": [
       8,

@@ -57,7 +57,8 @@ from core import nativedraw as nd
 from . import racesband
 from . import racesgeom as geom
 from . import racesleaders
-from core.hud.empty import empty_state
+from core import placeholder
+from core.hud import system
 from . import racesnocontact
 from . import racesrows
 from . import racesstyle
@@ -293,9 +294,10 @@ def _no_contact(surface, screen, i, art):
     # a dashed empty outline, so it can never be mistaken for a treaty
     # (WAR / NO TREATY carry a coloured edge and brighter text).
     with lang.verbatim():               # the engine's word (WO 408)
-        empty_state(surface, nd.rect(screen.layout, geom.treaty_box(i)),
-                    screen.words_no_contact, screen.layout.scale,
-                    screen.style)
+        # HD EXTENSION ui_system: the global placeholder, quietest colour
+        placeholder.draw(surface, nd.rect(screen.layout, geom.treaty_box(i)),
+                         screen.words_no_contact, screen.layout,
+                         screen.style, quiet=True)
 
 
 def _draw_text(surface, screen, slot, art):
@@ -584,7 +586,9 @@ def _draw_missions(surface, screen, i, mission):
                  "active" if k == mission else "normal")
         hud.small_button(surface, r, layout.scale, state)
         colour = racesstyle.state_ink(state)
-        size = int(nd.font_px(layout, "cost") * 1.12)
+        # SYSTEM EXCEPTION ui_system: mission buttons are 30 px high; the
+        # table_header size (18) is the largest that fits the row
+        size = system.font(layout, "table_header")
         nd.blit_text(surface, screen.style, word, r.centerx,
                      r.y + (r.h - size) // 2, r.w - 2, size, colour,
                      "center")
@@ -610,7 +614,7 @@ def draw_buttons(surface, screen, live, armed):
                                   "active" if name == armed else "normal")
         hud.small_button(surface, r, layout.scale, state)
         colour = racesstyle.state_ink(state)
-        size = nd.font_px(layout, "button")
+        size = system.font(layout, "button")
         nd.blit_text(surface, screen.style, WORDS[name], r.centerx,
                      r.y + (r.h - size) // 2, r.w - 4, size, colour,
                      "center")

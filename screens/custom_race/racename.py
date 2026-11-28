@@ -28,6 +28,7 @@ import pygame
 
 from core import keyfwd, textfields
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
 
 log = logging.getLogger("custom_race")
@@ -69,13 +70,14 @@ def render(screen, surface, label):
     st = getattr(screen.app.client, "state", None) if \
         getattr(screen.app, "client", None) is not None else None
     e = entry(st) if st is not None else None
-    size = L.font_size(18)
-    img = screen.style.render_text(label, size, hudtext.colour("label"))
+    size = system.font(L, "table_header")
+    img = screen.style.render_text(label, size,
+                                  system.colour("text_secondary"))
     surface.blit(img, (lab.x, lab.y + (lab.h - img.get_height()) // 2))
     hud.field(surface, fld, L.scale)
     name = textfields.typed_text(e) if e is not None else ""
-    img = screen.style.render_text(name or " ", L.font_size(22),
-                                   hudtext.colour("button"))
+    img = screen.style.render_text(name or " ", system.font(L, "body"),
+                                   system.colour("text_primary"))
     tx = fld.x + int(12 * L.scale)
     surface.blit(img, (tx, fld.centery - img.get_height() // 2))
     if e is not None and e["editing"] and \

@@ -28,6 +28,7 @@ import pygame
 from core import fontscale, imagebox
 from core.hud import art as hud_art
 from core.hud import blocks as hud
+from core.hud import system
 from screens.select_race import renderer as rnd
 
 #: Trait index (RACESTUF.LBX names, 1..31) -> the icon's file key.
@@ -134,6 +135,16 @@ def render_banner(surface, L, race, img, rect, cache, banner_y=None,
     surface.blit(pic, (x, y))
 
 
+def _section_heading(surface, font, word, x, y, width, scale):
+    """HD EXTENSION ui_system: RACE TRAITS and GOVERNMENT are one thing, the
+    `section` role in text_secondary with a thin rule under it."""
+    t = font.render(word, True, rnd.COL_SECTION)
+    surface.blit(t, (x, y))
+    ry = y + t.get_height() + max(1, int(scale))
+    pygame.draw.line(surface, rnd.COL_SEPARATOR, (x, ry), (x + width, ry),
+                     max(1, int(scale)))
+
+
 def _card(surface, L, style, find, cache, trait, rect, fs_scale, hover):
     """One trait or the government as a card: the HUD's field block
     (lit while the mouse is over it), the icon, the name, the value."""
@@ -210,7 +221,8 @@ def render_traits(surface, L, style, race, rect, cache, find=None,
         return None
     hfont = style.get_font(L.font_size(int(rnd.HEADING_FONT * fs_scale)))
     hx, hy = L.pos(rx, ry)
-    surface.blit(hfont.render("RACE TRAITS", True, rnd.COL_HEADING), (hx, hy))
+    _section_heading(surface, hfont, "RACE TRAITS", hx, hy,
+                     int(rw * L.scale), L.scale)
     rows = [t for t in race.get("traits", []) if not t.get("government")]
     gov = next((t for t in race.get("traits", [])
                 if t.get("government")), None)
@@ -230,7 +242,8 @@ def render_traits(surface, L, style, race, rect, cache, find=None,
         if hov:
             over = (card, t)
     gx, gy = L.pos(rx, gov_y - 2)
-    surface.blit(hfont.render("GOVERNMENT", True, rnd.COL_HEADING), (gx, gy))
+    _section_heading(surface, hfont, "GOVERNMENT", gx, gy,
+                     int(rw * L.scale), L.scale)
     if gov:
         x, y = L.pos(rx, gov_y + 22)
         card = pygame.Rect(x, y, int(rw * L.scale), int(CARD_H * L.scale))
@@ -244,7 +257,7 @@ def render_traits(surface, L, style, race, rect, cache, find=None,
 #: The Custom Race's panel: the slogan, then the picture, in place of the
 #: traits (it has none). Reference px.
 TAG_H = 44
-TAG_FONT = 24
+TAG_FONT = system.font_px("metric")
 CUSTOM_FOOT_MIN = TAG_H + 150
 
 

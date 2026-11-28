@@ -4,26 +4,31 @@ Shows the trait the player last clicked: its name as a heading
 plus a wrapped body text. Uses the same markup convention as the
 Select Race descriptions:
 
-    *text*   highlight (green)
-    ~text~   keyword (blue)
+    *text*   highlight (accent)
+    ~text~   keyword (accent)
 
 Trait texts live in traits.json (mod-overridable), so this file
 contains no game content — only layout.
 """
 import re
 import pygame
+from core.hud import system
 from screens.custom_race.renderer import _c
 
-COL_HEADING  = _c("desc_heading",  (198, 124, 246))
-COL_BODY     = _c("desc_body",     (206, 212, 226))
-COL_HINT     = _c("desc_hint",     (120, 132, 160))
-COL_HIGHLIGHT = _c("highlight",    (100, 210, 140))
-COL_KEYWORD  = _c("keyword",       (140, 185, 240))
+# HD EXTENSION ui_system: the roles. The trait's name is the panel_title, the
+# text the `description` role in text_primary, the hint the `caption` role in
+# text_tertiary, a highlighted word or keyword the one accent colour (gold,
+# as Select Race), no longer green and blue.
+COL_HEADING  = _c("desc_heading",  system.colour("text_primary"))
+COL_BODY     = _c("desc_body",     system.colour("text_primary"))
+COL_HINT     = _c("desc_hint",     system.colour("text_tertiary"))
+COL_HIGHLIGHT = _c("highlight",    system.colour("gold"))
+COL_KEYWORD  = _c("keyword",       system.colour("gold"))
 
-HEAD_FONT = 26
-# HD EXTENSION ui_polish2: body 20 -> 23 (18 -> 20 in ui_polish).
-BODY_FONT = 23
-LINE_GAP = 15
+HEAD_FONT = system.font_px("panel_title")
+BODY_FONT = system.font_px("description")
+HINT_FONT = system.font_px("caption")
+LINE_GAP = 10
 PANEL_INSET = 22
 HEAD_GAP = 28
 #: Space between the panel's own header and the trait's name.
@@ -119,8 +124,8 @@ def render_description_panel(surface, L, style, entry, rect,
 
     if not entry:
         hx, hy = L.pos(ix, ry + TOP_GAP)
-        hint = body_font.render("Select a trait to see its details.",
-                                True, COL_HINT)
+        hint = style.get_font(L.font_size(int(HINT_FONT * fs))).render(
+            "Select a trait to see its details.", True, COL_HINT)
         surface.blit(hint, (hx, hy))
         return
 

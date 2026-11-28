@@ -13,6 +13,7 @@ import time
 import pygame
 
 from core.hud import blocks as hud
+from core.hud import system
 from core.screen_base import ScreenBase
 from screens.custom_race.renderer import (
     render_race_picks_panel, render_specials_panel,
@@ -29,7 +30,7 @@ from screens.custom_race import governments, mutation, pickcap, racename
 
 log = logging.getLogger("custom_race")
 
-COL_PANEL_HEADER = _c("panel_header", (120, 170, 255))
+COL_PANEL_HEADER = _c("panel_header", system.colour("text_secondary"))
 
 # Fallback wording; the shipped string lives in traits.json under
 # "messages" so a mod or a translation can replace it.
@@ -520,9 +521,12 @@ class CustomRaceScreen(ScreenBase):
         for box_name, label, value, vcol in entries:
             tr = self.box_rect(box_name)
             tfs = self.box_font_scale_stored(box_name) if tr else fs
-            lfont = self.style.get_font(L.font_size(int(14 * tfs)))
+            # HD EXTENSION ui_system: the label the `secondary` role, the
+            # number the `metric` role (Race Picks and Score stand out)
+            lfont = self.style.get_font(
+                L.font_size(int(system.font_px("secondary") * tfs)))
             vfont = self.style.get_prop_font(
-                L.font_size(int(24 * tfs)))
+                L.font_size(int(system.font_px("metric") * tfs)))
             lbl = lfont.render(label, True, COL_LABEL)
             val = vfont.render(value, True, vcol)
             if tr:
@@ -551,7 +555,8 @@ class CustomRaceScreen(ScreenBase):
             # Fallback: top of the panel
             rx, ry, rw = panel_rect[0], panel_rect[1] + 4, panel_rect[2]
             rh = 30
-        font = self.style.get_font(L.font_size(int(15 * hfs)))
+        font = self.style.get_font(L.font_size(
+            int(system.font_px("section") * hfs)))
         hx, hy = L.pos(rx, ry)
         hw, hh = L.size(rw, rh)
         h_surf = font.render(text, True, COL_PANEL_HEADER)

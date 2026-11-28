@@ -58,14 +58,16 @@ import collections
 
 import pygame
 
+from core.hud import system
+
 from core import lang, palette
 from core import textfit
 
 from .colonyempire import format_value
 from core.colonyfacts import ECON_BC, ECON_FOOD, ECON_INDUSTRY, ECON_RESEARCH
 
-LABEL_COLOR = palette.col("colony_summary", "label", (140, 155, 190))
-VALUE_COLOR = palette.col("colony_summary", "value", (220, 228, 245))
+LABEL_COLOR = system.colour("text_secondary")   # HD EXTENSION ui_system
+VALUE_COLOR = system.colour("text_primary")
 EMPTY_COLOR = palette.col("colony_summary", "nav_text_dim",
                           (104, 116, 142))
 #: The shortage marker. `COLONY::Short_Anims_` (colony.cpp:2192) is
@@ -475,7 +477,7 @@ def render_info(surface, row, area, cfg, words, climates, layout, style,
     # size with at 3840x2160 (fundament, "Scaling twice").
     font_scale = (float((text_box.style or {}).get("font_scale", 1.0))
                   if text_box is not None else 1.0)
-    px = layout.font_size(int(round(cfg.get("value_font", 20) * font_scale)))
+    px = layout.font_size(int(round(system.font_px("body") * font_scale)))
     # ── THE PLANET, IN ITS OWN BOX ─────────────────────────────
     #
     # **THE SAME DEVIATION AS THE ROW ICON** (`layout.json`,
@@ -568,8 +570,9 @@ def render(surface, row, area, cfg, words, climates, layout, style,
     pad_y = int(cfg.get("pad_y", 14) * layout.scale)
     gap = int(cfg.get("row_gap", 4) * layout.scale)
     col_gap = int(cfg.get("column_gap", 12) * layout.scale)
-    label_px = layout.font_size(cfg.get("label_font", 14))
-    value_px = layout.font_size(cfg.get("value_font", 20))
+    # HD EXTENSION ui_system: label secondary (16, was 14), value body.
+    label_px = system.font(layout, "secondary")
+    value_px = system.font(layout, "body")
 
     short_gap = int(cfg.get("shortage_gap", 8) * layout.scale)
     # ICONS AND SEPARATORS READ `layout.scale` DIRECTLY — the stored

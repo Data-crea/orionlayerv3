@@ -11,7 +11,7 @@ content changes.
 import pygame
 
 from core.hud import blocks as hud
-from core.hud import text as hudtext
+from core.hud import system
 
 #: The information field: left to right, nearly the same blue-black, laid
 #: TRANSLUCENT over the shared field (`hud.field`) so the panel's glass
@@ -34,12 +34,15 @@ def state_ink(state):
     """HD EXTENSION ui_polish: one ink per button state for the mission
     row and the action buttons (before: the two drew their own dimming):
     active brighter than normal, disabled half."""
-    base = hudtext.colour("button")
+    # HD EXTENSION ui_system: the system's colours, so an available button
+    # never looks disabled: normal text_primary, active (the chosen mission
+    # or the armed action) selected cyan, disabled the disabled grey, which
+    # is only for a button that really cannot be used (no contact, no spies).
     if state == "disabled":
-        return tuple(v // 2 for v in base)
+        return system.colour("disabled")
     if state == "active":
-        return tuple(min(255, v + (255 - v) // 2) for v in base)
-    return base
+        return system.colour("selected")
+    return system.colour("text_primary")
 
 
 def treaty_edge(surface, rect, colour, treaty, scale):

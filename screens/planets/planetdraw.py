@@ -13,6 +13,7 @@ from core.hud import blocks as hud
 from core.hud import shell
 
 from core import lang, listgrid, palette, textfit
+from core.hud import system
 from screens.colony_summary import colonyinset, colonyplanets
 from screens.galaxy_map.renderer import OWNER_COLORS
 
@@ -64,7 +65,10 @@ def row_color(row, hover):
     or the neutral ramp, the hover shade for highlight type 1."""
     colour = row.get("owner_color")
     if colour is None or colour not in OWNER_COLORS:
-        return NEUTRAL_HOVER if hover else NEUTRAL
+        # HD EXTENSION ui_system: an unowned planet's row is table content,
+        # text_primary, never the dim neutral ramp that read as disabled; the
+        # hovered/selected row stays brighter through the row fill and edge.
+        return NEUTRAL_HOVER if hover else system.colour("text_primary")
     return OWNER_HOVER[colour] if hover else OWNER_COLORS[colour]
 
 
@@ -156,10 +160,11 @@ def render_list(screen, surface, rows, cells, first, hover_index,
     hud.table_header(surface, header, scale)
     listgrid.draw_headings(surface, header, cols,
                            screen._data.get("headings", {}), screen.style,
-                           screen.layout.font_size(cfg.get("upper_font", 22)),
-                           plate, htext, scale)
-    upper = screen.layout.font_size(cfg.get("upper_font", 22))
-    lower = screen.layout.font_size(cfg.get("lower_font", 16))
+                           system.font(screen.layout, "table_header"),
+                           plate, system.colour("text_secondary"), scale)
+    # HD EXTENSION ui_system: the roles replace the literal 22/16.
+    upper = system.font(screen.layout, "table")
+    lower = system.font(screen.layout, "description")   # 18: sub-info must read, rows are tall
     discs = None
     for band, (by, bh) in enumerate(bands):
         li = first + band
@@ -198,12 +203,22 @@ def _render_planet_cell(screen, surface, col, by, bh, words, row, colour,
     width = max(1, x + w - tx - pad)
     lines = [(words["special"], lower), (words["name"], upper),
              (words["owner"], lower)]
-    surfs = [_text(screen.style, t, s, colour, width) for t, s in lines if t]
+    # HD EXTENSION ui_system: special and owner lines are supplementary
+    # info, text_secondary when the row is unowned (owner colours stay).
+    sub = (system.colour("text_secondary") if _is_neutral(colour)
+           else _lift(colour, 0.35))
+    surfs = [_text(screen.style, t, s, colour if s == upper else sub, width)
+             for t, s in lines if t]
     total = sum(s.get_height() for s in surfs)
     y = by + (bh - total) // 2
     for surf in surfs:
         surface.blit(surf, (tx, y))
         y += surf.get_height()
+
+
+def _is_neutral(colour):
+    return tuple(colour[:3]) in (tuple(system.colour("text_primary")),
+                                 tuple(NEUTRAL_HOVER[:3]))
 
 
 def _lift(colour, share):
@@ -217,7 +232,9 @@ def _render_pair(style, surface, col, by, bh, pair, colour, upper, lower):
     x, w = col
     top, bottom = pair
     first = _text(style, top, upper, colour, w - 8) if top else None
-    second = (_text(style, bottom, lower, _lift(colour, 0.35), w - 8)
+    sub = (system.colour("text_secondary") if _is_neutral(colour)
+           else _lift(colour, 0.35))
+    second = (_text(style, bottom, lower, sub, w - 8)
               if bottom else None)
     uh = first.get_height() if first else style.render_text(
         "X", upper, (0, 0, 0)).get_height()
@@ -279,7 +296,7 @@ def render_control(screen, surface, name, label, active=False, enabled=True,
     else:
         state = "normal"
     hud.small_button(surface, rect, screen.layout.scale, state)
-    size = screen.layout.font_size(_font(screen, name, 19))
+    size = system.font(screen.layout, "button")   # HD EXTENSION ui_system
     # CAPITALS AND NO GLYPH (work order 225, decisions 88 and 91): a
     # control inside a panel is a rectangular button with its word alone.
     # HD EXTENSION `font_scale` (WO 356): above 1.0 a long word keeps a
@@ -289,12 +306,14 @@ def render_control(screen, surface, name, label, active=False, enabled=True,
     # HD EXTENSION ui_polish: one on/off look for every toggle of this
     # panel (sort keys, restrictions, send): ON is the lit fill and edge
     # with a bright word, OFF the plain button with the quieter word.
+    # HD EXTENSION ui_system: on = selected (cyan), off = text_primary,
+    # disabled only for a control that really cannot be used.
     if not enabled:
-        colour = CONTROL_DISABLED
+        colour = system.colour("disabled")
     elif active:
-        colour = _lift(CONTROL_TEXT, 0.6)
+        colour = system.colour("selected")
     else:
-        colour = CONTROL_TEXT
+        colour = system.colour("text_primary")
     surf = _text(screen.style, label.upper(), size, colour,
                  rect.width - 8)
     surface.blit(surf, surf.get_rect(center=rect.center))
@@ -331,8 +350,8 @@ def render_heading(screen, surface, name, label):
     if not rect or not label:
         return
     surf = _text(screen.style, label.upper(),
-                 screen.layout.font_size(_font(screen, name, 22)),
-                 HEADING_TEXT, rect.width - 8)
+                 system.font(screen.layout, "section"),
+                 system.colour("text_primary"), rect.width - 8)
     # LEFT, on the panel's inner edge, as `shell_planets.png` sets the two
     # headings over their controls (work order 225).
     surface.blit(surf, surf.get_rect(midleft=rect.midleft))
@@ -347,8 +366,7 @@ def render_status(screen, surface, status):
         return
     with lang.verbatim():       # the game's status text or a star name (408)
         surf = _text(screen.style, status[0],
-                     screen.layout.font_size(_font(screen, "status_line",
-                                                   22)),
+                     system.font(screen.layout, "body"),
                      STATUS_COLORS[status[1]], rect.width - 8)
     surface.blit(surf, surf.get_rect(center=rect.center))
 

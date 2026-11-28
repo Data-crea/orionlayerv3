@@ -43,6 +43,15 @@ class TextInput:
         font_ref: text size in 1080p reference pixels."""
         self.value = value
         self.font_ref = font_ref
+        # HD EXTENSION ui_system: a screen may hand the field the design
+        # system's colours (border, focus, text, placeholder, caret); None
+        # keeps the widgets palette (every other user is unchanged).
+        self.colours = {}
+        # HD EXTENSION ui_system: the shipped Aldrich maps no glyph onto a
+        # watermark, and the system font draws a size-20 word at about
+        # 60 % of the cap height of every other role; a screen on the
+        # system's roles asks for the display face.
+        self.display_font = False
         self.max_len = max_len
         self.placeholder = placeholder
         self.on_submit = on_submit
@@ -97,17 +106,22 @@ class TextInput:
         # GLASS since work order 174 (dense: a field's text dominates).
         from core.hud import glass
         glass.draw(surface, rect, dense=True)
-        border = COL_FOCUS if self.focused else COL_BORDER
+        cols = self.colours
+        border = (cols.get("focus", COL_FOCUS) if self.focused
+                  else cols.get("border", COL_BORDER))
         pygame.draw.rect(surface, border, rect, width=2,
                          border_radius=4)
 
         # Proportional font — Bank Gothic demo watermarks '-'/'+'
-        font = style.get_prop_font(layout.font_size(self.font_ref))
+        size = layout.font_size(self.font_ref)
+        font = (style.get_font(size) if self.display_font
+                else style.get_prop_font(size))
         pad = int(PAD_X * layout.scale)
         if self.value:
-            text = font.render(self.value, True, COL_TEXT)
+            text = font.render(self.value, True, cols.get("text", COL_TEXT))
         else:
-            text = font.render(self.placeholder, True, COL_PLACEHOLD)
+            text = font.render(self.placeholder, True,
+                               cols.get("placeholder", COL_PLACEHOLD))
         ty = rect.y + (rect.h - text.get_height()) // 2
         surface.blit(text, (rect.x + pad, ty))
 
@@ -118,5 +132,5 @@ class TextInput:
                 font.size(self.value)[0] if self.value else 0) + 2
             ch = int(rect.h * 0.6)
             cy = rect.y + (rect.h - ch) // 2
-            pygame.draw.line(surface, COL_CARET,
+            pygame.draw.line(surface, cols.get("caret", COL_CARET),
                              (cx, cy), (cx, cy + ch), 2)

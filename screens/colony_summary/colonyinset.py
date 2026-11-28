@@ -128,6 +128,8 @@ mark a star one way.
 """
 import pygame
 
+from core.hud import system
+
 from core import lang
 from core import palette
 from screens.galaxy_map.renderer import OWNER_COLORS
@@ -362,7 +364,7 @@ def render(surface, stars, label, area, cfg, layout, style,
             pygame.draw.rect(surface, tuple(marker[1])[:3], box, max(1, cw))
     if not label:
         return
-    size = layout.font_size(cfg.get("label_font", 15))
+    size = system.font(layout, "caption")   # HD EXTENSION ui_system
     with lang.verbatim():       # the scanned star's name is the game's (408)
         text = style.render_text(str(label), size, LABEL_COLOR[:3])
     lx = rect.x + int(LABEL_NATIVE[0] * rect.w / 128.0)

@@ -26,7 +26,7 @@ import pygame
 from core import fontscale, modtexts, textfit
 from core.hud import blocks as hud
 from core.hud import shell
-from core.hud import text as hudtext
+from core.hud import system
 from core import lang
 from core import nativedraw as nd
 
@@ -36,7 +36,12 @@ T = modtexts.text
 #: The Info screen's text colours, `_info_normal_color` / `_high_color`
 #: body indices (info.cpp:111-113) as HUD tones — INFO.LBX's palette is
 #: not extracted (DEVIATION `chart_colours` covers the text too).
-NORMAL, HIGH, RED = (150, 190, 215), (235, 240, 245), (225, 70, 60)
+#: HD EXTENSION ui_system: the three tones are the design system's roles
+#: (`NORMAL` supplementary = text_secondary, `HIGH` names and values =
+#: text_primary, `RED` a warning = negative).
+NORMAL, HIGH, RED = (system.colour("text_secondary"),
+                     system.colour("text_primary"),
+                     system.colour("negative"))
 #: The chart's seven bars and legend rows. TRANSCRIPTION of the ORDER
 #: (`maintenance_bar_colors`, info.cpp:311: orange, grey, red, purple,
 #: yellow, blue, green); the RGB are measured off a native screenshot of
@@ -89,8 +94,15 @@ def R(screen, native):
     return nd.rect(screen.layout, native)
 
 
+#: HD EXTENSION ui_system: the native text keys stand on type roles (the
+#: sizes equal the keys' old ones at 1920x1080: 22, 16, 18, 20, 20, 20, 18).
+SYSTEM_ROLE = {"name": "panel_title", "cost": "secondary",
+               "status": "description", "skill": "table", "strip": "table",
+               "button": "button", "note": "description"}
+
+
 def px(screen, key):
-    return nd.font_px(screen.layout, key)
+    return system.font(screen.layout, SYSTEM_ROLE[key])
 
 
 def draw_frame(surface, screen, page):
@@ -109,7 +121,11 @@ def draw_frame(surface, screen, page):
                          "active" if k == page else "normal")
         infobox.line(surface, screen, T(f"info.tab.{name}", name).upper(),
                      r.inflate(
-            -8, 0), px(screen, "button"), hudtext.colour("button"), "center")
+            -8, 0), px(screen, "button"),
+                     # HD EXTENSION ui_system: the page's own tab is the
+                     # active selection (cyan), the others text_primary
+                     system.colour("selected" if k == page
+                                   else "text_primary"), "center")
     # EXIT: the slanted closing action in the content panel's corner; the
     # page's title stands on the shell's plate (work order 225).
     shell.draw_button(surface, screen.exit_rect(), screen.ref_layout,
@@ -270,8 +286,14 @@ def rows(surface, screen, key, native, items, selected=None, lit=None,
         if inner.contains(r):
             # HD EXTENSION ui_polish2: `tone` lets one list (the Tech Review's)
             # read its plain rows brighter; None keeps every other list's
-            colour = HIGH if header or payload in (selected, lit) \
-                else (tone or NORMAL)
+            # HD EXTENSION ui_system: a group heading is `text_secondary`
+            # (section), an entry `text_primary`, the CHOSEN entry `selected`
+            # (cyan), a hovered one text_primary under its hover field
+            colour = system.colour(
+                "text_secondary" if header
+                else "selected" if (payload is not None
+                                    and payload == selected and not marks)
+                else "text_primary")
             if payload is not None and payload == selected and marks:
                 from . import infoprose
                 infoprose.paint_band(surface, r)       # the gold band
@@ -391,7 +413,7 @@ def art_in(surface, screen, native, picture, share=None):
 #: HD EXTENSION ui_polish2: the Tech Review's small texts — body prose and
 #: plain list rows — in a brighter tone than `NORMAL`, between it and HIGH,
 #: so the headings (HIGH) still stand above the body.
-READ = (195, 218, 236)
+READ = system.colour("text_primary")
 
 
 def text(surface, screen, key, native, body, size_key="skill", colour=NORMAL,
@@ -446,10 +468,14 @@ def button(surface, screen, native, words, active=False):
     # HD EXTENSION `font_scale` (WO 356): above 1.0 a long word keeps a
     # 10 px margin a side instead of filling the button (core.textfit).
     label = (words or "").upper()
-    size = textfit.fit_width_size(screen.style, label, px(screen, "cost"),
-                                  r.w - 20)
+    # HD EXTENSION ui_system: the `button` role, as the tabs (it was the
+    # 16 px `cost` key); the width fit still shrinks a long word
+    size = nd.fit(screen.style, label, r.w - 20,
+                  textfit.fit_width_size(screen.style, label,
+                                         px(screen, "button"), r.w - 20))
     infobox.line(surface, screen, label, r.inflate(-6, 0), size,
-                 hudtext.colour("button"), "center")
+                 system.colour("selected" if active else "text_primary"),
+                 "center")
 
 
 def player_colour(player):
@@ -467,7 +493,8 @@ def draw_graph(surface, screen, graph, order, stardate):
     player's curve from x 238, stepping `step`, y = 390 - value, with the
     original's one-pixel shadow (info.cpp:1330-1346, :1565-1643)."""
     layout = screen.layout
-    axis = hudtext.colour("button")
+    # HD EXTENSION ui_system: the axes are supplementary (text_secondary)
+    axis = system.colour("text_secondary")
     P = lambda x, y: nd.point(layout, x, y)
     w = max(1, int(nd.native_scale(layout)))
     # HD EXTENSION ui_polish: curves about 2.2 times and axes 1.5 times as
@@ -476,7 +503,9 @@ def draw_graph(surface, screen, graph, order, stardate):
     aw = max(2, int(round(w * 1.5)))
     pygame.draw.line(surface, axis, P(232, 390), P(588, 390), aw)
     pygame.draw.line(surface, axis, P(237, 140), P(237, 396), aw)
-    label_px = int(px(screen, "cost") * 1.25)  # ui_polish: larger labels
+    # HD EXTENSION ui_system: axis labels at the `table` role (20 px, the
+    # size ui_polish gave them) in text_primary
+    label_px = px(screen, "skill")
     language = lang.engine_language_number()
     for k, label in enumerate(pages.x_labels(stardate, language)):
         x = 239 + 50 * k

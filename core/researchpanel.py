@@ -114,6 +114,7 @@ BOX_MARGIN = 2
 #: The box's fill is the HUD panel's since decision 71 (work order 169):
 #: `draw_box` draws a HUD panel, and what lies inside it is this.
 from core.hud import style as _hudstyle
+from core.hud import system as _system
 BOX_FILL = _hudstyle.get().colour("panel.fill")
 BOX_OUTLINE = palette.col("panel", "thin_border", (55, 65, 85))
 
@@ -131,12 +132,17 @@ GROUND = (9, 13, 18)
 #: The option rows are one step smaller and lighter in stroke than the
 #: technology names (half `BOLD`: one device px, where the names take two
 #: at 4K), so the names stand out over them.
-ROW_FONT = 16
+ROW_FONT = 16      # = the system's `secondary` (px at 1080p); check 080k holds the band's centring at it
 #: HD EXTENSION ui_polish: the decision's words stand larger -- the
 #: technology rows stay 14 (Data's band-centring rule, check 080k, fails at 15 and 16), the field name 19 -> 21, the cost
 #: 14 -> 17 and in the lit cost colour, the category label stays 14.
-NAME_FONT = 21
-COST_FONT = 17
+NAME_FONT = _system.font_px("section")
+COST_FONT = _system.font_px("secondary")
+#: HD EXTENSION ui_system: the category's heading takes the `secondary` role
+#: (it was 14: a small caption); the technology rows are `secondary` too, but
+#: lighter in stroke and indented under a heavier `section` field name, which
+#: is how a FIELD reads apart from a single TECHNOLOGY.
+CAT_FONT = _system.font_px("secondary")
 ROW_BOLD = 0.2
 ROW_INDENT = 18
 ROW_SHIFT = 2
@@ -342,9 +348,8 @@ def draw_exit(surface, layout, style, native_rect, label, pressed=False):
     if not label:
         return box
     size = _fit(style, label, int(box.width * 0.8),
-                layout.font_size(13))
-    text = style.render_text(label, size, col("exit_label",
-                                              (228, 234, 242)))
+                layout.font_size(_system.font_px("secondary")))
+    text = style.render_text(label, size, _system.colour("text_primary"))
     # The button's glyph beside the word when both fit (work order 179).
     cx = hud.icon_beside(surface, box, glyphs.for_button("research", "exit"),
                          text.get_width())
@@ -375,10 +380,14 @@ def row_label(layout, style, entry, row, text):
 
 
 def _inks():
-    """Every ink the words over a box can take (`_draw_entry`)."""
-    return (col("field", _ink(228, 234, 242, 206, 212, 224)), col("row", _ink(228, 234, 242, 184, 192, 206)),
-            col("field_current", (250, 226, 150)),
-            col("row_current", (250, 226, 150)))
+    """Every ink the words over a box can take (`_draw_entry`).
+
+    HD EXTENSION ui_system: the roles of the design system, not the palette
+    section's own greys: a field name and a technology are `text_primary`,
+    the one being researched is `selected` (the active choice), the cost and
+    the category are supplementary."""
+    return (_system.colour("text_primary"), _system.colour("text_primary"),
+            _system.colour("selected"), _system.colour("selected"))
 
 
 def _box_fill():
@@ -470,7 +479,7 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
                        layout),
                    geom_mod.window_width(entry.x, entry.y + CAT_DY, 150,
                                          layout),
-                   layout.font_size(14), col("category", _ink(176, 196, 232, 140, 158, 192)),
+                   layout.font_size(CAT_FONT), _system.colour("text_secondary"),
                    layout.scale)
 
     # The cost, right-aligned where Print_Right_ puts it (tech.cpp:703).
@@ -484,8 +493,8 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
         size = layout.font_size(COST_FONT)
         surf = shadowed(
             style, cost, size,
-            col("field_current", (250, 226, 150)) if is_current
-            else col("cost", _ink(214, 226, 250, 170, 184, 212)), layout.scale)
+            _system.colour("selected" if is_current else "text_primary"),
+            layout.scale)
         cx, cy = geom_mod.window_point(
             (entry.x + researchlist.ROW_X_SPAN + BOX_MARGIN - NAME_PAD,
              entry.y + CAT_DY), layout)
@@ -498,8 +507,8 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
                geom_mod.window_point((name_x, name_y), layout),
                geom_mod.window_width(name_x, name_y, name_w, layout),
                layout.font_size(NAME_FONT),
-               col("field_current", (250, 226, 150)) if is_current
-               else col("field", _ink(228, 234, 242, 206, 212, 224)), layout.scale)
+               _system.colour("selected" if is_current else "text_primary"),
+               layout.scale)
 
     for row, app in enumerate(entry.apps):
         label_x, label_y, label_w = label_anchor(entry, row)
@@ -533,8 +542,9 @@ def _draw_entry(surface, layout, style, entry, hover, words, names, wording,
         _blit_text(surface, style, text,
                    geom_mod.window_point((label_x, label_y), layout),
                    width, size,
-                   col("row_current", (250, 226, 150))
-                   if is_current and (every_row
-                                      or marks_row(names, app, current[1]))
-                   else col("row", _ink(228, 234, 242, 184, 192, 206)), layout.scale,
+                   _system.colour(
+                       "selected" if is_current and (
+                           every_row or marks_row(names, app, current[1]))
+                       else "text_tertiary" if entry.placeholder
+                       else "text_primary"), layout.scale,
                    ROW_BOLD, engine=not entry.placeholder)

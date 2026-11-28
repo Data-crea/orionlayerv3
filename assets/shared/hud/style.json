@@ -545,10 +545,10 @@
     },
     "text": {
       "value": {
-        "color_from": "mockup_planets.text_main"
+        "color_from": "system.colour.text_primary"
       },
       "sub": {
-        "color_from": "mockup_planets.text_secondary"
+        "color_from": "system.colour.text_secondary"
       },
       "_note": "Work order 226 B: the two greys of text off Data's Planets picture \u2014 main (a value, a header word) and secondary (a row's text, a sub-value). Words are never tinted; the accent labels still follow the frame colour."
     },
@@ -561,9 +561,9 @@
     },
     "fill": {
       "default": [
-        27,
-        27,
-        24
+        25,
+        29,
+        34
       ],
       "glass_default": false,
       "_note": "Work order 227, decision 94 (Data's decisions 1 and 2 of 9 October 2026): ONE COLOUR FOR THE FILL OF EVERY BOX, set by the player in the GAME menu's settings (`hud_fill`), and a switch for the glass (`hud_glass_on`). `default` is the starting colour: decision 93's panel as Data's Planets picture draws it (measured.mockup_planets.panel; the smoke test holds the two equal); a mod's partial style.json may set another, and the player's choice beats it. Every other fill follows it by decision 93's measured relation (`core/hud/fill.py`: cell, B stripe, header and button darker, 'selected' lighter), resolved as `fill.<member>` tokens and never turned by the frame colour. `glass_default`: the switch for a player without a choice \u2014 OFF, Data's decision of work order 228 (answering 227 P1), for a settings file without the key as well."
@@ -575,6 +575,83 @@
     "panel": {
       "fill_from": "fill.panel",
       "_note": "Work order 227 (decision 94): the panel fill is the player's fill colour; the measured navy (measured.panel.fill) draws nothing."
+    },
+    "system": {
+      "_note": "THE GLOBAL DESIGN SYSTEM (Data, 28 Nov 2026: 'Global Design System & Visual Consistency', Data's OK to decide): the semantic roles every screen draws with. HD EXTENSION ui_system. COLOUR: text_primary/secondary/tertiary, selected (cyan: active selection and focus only), gold (special actions, header accents), positive/negative (modifiers, advantages, warnings), disabled, panel/inset (the content surfaces). Taken from the brief's reference palette and matched against the tree's own greys (the olive-tinged #E4E4D6 / #B4B4A2 and the Planets-picture fill 27,27,24 are replaced by their cool equivalents; the player's own fill choice, decision 94, still beats `panel`). Player, race and diplomacy colours and the game's own pictures are NOT in this table and are never touched. TYPE: px at the 1920x1080 reference, scaled by the layout and the text-size factor like every font (never scaled twice); a screen that needs less for a reasoned density takes `compact` or a documented exception. SPACE: the spacing steps in reference px.",
+      "colour": {
+        "text_primary": [
+          220,
+          228,
+          237
+        ],
+        "text_secondary": [
+          145,
+          168,
+          189
+        ],
+        "text_tertiary": [
+          117,
+          131,
+          148
+        ],
+        "selected": [
+          112,
+          213,
+          237
+        ],
+        "gold": [
+          231,
+          179,
+          103
+        ],
+        "positive": [
+          114,
+          201,
+          147
+        ],
+        "negative": [
+          228,
+          119,
+          119
+        ],
+        "disabled": [
+          77,
+          88,
+          101
+        ],
+        "panel": [
+          25,
+          29,
+          34
+        ],
+        "inset": [
+          16,
+          20,
+          25
+        ]
+      },
+      "type": {
+        "screen_title": 26,
+        "panel_title": 22,
+        "section": 20,
+        "metric": 24,
+        "body": 20,
+        "table": 20,
+        "table_header": 18,
+        "description": 18,
+        "button": 20,
+        "secondary": 16,
+        "caption": 16,
+        "compact": 14
+      },
+      "space": {
+        "xs": 4,
+        "s": 8,
+        "m": 12,
+        "l": 16,
+        "xl": 24,
+        "xxl": 32
+      }
     }
   }
 }

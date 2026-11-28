@@ -104,7 +104,7 @@ def _backing(surface, screen, text, box, key):
     layout = screen.layout
     x, y, w, h = box
     r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
-    size = nd.font_px(layout, key)
+    size = infodraw.px(screen, key)
     surf = screen.style.render_text(text, size, infodraw.NORMAL)
     pill = pygame.Surface((surf.get_width() + size, surf.get_height() + 4),
                           pygame.SRCALPHA)
@@ -119,11 +119,12 @@ def _centred(surface, screen, rows, box, key, colour, top=False,
     layout = screen.layout
     x, y, w, h = box
     r = nd.rect(layout, (x, y, x + w - 1, y + h - 1))
-    size = nd.font_px(layout, key)
+    size = infodraw.px(screen, key)
     # HD EXTENSION `font_scale` (WO 356): the row pitch follows the text
     # size; the factor 1.0 leaves the pitch as it was.
-    # HD EXTENSION ui_polish: text 10 % larger, pitch 1.15 -> 1.32 x size
-    size = int(size * 1.1)
+    # HD EXTENSION ui_polish: pitch 1.15 -> 1.32 x size; ui_system: the
+    # size is the key's role size (the 10 % ui_polish added is in the
+    # roles: `table` 20 px, was 18 x 1.1)
     step = max(1, int(size * fontscale.factor() * 1.32))
     rows = [t for t in rows if t is not None]
     total = step * len(rows)
@@ -131,5 +132,8 @@ def _centred(surface, screen, rows, box, key, colour, top=False,
     for t in rows:
         if t:
             nd.blit_text(surface, screen.style, t, r.centerx, ty, r.w, size,
-                         infodraw.HIGH if t in heads else colour, "center")
+                         # HD EXTENSION ui_system: a group heading
+                         # (ALLIANCES, WARS) is text_secondary
+                         infodraw.system.colour("text_secondary")
+                         if t in heads else colour, "center")
         ty += step

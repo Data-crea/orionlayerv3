@@ -32,12 +32,14 @@ what lets the clamp be measured without standing a screen up.
 """
 import pygame
 
+from core.hud import system
+
 
 from core import palette
 from core.config import REF_W
 
-LABEL_COLOR = palette.col("colony_summary", "label", (140, 155, 190))
-VALUE_COLOR = palette.col("colony_summary", "value", (220, 228, 245))
+LABEL_COLOR = system.colour("text_secondary")   # HD EXTENSION ui_system
+VALUE_COLOR = system.colour("text_primary")
 WARN_COLOR = palette.col("colony_summary", "warn", (235, 90, 80))
 PANEL_BG = palette.col("colony_summary", "panel_background", (8, 11, 20))
 
@@ -217,8 +219,9 @@ def render(surface, box, cfg, local, layout, style, font_scale,
     from core.hud import glass
     glass.draw(surface, rect)
     left, right = value_column(rect, cfg, layout, frame_inset)
-    label_size = layout.font_size(int(cfg.get("label_font", 18) * font_scale))
-    value_size = layout.font_size(int(cfg.get("value_font", 26) * font_scale))
+    # HD EXTENSION ui_system: labels description, values metric.
+    label_size = layout.font_size(int(system.font_px("description") * font_scale))
+    value_size = layout.font_size(int(system.font_px("metric") * font_scale))
     pad = int(rect.h * cfg.get("row_pad", 0.10))
     row_h = (rect.h - 2 * pad) / len(rows)
     for i, row in enumerate(rows):

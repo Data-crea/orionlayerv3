@@ -117,7 +117,7 @@ def tech(screen, surface, me):
     screen.search.render(surface, screen,
                          infodraw.R(screen, geom.TECH_SEARCH))
     infodraw.rows(surface, screen, "tech.list", geom.TECH_LIST, items,
-                  screen.tech_app, tone=infodraw.READ)
+                  screen.tech_app)
     title, body = pages.record(screen.tech_app) if screen.tech_app is not None \
         else ("", "")
     name = T(f"info.tech.app.{screen.tech_app}.name", "") \
@@ -159,12 +159,12 @@ def tech(screen, surface, me):
     # its cost, category, place on the category's ladder, the field before
     # it and the other applications of the field you have (`infofacts`).
     infodraw.text(surface, screen, "tech.facts", geom.TECH_FACTS,
-                  _facts(me, screen.tech_app), colour=infodraw.HIGH,
-                  size_mul=1.12)
+                  _facts(me, screen.tech_app), size_key="status",
+                  colour=infodraw.HIGH)
     with lang.verbatim():          # the game's application text (WO 408)
         infodraw.text(surface, screen, f"tech.body.{screen.tech_app}",
-                      geom.TECH_BODY, body, colour=infodraw.READ,
-                      size_mul=1.12)
+                      geom.TECH_BODY, body, size_key="status",
+                      colour=infodraw.READ)
     for k, key in enumerate(pages.TECH_TABS):
         infodraw.button(surface, screen, geom.tech_tab_rect(k),
                         T(f"info.tech.tab.{key}", key), k == screen.tech_tab)

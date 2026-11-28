@@ -49,6 +49,7 @@ import pygame
 
 from core import shipstacks
 from core.hud import blocks as hud
+from core.hud import system
 
 from core.structs import planet as planet_struct
 from core.structs import ship as ship_struct
@@ -208,15 +209,18 @@ def _draw_system(surface, screen, view, game_state, art, star):
     with lang.verbatim():           # the star's name is the game's (WO 408)
         nativedraw.blit_text(surface, screen.style, stars[star].name,
                              r.centerx, r.y + size // 2, r.w - 8,
-                             int(size * 1.2),
-                             draw.text_colour(art, "normal"), "center")
+                             system.font(layout, "panel_title"),
+                             system.colour("text_primary"), "center")
     raws = getattr(game_state, "planets_raw", None) or []
     planets = [(i, planet_struct.parse(raws[i]))
                for i in star_struct.planet_indices(stars[star])
                if 0 <= i < len(raws)]
     if not planets:
         return
-    note = nativedraw.font_px(layout, "note")
+    # HD EXTENSION ui_system: planet labels `description` (18), the star's
+    # name `panel_title`; a colonised planet text_primary, a bare one
+    # text_secondary (cyan is for selection only)
+    note = system.font(layout, "description")
     cell = r.w // max(5, len(planets))
     top = r.y + size * 2
     disc_max = min(cell - 6, r.bottom - top - 3 * note)
@@ -232,10 +236,10 @@ def _draw_system(surface, screen, view, game_state, art, star):
         if disc is not None:
             surface.blit(disc, disc.get_rect(center=centre))
         else:
-            pygame.draw.circle(surface, draw.text_colour(art, "normal"),
+            pygame.draw.circle(surface, system.colour("text_secondary"),
                                centre, side // 2, max(1, side // 12))
-        ink = draw.text_colour(art, "selected" if p.colony_index >= 0
-                               else "normal")
+        ink = system.colour("text_primary" if p.colony_index >= 0
+                            else "text_secondary")
         with lang.verbatim():       # the planet's name is the game's (WO 408)
             nativedraw.blit_text(surface, screen.style,
                            colonyfacts.star_planet_name(stars[star], index),
@@ -256,8 +260,8 @@ def _draw_grid(surface, screen, view, game_state, art, block):
     first = max(0, int(block.get("first_row", 0))) * geom.GRID_COLUMNS
     raws = getattr(game_state, "ships_raw", None) or []
     layout = screen.layout
-    size = nativedraw.font_px(layout, "note")
-    ink = draw.text_colour(art, "normal")
+    size = system.font(layout, "description")      # HD EXTENSION ui_system
+    ink = system.colour("text_primary")
     for slot in range(geom.GRID_COLUMNS * geom.GRID_ROWS):
         k = first + slot
         if k >= len(ships):

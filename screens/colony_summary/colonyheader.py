@@ -41,6 +41,8 @@ two cannot drift.
 
 import pygame
 
+from core.hud import system
+
 from core import zoomtables
 
 #: The original's plate divider: 2 native px, shared by both
@@ -195,11 +197,12 @@ def render_for(screen, surface, outline, text_color):
     from . import colonytrack
     cfg = screen._data.get("header", {})
     area = pygame.Rect(*screen.layout.rect(screen.box_rect("list_area")))
+    # HD EXTENSION ui_system: table_header size, text_secondary.
     render(surface, screen.layout.rect(box),
            colonytrack.columns(area, screen._data.get("list", {})),
            cfg.get("labels", {}), screen.style,
-           screen.layout.font_size(cfg.get("font_size", 20)),
-           outline, text_color, screen.layout.scale)
+           system.font(screen.layout, "table_header"),
+           outline, system.colour("text_secondary"), screen.layout.scale)
 
 
 def render(surface, header_box, cols, labels, style, font_size,

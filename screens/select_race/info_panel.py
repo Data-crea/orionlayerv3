@@ -8,6 +8,7 @@ import re
 import pygame
 
 from core import lang
+from core.hud import system
 from core.hud import tables
 from screens.select_race import racepanel
 
@@ -19,6 +20,7 @@ from screens.select_race.renderer import (
 
 #: The subtitle over a picture: lighter than `COL_SUBTITLE`, which was
 #: chosen for the plain box.
+# SYSTEM EXCEPTION ui_system: the subtitle stands over the race picture and keeps its light tint for contrast
 SUBTITLE_ON_PICTURE = (214, 202, 250)
 
 
@@ -76,7 +78,7 @@ def render_race_traits(surface, L, style, race, rect, cache, find=None,
 #: The description text, HD EXTENSION `race_panel_pictures`: a size up,
 #: the light body colour and a tighter line (Data's mockup of 25 Oct 2026).
 # HD EXTENSION ui_polish: 20 -> 22 (the box scrolls what no longer fits).
-DESC_FONT = 22
+DESC_FONT = system.font_px("description")  # HD EXTENSION ui_system: was 22
 DESC_LINE = 1.45
 SCROLLBAR_W = 5           # reference px
 

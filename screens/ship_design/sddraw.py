@@ -40,7 +40,7 @@ import pygame
 from core.hestrings import printf
 from core.hud import blocks as hud
 from core.hud import hover as hud_hover
-from core.hud import text as hudtext
+from core.hud import system
 from screens.colony import coldraw
 from core import nativedraw as nd, textfit
 
@@ -114,28 +114,48 @@ PITCH_NATIVE = {"title": 12, "line": 7, "value": 9, "button": 9, "small": 7,
 PITCH_BOOST = 1.12
 
 
+#: HD EXTENSION ui_system: a pitched line's size is its type role's, so the
+#: weapon table reads as every other table (`table` 20 px) and a special's
+#: description as every other description (`description` 18 px); the row
+#: pitch itself, and so every hit rect, stays the engine's. A line on a
+#: pitch is still fitted to its pitch (`ROW_FILL`) when the text-size
+#: factor grows the words.
+PITCH_ROLE = {"value": "table", "line": "description", "small": "secondary"}
+
+#: HD EXTENSION ui_system: the page's colour role (`hudtext` role -> system
+#: colour): a name or value is primary, a label, a sub-line and a column
+#: head are secondary; the frame-tinted `label` / `title` accents are gone.
+TONE = {"value": "text_primary", "title": "text_primary",
+        "label": "text_secondary", "sub": "text_secondary"}
+
+
 def pitch_font(layout, key):
-    """Window size of `key` at the original's native size."""
-    return max(nd.MIN_FONT, int(round(PITCH_NATIVE[key] * PITCH_BOOST
-                                      * nd.native_scale(layout))))
+    """Window size of `key` on a row pitch: its type role's."""
+    return system.font(layout, PITCH_ROLE[key])
 
 
 def _t(surface, screen, words, x, y, w, key="value", role="value",
-       align="left", pitch=None, boost=True):
+       align="left", pitch=None, boost=True, type_role=None,
+       tone=None):
     """`pitch`: the native row pitch this line sits on. HD EXTENSION
     `font_scale` (WO 356): the rows do not move with the text size, so
     above 1.0 the size is fitted to `ROW_FILL` of the pitch
     (`core.textfit.fit_height_size`); at 1.0 and below it is the key's own
     size, as before."""
     size = None
+    tone = system.colour(tone or TONE[role])
     if pitch is not None:
         base = pitch_font(screen.layout, key)
         size = textfit.fit_height_size(
             screen.style, base,
             int(pitch * nd.native_scale(screen.layout) * ROW_FILL))
     if not boost:
+        # HD EXTENSION ui_system: a head or label states its type role's
+        # size (never above the width it is fitted to)
         return coldraw.text(surface, screen, words, x, y, w, key, role,
-                            align=align, size=size)
+                            align=align, colour=tone, size=size or (
+                                system.font(screen.layout, type_role)
+                                if type_role else None))
     # HD EXTENSION ui_polish: `coldraw.text` caps the size at the key's
     # native font; the same line, cap raised by TEXT_BOOST
     if not words:
@@ -146,10 +166,10 @@ def _t(surface, screen, words, x, y, w, key="value", role="value",
     # a line on a row pitch keeps the key's own size: the boost would eat
     # the gap between rows (the pitch's gap rule, smoke 090zzzzzzzzj)
     cap = (pitch_font(screen.layout, key) if pitch is not None else
+           system.font(screen.layout, type_role) if type_role else
            int(round(coldraw.font(screen.layout, key) * TEXT_BOOST)))
     return nd.blit_text(surface, screen.style, words, px, py, wpx,
-                        min(size or 10 ** 6, cap), hudtext.colour(role),
-                        align=align)
+                        min(size or 10 ** 6, cap), tone, align=align)
 
 
 def _num(surface, screen, words, right, y, w, pitch=geom.ROW_STEP):
@@ -169,9 +189,9 @@ def _name(surface, screen, name):
     layout = screen.layout
     nb = nd.rect(layout, geom.NAME_BOX)
     pad = max(6, nb.h // 4)
-    colour = hudtext.colour("title")
+    colour = system.colour("text_primary")
     size = nd.fit(screen.style, name, max(1, nb.w - 2 * pad),
-                  coldraw.font(layout, "title"))
+                  system.font(layout, "panel_title"))
     surf = screen.style.render_text(name, size, colour[:3])
     surface.blit(surf, (nb.x + pad, nb.centery - surf.get_height() // 2))
 
@@ -205,9 +225,9 @@ def _ship(surface, screen, view, names):
                              hud_hover.pointer_state(r), word,
                              style_renderer=screen.style)
     _t(surface, screen, names.h(0x30), *geom.SPACE_LABEL, 0x40, "value",
-       "label")
+       "label", type_role="body")
     _t(surface, screen, str(d["hull_space"]), geom.SPACE_RIGHT,
-       geom.SPACE_LABEL[1], 0x40, align="right")
+       geom.SPACE_LABEL[1], 0x40, align="right", type_role="metric")
 
 
 def _hulls(surface, screen, view, names):
@@ -222,30 +242,38 @@ def _hulls(surface, screen, view, names):
 def _systems(surface, screen, d, names):
     h = names.h
     _t(surface, screen, names.part("drives", d["ftl"]), *geom.DRIVE_NAME,
-       0xB0, "value", "title")
+       0xB0, "value", "title",
+           type_role="section")
     for (x, y), text in zip(geom.DRIVE_LINES,
                             (printf(h(0x17E) or "", d["warp_speed"]),
                              printf(h(0x54) or "", d["combat_speed"]))):
-        _t(surface, screen, line(text), x, y, 0xA0, "line", "sub")
+        _t(surface, screen, line(text), x, y, 0xA0, "line", "sub",
+           type_role="description")
     _t(surface, screen, names.part("armor", d["armor"]), *geom.ARMOR_NAME,
-       0xB0, "value", "title")
+       0xB0, "value", "title",
+           type_role="section")
     for (x, y), text in zip(geom.ARMOR_LINES,
                             (printf(h(0x55) or "", d["structure"]),
                              printf(h(0x56) or "", d["armor_points"]))):
-        _t(surface, screen, line(text), x, y, 0xA0, "line", "sub")
+        _t(surface, screen, line(text), x, y, 0xA0, "line", "sub",
+           type_role="description")
     if d["shield"] == 0:
         texts = (h(0x36), h(0x57), h(0x58))
     else:
         texts = (names.part("shields", d["shield"]),
                  printf(h(0x59) or "", d["shield_strength"]),
                  printf(h(0x5A) or "", d["shield_blocked"]))
-    _t(surface, screen, texts[0], *geom.SHIELD_NAME, 0xB0, "value", "title")
+    _t(surface, screen, texts[0], *geom.SHIELD_NAME, 0xB0, "value", "title",
+           type_role="section")
     for (x, y), text in zip(geom.SHIELD_LINES, texts[1:]):
-        _t(surface, screen, line(text), x, y, 0xA0, "line", "sub")
+        _t(surface, screen, line(text), x, y, 0xA0, "line", "sub",
+           type_role="description")
     _t(surface, screen, names.part("computers", d["computer"]),
-       *geom.COMPUTER_NAME, 0xB0, "value", "title")
+       *geom.COMPUTER_NAME, 0xB0, "value", "title",
+           type_role="section")
     _t(surface, screen, line(printf(h(0x5B) or "", d["beam_attack"])),
-       *geom.COMPUTER_LINE, 0xA0, "line", "sub")
+       *geom.COMPUTER_LINE, 0xA0, "line", "sub",
+           type_role="description")
     sign = "+" if d["beam_defense"] >= 0 else "-"
     for (x, y), label, value in (
             (geom.BEAM_DEFENSE, h(0x5C), f"{sign}{d['beam_defense']}"),
@@ -276,9 +304,10 @@ def _pm_sign(surface, screen, r, word, state):
     """HD EXTENSION ui_polish: the sign in a plus / minus button, drawn as
     two bars (no font glyph is as wide as the button) in the label colour,
     dimmed when the button is dull; it is the drawn rect `r` that is hit."""
-    col = hudtext.colour("label")[:3]
-    if state == "disabled":
-        col = tuple(c // 2 for c in col)
+    # HD EXTENSION ui_system: the sign is text_primary (a live control),
+    # the system's disabled grey where the button is dull
+    col = system.colour("disabled" if state == "disabled"
+                        else "text_primary")
     # ui_polish2: bars a little longer and thicker, one stroke for both
     arm = max(3, int(r.h * 0.28))
     t = max(2, int(r.h * 0.15))
@@ -303,7 +332,7 @@ def _weapons(surface, screen, view, names):
         sdmockup.blit_glyph(surface, screen, key, h(sid), x,
                             geom.WEAPON_HEAD_Y, 0x50, head_h)
         _t(surface, screen, h(sid), x, geom.WEAPON_HEAD_Y, 0x50, "value",
-           "label", boost=False)
+           "label", boost=False, type_role="table_header")
     cols = geom.WEAPON_COLS
     for row, (slot, w) in enumerate(view.weapon_rows()):
         y = geom.WEAPON_TEXT_Y0 + row * geom.ROW_STEP
@@ -324,8 +353,11 @@ def _weapons(surface, screen, view, names):
         _num(surface, screen, per(w["cost"]), cols["cost"] + 0x10, y, 0x28)
         _num(surface, screen, per(w["space"]), cols["space"] + 0x10, y,
              0x28)
+        # HD EXTENSION ui_system: a fitted modification is an advantage
+        # (positive); "no modifications" is supplementary (secondary)
         _t(surface, screen, w["mods_text"], cols["mods"], y, 0x90,
-           align="center", pitch=geom.ROW_STEP)
+           align="center", pitch=geom.ROW_STEP,
+           tone="positive" if w["mods"] else "text_secondary")
     for row in range(len(view.weapon_rows())):
         sdmockup.rule(surface, screen, geom.WEAPON_ROW_Y0 + (row + 1)
                       * geom.ROW_STEP - 1, geom.PANELS[5])
@@ -354,7 +386,7 @@ def _specials(surface, screen, view, names):
         sdmockup.blit_glyph(surface, screen, key, names.h(sid), x,
                             geom.SPECIAL_HEAD_Y, 0x90, head_h)
         _t(surface, screen, names.h(sid), x, geom.SPECIAL_HEAD_Y, 0x90,
-           "value", "label", boost=False)
+           "value", "label", boost=False, type_role="table_header")
     for row, (_slot, sp) in enumerate(view.specials()):
         y = geom.SPECIAL_TEXT_Y0 + row * geom.ROW_STEP
         sdmockup.rule(surface, screen, geom.SPECIAL_ROW_Y0 + (row + 1)
@@ -378,8 +410,12 @@ def _bottom(surface, screen, view, names):
         # stand at the number size (20 native, up from the title's 12) in
         # the bright value colour, the words beside them as quiet labels
         # at the key's own size (no boost)
+        # HD EXTENSION ui_system: the label is a field label (`body`,
+        # secondary); the figure keeps its `number` size, a SYSTEM EXCEPTION
+        # (`metric` 24 px would shrink the two figures a design is judged by
+        # to half their emphasis), in the primary tone
         _t(surface, screen, label, label_x, y + 3, 0x80, "value", "label",
-           boost=False)
+           boost=False, type_role="body")
         _t(surface, screen, str(value), right, y - 4, 0x40, "number",
            "value", align="right", boost=False)
     cancel = sdwire.live_field(view.fields, geom.CANCEL)

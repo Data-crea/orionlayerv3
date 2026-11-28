@@ -22,14 +22,16 @@ import logging
 import pygame
 
 from core.hud import blocks as hud
-from core import backgrounds, palette
+from core.hud import shell as hudshell
+from core.hud import system, text as hudtext
+from core import backgrounds
 from core.screen_base import ScreenBase
 
 log = logging.getLogger("new_game")
 
-TOGGLE_LABEL_COLOR = palette.col("new_game", "toggle_label", (160, 180, 210))
-TITLE_COLOR = palette.col("new_game", "category_title", (160, 180, 210))
-LABEL_COLOR = palette.col("new_game", "value_label", (100, 210, 210))
+# HD EXTENSION ui_system: the screen's own three colours are gone; the five
+# titles and the three switch words are text_primary, the values text_primary
+# on a neutral field (the system's roles, `core.hud.system`).
 
 # GameState attribute per category / toggle
 STATE_ATTRS = {
@@ -86,11 +88,15 @@ class NewGameScreen(ScreenBase):
                     "tech_level", "toggles")
     #: Word sizes in reference px — what the v2 sizes (36, 38, 32) came
     #: to at 1920x1080 through the cover scale.
-    # HD EXTENSION ui_polish: the chosen value 28 -> 34 and the switch words
-    # 23 -> 26, so the current setting is the loudest word of its panel.
-    TITLE_PX, LABEL_PX, TOGGLE_PX = 26, 34, 26
-    #: The switch's box, likewise (the v2 icon_size 80 at 1920x1080).
-    TOGGLE_BOX_PX = 60
+    # HD EXTENSION ui_system: the five titles ONE role (`panel_title`), the
+    # chosen value `metric`, the switch words `body` (see `_px`).
+    TITLE_ROLE, LABEL_ROLE, TOGGLE_ROLE = "panel_title", "metric", "body"
+    #: The switch's box (the v2 icon_size 80 at 1920x1080); 60 -> 48 so the
+    #: box and the 20 px word share one visual weight (ui_system).
+    TOGGLE_BOX_PX = 48
+    #: A value field's width as a share of its picture: it was 0.5 of it,
+    #: now 0.575 (+15 %), so the field reads as the card's own caption.
+    FIELD_SHARE = 0.575
 
     def __init__(self, app):
         super().__init__(app)
@@ -100,6 +106,7 @@ class NewGameScreen(ScreenBase):
         self._labels = {}        # category -> display label
         self._toggle_states = {}
         self._scaled_cache = {}
+        self._hover = None       # ("slot", cat) / ("toggle", i) / None
 
     def enter(self, game_state=None):
         self._load_layout_cfg()
@@ -187,8 +194,11 @@ class NewGameScreen(ScreenBase):
         panel = self._shell_panel(cat)
         inner = shell.inner(panel, L)
         g = shell.element_gap(L)
-        th = L.font_size(self.TITLE_PX) + g
-        lh = L.font_size(self.LABEL_PX) + g
+        # HD EXTENSION ui_system: the header band is the title's cap line
+        # plus 1.5 gaps (was the font px + gap, which left the word riding
+        # the band's top); the value band likewise.
+        th = system.font(L, self.TITLE_ROLE) + g + g // 2
+        lh = int(system.font(L, self.LABEL_ROLE) * 1.0) + 2 * g
         slot = self._cfg.get("setting_slots", {}).get(cat, {})
         sw, sh = (slot.get("rect") or (0, 0, 600, 306))[2:]
         room = pygame.Rect(inner.x, inner.y + th, inner.w,
@@ -196,7 +206,7 @@ class NewGameScreen(ScreenBase):
         k = min(room.w / sw, room.h / sh)
         pic = pygame.Rect(0, 0, int(sw * k), int(sh * k))
         pic.center = room.center
-        return panel, pic, inner.y, inner.bottom - lh + g
+        return panel, pic, inner.y, inner.bottom - lh
 
     def _shell_toggle(self, i):
         """(row rect, box rect) of switch `i`: the rows share the panel's
@@ -205,8 +215,13 @@ class NewGameScreen(ScreenBase):
         L = self.ref_layout
         inner = shell.inner(self._shell_panel("toggles"), L)
         n = max(1, len(self._cfg.get("toggles", {}).get("order", [])))
+        # HD EXTENSION ui_system: the rows keep ONE pitch and the block
+        # (n rows) is centred in the panel, so the first and last gaps to
+        # the panel's edge are equal (they were h/2 less the box, uneven
+        # by a rounding of inner.h // n).
         h = inner.h // n
-        row = pygame.Rect(inner.x, inner.y + i * h, inner.w, h)
+        top = inner.y + (inner.h - n * h) // 2
+        row = pygame.Rect(inner.x, top + i * h, inner.w, h)
         size = int(self.TOGGLE_BOX_PX * L.scale)
         box = pygame.Rect(row.x + shell.element_gap(L) * 2, 0, size, size)
         box.centery = row.centery
@@ -249,10 +264,16 @@ class NewGameScreen(ScreenBase):
         """The six panels, the settings' words and pictures, the switches."""
         L = self.ref_layout
         cats = self._cfg.get("categories", {})
+        g = hudshell.element_gap(L)
+        hov = self._hover
         for name in self.SHELL_PANELS:
             hud.panel(surface, self._shell_panel(name), L.scale)
-        tfont = self.style.get_font(L.font_size(self.TITLE_PX))
-        lfont = self.style.get_font(L.font_size(self.LABEL_PX))
+            # HD EXTENSION ui_system: the hover is the REAL click rect (the
+            # whole panel of a setting, `handle_click`), a calm wash.
+            if hov == ("slot", name):
+                self._wash(surface, self._shell_panel(name))
+        tfont = self.style.get_font(system.font(L, self.TITLE_ROLE))
+        lfont = self.style.get_font(system.font(L, self.LABEL_ROLE))
         for cat in self._cfg.get("setting_slots", {}):
             panel, pic, ty, ly = self._shell_slot(cat)
             # The outline UNDER the picture, just outside it: the picture
@@ -265,32 +286,65 @@ class NewGameScreen(ScreenBase):
                 surface.blit(img, pic)
             title = cats.get(cat, {}).get("title", "")
             if title:
-                t = tfont.render(title.upper(), True, TITLE_COLOR)
-                surface.blit(t, (panel.centerx - t.get_width() // 2, ty))
+                t = tfont.render(title.upper(), True,
+                                 system.colour("text_primary"))
+                # optically centred in its header band, by ink both ways
+                # (a FIXED band height, so the five titles share one y)
+                band = pygame.Rect(panel.x, ty, panel.w,
+                                   system.font(L, self.TITLE_ROLE) + g + g // 2)
+                hudtext.blit(surface, t, band)
             label = self._labels.get(cat, "")
             if label:
-                t = lfont.render(label, True, LABEL_COLOR)
-                # HD EXTENSION ui_polish: the value sits on a lit field,
-                # the HUD's 'on' state, as the selected entry of the panel.
-                plate = pygame.Rect(0, 0, max(t.get_width() * 1.5,
-                                              pic.w // 2),
-                                    t.get_height() + 6 * L.scale)
-                plate.center = (panel.centerx, ly + t.get_height() // 2)
-                hud.field(surface, plate, L.scale, on=True)
-                surface.blit(t, (panel.centerx - t.get_width() // 2, ly))
+                t = lfont.render(label, True, system.colour("text_primary"))
+                # HD EXTENSION ui_system: the value sits on a NEUTRAL field
+                # (cyan is selection only; the value is a shown fact), 15 %
+                # wider than before and set against its picture's foot so
+                # it reads as the card's caption; the word centred by ink.
+                plate = pygame.Rect(0, 0, max(int(t.get_width() * 1.5),
+                                              int(pic.w * self.FIELD_SHARE)),
+                                    int(t.get_height() * 1.45))
+                plate.centerx = panel.centerx
+                plate.centery = ly + (system.font(L, self.LABEL_ROLE) + 2 * g) // 2
+                hud.field(surface, plate, L.scale, on=False)
+                hudtext.blit(surface, t, plate, ink=False)
         t = self._cfg.get("toggles", {})
-        font = self.style.get_font(L.font_size(self.TOGGLE_PX))
+        font = self.style.get_font(system.font(L, self.TOGGLE_ROLE))
         for i, name in enumerate(t.get("order", [])):
             row, box = self._shell_toggle(i)
+            if hov == ("toggle", i):
+                self._wash(surface, row)    # the real click rect
             hud.checkbox(surface, box, L.scale,
-                         self._toggle_states.get(name, False))
-            on = self._toggle_states.get(name, False)
-            # HD EXTENSION ui_polish: an off switch's word is dimmed, an
-            # on switch's lit, so state reads from the text too.
+                         self._toggle_states.get(name, False),
+                         hover=hov == ("toggle", i))
+            # HD EXTENSION ui_system: an UNTICKED switch is an available
+            # option, not a disabled one: every word text_primary, only the
+            # box tells the state. The word shares the box's horizontal
+            # axis (ink-centred on the box).
             w = font.render(t.get("labels", {}).get(name, name).upper(),
-                            True, LABEL_COLOR if on else (112, 128, 156))
-            surface.blit(w, (box.right + box.w // 2,
-                             row.centery - w.get_height() // 2))
+                            True, system.colour("text_primary"))
+            hudtext.blit(surface, w, pygame.Rect(
+                box.right + box.w // 2, box.y, row.right - box.right,
+                box.h), align="left")
+
+    def _wash(self, surface, rect):
+        """HD EXTENSION ui_system: the hover wash, a few per cent of white
+        over exactly `rect` (the click rect), no frame change."""
+        w = pygame.Surface(rect.size, pygame.SRCALPHA)
+        w.fill((255, 255, 255, 14))
+        surface.blit(w, rect.topleft)
+
+    def handle_mouse_motion(self, screen_x, screen_y):
+        super().handle_mouse_motion(screen_x, screen_y)
+        new = None
+        if self.app.connected:
+            for cat in self._cfg.get("setting_slots", {}):
+                if self._shell_slot(cat)[0].collidepoint(screen_x, screen_y):
+                    new = ("slot", cat)
+            for i, _n in enumerate(self._cfg.get("toggles", {})
+                                   .get("order", [])):
+                if self._shell_toggle(i)[0].collidepoint(screen_x, screen_y):
+                    new = ("toggle", i)
+        self._hover = new
 
     # ── Input ────────────────────────────────────────────────
 

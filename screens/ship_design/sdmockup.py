@@ -31,6 +31,7 @@ from core import nativedraw as nd
 from core.hud import art as hudart
 from core.hud import blocks as hud
 from core.hud import hover as hud_hover
+from core.hud import system
 from core.hud import text as hudtext
 
 from . import sdart
@@ -54,10 +55,9 @@ def accent():
 def _word(screen, words, native_w):
     """The word as `sddraw._t` draws it: the key's size shrunk to fit its
     native width (`nativedraw.fit`), and its surface."""
-    from screens.colony import coldraw
     size = nd.fit(screen.style, words, nd.rect(
         screen.layout, (0, 0, native_w, 0)).w,
-        coldraw.font(screen.layout, "value"))
+        system.font(screen.layout, "table_header"))
     return screen.style.render_text(words, size, (255, 255, 255))
 
 
@@ -169,12 +169,14 @@ def hull_row(surface, screen, view, names, size, rect, chosen, offered):
     if icon is not None:
         surface.blit(icon, (x, rect.centery - icon.get_height() // 2))
     x += int(unit * 2.7)
-    col = hudtext.colour("title") if chosen else hudtext.colour("value")
-    if not offered and not chosen:
-        col = tuple(c // 2 for c in col[:3])
+    # HD EXTENSION ui_system: an offered class that is not chosen is
+    # text_primary (available is not disabled); only a class that may not be
+    # chosen wears the system's disabled grey; the chosen one is `selected`
+    col = system.colour("selected" if chosen else
+                        "text_primary" if offered else "disabled")
     nd.blit_text(surface, screen.style, label, x,
                  rect.centery - int(unit * 0.30), rect.right - x - 6,
-                 max(nd.MIN_FONT, int(unit * 0.60)), col[:3])
+                 system.font(screen.layout, "table"), col[:3])
 
 
 def rule(surface, screen, native_y, panel):

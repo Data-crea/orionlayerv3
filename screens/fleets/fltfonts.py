@@ -22,7 +22,11 @@ reference px (1920x1080); Aldrich's cap height is 0.706 of the font px
 #: ALL 21.5, COMBAT 19.3, PREV/NEXT 18.3; (2) the HUD's own measured big
 #: button text, `assets/shared/hud/style.json` measured.text.action.cap
 #: 0.293 of the box height -> share 0.293 / 0.706 = 0.415.
-CONTROL_SHARE = 0.415
+# HD EXTENSION ui_system: the `button` role is 20 ref px; the boxes are 67
+# (PREV/NEXT 64) ref px tall, so 20/67 gives the same 20 px word the slanted
+# LEADERS/RETURN buttons and every other screen's buttons wear (was 0.415:
+# font 27, a third larger than the rest).
+CONTROL_SHARE = 0.30
 
 #: A ship's name in the band under its cell picture (band = a quarter of
 #: the cell, 35 ref px at 1920): font 20, cap 14 (was 0.8: font 28).

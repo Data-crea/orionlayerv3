@@ -29,6 +29,9 @@ from core import lang, palette
 
 from screens.galaxy_map import maplines
 
+from core.hud import style as hudstyle
+from core.hud import system
+
 from . import fltart
 from . import fltfonts
 from . import fltgeom
@@ -50,13 +53,16 @@ from . import fltminiicons
 #: Two of the seven have NO palette index and say so in `_source`: the
 #: grid plate is painted into FLEET.LBX 0 rather than filled by code,
 #: so its two colours are sampled from that entry's own pixels.
+# HD EXTENSION ui_system: the words (label, panel_text, panel_title,
+# panel_paragraph) are text_primary and the panel headings gold, from the
+# system roles; the grid, scroll and cell colours are untouched here.
 DEFAULTS = {
     "slot_fill": (0, 0, 36),
     "slot_edge": (0, 0, 128),
     "scroll_track": (8, 8, 80),
     "scroll_thumb": (24, 12, 252),
     "scroll_arrow": (184, 228, 136),
-    "label": (72, 144, 56),
+    "label": (220, 228, 237),
     "label_dim": (8, 112, 8),
     "radio_on": (8, 8, 80),
     "cell_selected": (216, 232, 255),
@@ -66,15 +72,15 @@ DEFAULTS = {
     # palette indices 111..116 and is NOT transcribed — see
     # `colors.json`'s `_panel_paragraph_note` for why and where it is
     # parked.
-    "panel_paragraph": (72, 144, 56),
+    "panel_paragraph": (220, 228, 237),
     # THE SHIP CARD'S LOOK (Data's mockup of 21 November 2026, HD
     # EXTENSION `panel_look`): not the original's palette — it is ours,
     # in the skin (`colors.json`, decision 14): the words white, the name
     # light blue on its tab, the two headings gold, a rule under the head
     # and a gold line between the columns.
-    "panel_text": (236, 242, 250),
-    "panel_title": (150, 224, 250),
-    "panel_heading": (232, 176, 40),
+    "panel_text": (220, 228, 237),
+    "panel_title": (220, 228, 237),
+    "panel_heading": (231, 179, 103),
     "panel_rule": (70, 104, 140),
     "panel_divider": (170, 128, 40),
     "panel_tab_fill": (8, 22, 44),
@@ -208,16 +214,24 @@ def draw_scroll(surface, screen, first_row, total_rows):
     rects = scroll_rects(screen)
     if rects is None:
         return
-    # LOOK EXCEPTION transcription: the original's scroll bar colours,
-    # `Fill_FltScrn_Scroll_Bar_`'s blue gradient (see DEFAULTS).
-    pygame.draw.rect(surface, col("scroll_track"), rects["track"])
+    # HD EXTENSION ui_system: the system's scroll look (the shared track and
+    # thumb colours and arrows of `core.hud.tables.scrollbar`), replacing the
+    # original's blue gradient and green arrows. No functional colour coding
+    # existed: the arrow colour only told live from dead, which the system
+    # arrow keeps (dimmed when there is nothing to scroll).
+    st = hudstyle.get()
+    scale = screen.layout.scale
+    track = rects["track"]
+    rad = max(1, track.w // 4)
+    pygame.draw.rect(surface, st.colour("mockup_colony.scroll_track"), track,
+                     border_radius=rad)
     thumb = thumb_rect(screen, first_row, total_rows)
     if thumb is not None:
-        pygame.draw.rect(surface, col("scroll_thumb"), thumb)
+        pygame.draw.rect(surface, st.colour("mockup_colony.scroll_thumb"),
+                         thumb, border_radius=rad)
     live = total_rows > fltgeom.SCROLL_VISIBLE_ROWS
     for name, up in (("up", True), ("down", False)):
-        _arrow(surface, rects[name], up,
-               col("scroll_arrow") if live else col("label_dim"))
+        system.scroll_arrow(surface, rects[name], up, scale, live)
 
 
 def _arrow(surface, rect, up, color):

@@ -19,12 +19,13 @@ import pygame
 from core import lang
 from core.config import SCREENS_DIR
 from core.hud import blocks as hud
+from core.hud import system
 from screens.select_race import info_panel
 from screens.select_race import renderer as rnd
 
 TIP_W = 500               # reference px
-TIP_FONT = 19
-TIP_HEAD = 18
+TIP_FONT = system.font_px("description")  # HD EXTENSION ui_system
+TIP_HEAD = system.font_px("section")
 PAD = 16
 GAP = 8                   # between the card and the box
 

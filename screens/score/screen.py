@@ -47,6 +47,7 @@ import pygame
 from core import lang, scoreblock
 from core.hud import blocks as hud
 from core.hud import shell
+from core.hud import system
 from core.hud import text as hudtext
 from core.screen_base import ScreenBase
 from screens.colony_summary import colonyfigures
@@ -171,16 +172,20 @@ class ScoreScreen(ScreenBase):
             extras = {k: v for k, v in extras.items() if v == "portraits"}
             units = len(rows) + 2 + sum(PORTRAIT_UNITS for _ in extras)
             row_h = int(inner.h // units)
-        size = max(10, min(int(REF_FONT * s), int(row_h * MAX_FILL)))
-        label = hudtext.colour("label")[:3]
-        ink = hudtext.colour("value")[:3]
-        dim = tuple(int(c * DOT_DIM) for c in label)
-        accent = label
+        # HD EXTENSION ui_system: categories and values are the `table` role
+        # (capped by the row height so nothing overlaps), the player line the
+        # `panel_title`, the total the `metric` role in gold on the lit band,
+        # a single defeated player the `secondary` role in text_secondary.
+        size = max(10, min(system.font(L, "table"), int(row_h * MAX_FILL)))
+        label = system.colour("text_secondary")
+        ink = system.colour("text_primary")
+        dim = system.colour("text_tertiary")
+        accent = system.colour("gold")
         y = inner.y
         if header:
             # HD EXTENSION ui_polish: the player line larger, with a rule
             # under it, so it heads the tally instead of floating over it.
-            head = self._engine_text(header, min(int(size * 1.15),
+            head = self._engine_text(header, min(system.font(L, "panel_title"),
                                                  int(row_h * 0.8)), accent)
             hudtext.blit(surface, head, pygame.Rect(inner.x, y, inner.w,
                                                     row_h), align="center")
@@ -200,11 +205,15 @@ class ScoreScreen(ScreenBase):
             # is bright ink, a single value of it (a defeated player) is
             # smaller, dim and indented behind a thin bar, the total is the
             # largest and in the accent colour on a lit band.
-            f_size = max(10, int(size * (0.8 if small else 1.0)))
+            f_size = size
+            if small:
+                f_size = max(10, min(system.font(L, "secondary"), size))
             if total:
-                f_size = max(10, min(int(size * 1.25), int(row_h * 0.85)))
+                f_size = max(10, min(system.font(L, "metric"),
+                                     int(row_h * 0.85)))
             left = self._engine_text(words, f_size,
-                                     label if small else ink)
+                                     label if small else
+                                     (accent if total else ink))
             right = self._engine_text(figure, f_size,
                                       accent if total else
                                       (label if small else ink))
@@ -276,7 +285,7 @@ class ScoreScreen(ScreenBase):
         figure at the top of each and the name at its bottom
         (`Draw_Eliminated_Race_Pictures`, score.cpp:725-790)."""
         height = int(row_h * PORTRAIT_UNITS)
-        label = hudtext.colour("value")[:3]
+        label = system.colour("text_primary")
         x = inner.x
         for d in shown:
             pic, frame = popicons.portrait(d["race"])
@@ -290,7 +299,8 @@ class ScoreScreen(ScreenBase):
                 frame = pygame.transform.scale(frame, (frame.get_width() * k,
                                                        frame.get_height() * k))
                 surface.blit(frame, (x - k, y - k))
-            fsz = max(10, int(row_h * 0.45))
+            fsz = max(10, min(system.font(self.ref_layout, "secondary"),
+                              int(row_h * 0.45)))
             fig = self._engine_text("%d.%d" % divmod(d["figure"], 10), fsz,
                                     label)
             surface.blit(fig, (x + (pic.get_width() - fig.get_width()) // 2,

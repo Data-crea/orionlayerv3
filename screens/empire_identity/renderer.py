@@ -12,6 +12,7 @@ import time
 import pygame
 
 from core.hud import blocks as hud
+from core.hud import system
 from core import palette
 from core import gridlayout
 
@@ -63,10 +64,13 @@ def draw_title_hint(surface, L, style, title, hint, rect, fs=1.0):
     both centered in the box rect."""
     x, y = L.pos(rect[0], rect[1])
     w, h = L.size(rect[2], rect[3])
-    tfont = style.get_font(L.font_size(int(19 * fs)))
-    hfont = style.get_prop_font(L.font_size(int(16 * fs)))
-    t = tfont.render(title.upper(), True, COL_HEADER)
-    hs = hfont.render(hint, True, COL_HINT)
+    # HD EXTENSION ui_system: the three headings are ONE role (`section`,
+    # text_primary), the help line under them `caption`/text_secondary;
+    # `fs` (the box's stored scale) no longer resizes words by box.
+    tfont = style.get_font(system.font(L, "section"))
+    hfont = style.get_font(system.font(L, "caption"))
+    t = tfont.render(title.upper(), True, system.colour("text_primary"))
+    hs = hfont.render(hint, True, system.colour("text_secondary"))
     total = t.get_height() + int(4 * L.scale) + hs.get_height()
     ty = y + (h - total) // 2
     surface.blit(t, (x + (w - t.get_width()) // 2, ty))
@@ -165,11 +169,14 @@ def render_preview_text(surface, L, style, fs, rect, empire, rows):
     """Empire title plus (icon, label, value) rows inside `rect`."""
     x, y = L.pos(rect[0], rect[1])
     w, h = L.size(rect[2], rect[3])
-    title_font = style.get_font(L.font_size(int(34 * fs)))
-    label_font = style.get_font(L.font_size(int(15 * fs)))
-    value_font = style.get_prop_font(L.font_size(int(24 * fs)))
+    # HD EXTENSION ui_system: empire name `screen_title`/text_primary; the
+    # row labels `table_header`/text_secondary and the values `body`/
+    # text_primary, the same pair as every other label/value.
+    title_font = style.get_font(system.font(L, "screen_title"))
+    label_font = style.get_font(system.font(L, "table_header"))
+    value_font = style.get_font(system.font(L, "body"))
 
-    t = title_font.render(empire.upper(), True, COL_TITLE)
+    t = title_font.render(empire.upper(), True, system.colour("text_primary"))
     surface.blit(t, (x, y))
 
     icon = int(24 * fs * L.scale)
@@ -180,8 +187,9 @@ def render_preview_text(surface, L, style, fs, rect, empire, rows):
     for draw_icon, label, value in rows:
         base = ry + row_h // 2 - int(row_h * 0.2)
         draw_icon(surface, x, base - icon // 2, icon)
-        ls = label_font.render(label.upper(), True, COL_LABEL)
-        vs = value_font.render(value, True, COL_VALUE)
+        ls = label_font.render(label.upper(), True,
+                               system.colour("text_secondary"))
+        vs = value_font.render(value, True, system.colour("text_primary"))
         surface.blit(ls, (col_label, base - ls.get_height() // 2))
         surface.blit(vs, (col_value, base - vs.get_height() // 2))
         ry += row_h

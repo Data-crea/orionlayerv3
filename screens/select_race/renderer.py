@@ -7,6 +7,7 @@ All positions come from box rects (1920x1080 reference).
 """
 import pygame
 from core import palette
+from core.hud import system
 from core.hud import blocks as hud
 from core import gridlayout
 from core import imagebox
@@ -15,21 +16,27 @@ from core import imagebox
 # colors.json under the "select_race" section.
 _c = palette.for_section("select_race")
 
-COL_HEADING   = _c("heading",    (138, 180, 232))
-COL_LABEL     = _c("label",      (90, 122, 168))
-COL_VALUE     = _c("value",      (200, 202, 212))
-COL_GOOD      = _c("good",       (80, 200, 120))
-COL_BAD       = _c("bad",        (212, 160, 74))
-COL_NEUTRAL   = _c("neutral",    (138, 180, 232))
-COL_FLAVOR    = _c("flavor",     (144, 152, 176))
-COL_DESC      = _c("description", (226, 231, 242))
-COL_RACE_TEXT = _c("race_text",   (206, 211, 222))
-COL_HIGHLIGHT = _c("highlight",  (100, 210, 140))
-COL_KEYWORD   = _c("keyword",    (140, 185, 240))
-COL_SUBTITLE  = _c("subtitle",   (120, 104, 176))
+# HD EXTENSION ui_system: the panel's words wear the system's colour roles
+# (a skin's colors.json "select_race" section still overrides each key).
+# ONE accent colour (gold) marks the highlighted terms and keywords of the
+# descriptions (was green and blue); cyan is the selected race only.
+COL_HEADING   = _c("heading",    system.colour("text_primary"))
+COL_SECTION   = _c("section",    system.colour("text_secondary"))
+COL_LABEL     = _c("label",      system.colour("text_secondary"))
+COL_VALUE     = _c("value",      system.colour("text_primary"))
+COL_GOOD      = _c("good",       system.colour("positive"))
+COL_BAD       = _c("bad",        system.colour("negative"))
+COL_NEUTRAL   = _c("neutral",    system.colour("text_secondary"))
+COL_FLAVOR    = _c("flavor",     system.colour("text_secondary"))
+COL_DESC      = _c("description", system.colour("text_primary"))
+COL_RACE_TEXT = _c("race_text",   system.colour("text_primary"))
+COL_HIGHLIGHT = _c("highlight",  system.colour("gold"))
+COL_KEYWORD   = _c("keyword",    system.colour("gold"))
+COL_SUBTITLE  = _c("subtitle",   system.colour("text_secondary"))
 COL_SEPARATOR = _c("separator",  (60, 80, 120))
-COL_NAME_SEL  = _c("name_selected", (180, 220, 255))
-COL_GOLD      = _c("gold",       (212, 160, 74))
+COL_NAME_SEL  = _c("name_selected", system.colour("selected"))
+COL_GOLD      = _c("gold",       system.colour("gold"))
+COL_SELECTED  = _c("selected",   system.colour("selected"))
 
 # Grid layout
 GRID_COLS = 5
@@ -39,15 +46,15 @@ CELL_GAP = 12       # gap between cells
 NAME_H = 32         # height reserved for name label below portrait
 HEADER_H = 32       # "CHOOSE YOUR RACE" header height
 
-# Font sizes
+# Font sizes, HD EXTENSION ui_system: roles (px at 1920x1080).
+# SYSTEM EXCEPTION ui_system: TITLE_FONT stays 34, the race's name is a
+# hero line over the banner picture, larger than any panel title.
 TITLE_FONT = 34
-SUBTITLE_FONT = 19
-BODY_FONT = 19
-# HD EXTENSION ui_polish: traits are the deciding information, so their
-# text and heading grow (19 -> 21, 16 -> 19); grid names 16 -> 18.
-HEADING_FONT = 19
-TRAIT_FONT = 21
-NAME_FONT = 18
+SUBTITLE_FONT = system.font_px("description")
+BODY_FONT = system.font_px("description")
+HEADING_FONT = system.font_px("section")
+TRAIT_FONT = system.font_px("body")
+NAME_FONT = system.font_px("body")
 
 
 def grid_cell_rect(grid_rect, index):
@@ -77,7 +84,7 @@ def render_race_grid(surface, L, style, races, selected_id, rect,
     hx, hy = L.pos(gx + GRID_PAD, gy + GRID_PAD)
     hw = int((gw - GRID_PAD * 2) * L.scale)
     header = "SELECT RACE PICTURE" if picture_mode else "CHOOSE YOUR RACE"
-    h_surf = hfont.render(header, True, COL_LABEL)
+    h_surf = hfont.render(header, True, COL_SECTION)
     surface.blit(h_surf, (hx + (hw - h_surf.get_width()) // 2, hy))
 
     nfs = L.font_size(int(NAME_FONT * fs_scale))
@@ -149,13 +156,13 @@ def _name_underline(surface, name_surf, x, y, scale):
     """HD EXTENSION ui_polish: the chosen race's name is underlined in the
     frame's gold, so the choice reads without the frame."""
     uy = y + name_surf.get_height() + max(1, int(scale))
-    # LOOK EXCEPTION marking: the chosen race's gold, as its frame (ui_polish)
-    pygame.draw.line(surface, COL_GOLD, (x, uy), (x + name_surf.get_width(), uy),
+    # LOOK EXCEPTION marking: the chosen race's selection colour, as its frame
+    pygame.draw.line(surface, COL_SELECTED, (x, uy), (x + name_surf.get_width(), uy),
                      max(2, int(2 * scale)))
 
 
 def _gold_frame(surface, rect, scale):
-    """The chosen race's cell: a thin gold frame and a soft glow outside
+    """The chosen race's cell: a thin frame in the selection colour and a soft glow outside
     it (HD EXTENSION `race_panel_pictures`, Data's mockup). The glow is
     a few lines of falling alpha, drawn once per frame on one cell."""
     reach = max(3, int(7 * scale))
@@ -163,12 +170,12 @@ def _gold_frame(surface, rect, scale):
                           pygame.SRCALPHA)
     for i in range(reach, 0, -1):
         a = int(70 * (1 - i / (reach + 1)) ** 1.6)
-        pygame.draw.rect(glow, (*COL_GOLD[:3], a),
+        pygame.draw.rect(glow, (*COL_SELECTED[:3], a),
                          (reach - i, reach - i, rect.w + 2 * i,
                           rect.h + 2 * i), 1, border_radius=3)
     surface.blit(glow, (rect.x - reach, rect.y - reach))
-    # LOOK EXCEPTION marking: the chosen race's gold frame (Data's mockup, race_panel_pictures)
-    pygame.draw.rect(surface, COL_GOLD, rect, max(2, round(2 * scale)),
+    # LOOK EXCEPTION marking: the chosen race's frame (ui_system: selection colour) (Data's mockup, race_panel_pictures)
+    pygame.draw.rect(surface, COL_SELECTED, rect, max(2, round(2 * scale)),
                      border_radius=2)
 
 
