@@ -464,7 +464,7 @@ def panel_rect(screen):
 # HD EXTENSION ui_polish3: width 180 -> 205 (+14 %) so the one-size list can
 # grow ~14 % (14 -> 16 px at 1080p); the width, not the row, was the limit.
 LIST_BOX = "col_buildings"
-LIST_ENTRY = {"name": LIST_BOX, "rect": [28, 417, 205, 564],
+LIST_ENTRY = {"name": LIST_BOX, "rect": [28, 417, 245, 564],
               "anchor_v": "top"}
 
 

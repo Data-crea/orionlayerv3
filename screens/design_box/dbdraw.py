@@ -382,14 +382,32 @@ def _mods(surface, screen, box, names):
     # modification box was 3 px longer, `MOD_BOX`'s extent of the sprite)
     y2 = min(y2, field.y_end - b) if field.y_end > b + y1 else y2
     nd.draw_box(surface, screen, (bx + x1, b + y1, bx + x2, b + y2))
-    for i, f, on in box.mods():
+    # HD EXTENSION ui_fit: ONE size for every modification word, fitted to
+    # the SHORTEST field (the words stood larger than their frames and ran
+    # over the frame lines): the table role, cut down to the field's height
+    # and to the longest word against its own width, centred in its field.
+    items = list(box.mods())
+    from core import textfit
+    from core.hud import system
+    if items:
+        rh = min(nd.rect(screen.layout, _rect(f)).h for _i, f, _on in items)
+        size = textfit.fit_height_size(
+            screen.style, system.font(screen.layout, "table"),
+            max(8, rh - 6))
+        size = bqfit.common_size(
+            screen.style,
+            [(names.part("weapon_mods", i) or "",
+              nd.rect(screen.layout, _rect(f)).w - 6)
+             for i, f, _on in items],
+            size, system.font(screen.layout, "compact"))
+    for i, f, on in items:
         if on:
             # A modification switched on: lit like the chosen row (the
             # original draws its word in the lit frame, frame 2).
             hud.panel(surface, nd.rect(screen.layout, _rect(f)),
                       screen.layout.scale, lit=True, dense=True)
-        _t(surface, screen, names.part("weapon_mods", i), f.x, f.y,
-           f.x_end - f.x, "value", "title" if on else "value")
+        _row(surface, screen, names.part("weapon_mods", i), f.x, f.y,
+             f.x_end - f.x, "title" if on else "value", "left", rh, size)
 
 
 def _special(surface, screen, box, names):

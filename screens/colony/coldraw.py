@@ -95,7 +95,11 @@ NATIVE_TEXT = {"title": 12, "line": 8, "value": 11, "button": 9, "small": 8,
 #: HD EXTENSION ui_polish3: the colony page's own sizes for the building list
 #: and the small production words (8 -> 9, +12 %); a SEPARATE key because
 #: ship_design reads "small" through `font` and must stay as it was.
-NATIVE_TEXT["small_hd"] = 9
+NATIVE_TEXT["small_hd"] = 11
+#: HD EXTENSION ui_fit (28 Nov 2026, Data): the building list was only
+#: readable at text factor 1.2 (9 -> 11 native = +22 %), and the digits in
+#: the economy rows are measured to their rows, so they must NOT grow with
+#: the player's text size (`font` divides the factor out for "number").
 #: "number": HD EXTENSION `row_end_number`'s size, measured off Data's
 #: numbers_mockup.png (work order 326): its digits are 26 px in a 65 px
 #: row, 0.4 of it; the HD font's digits are 0.7 of its size (21 px at
@@ -105,7 +109,7 @@ ICON_MASTER = 31
 #: HD EXTENSION ui_system: the system role that is the least size of a key,
 #: so the building list and the planet list never fall under the system's
 #: secondary/description size on a small window (the native scale alone would).
-SYSTEM_FLOOR = {"small_hd": "secondary", "line": "secondary",
+SYSTEM_FLOOR = {"small_hd": "table", "line": "secondary",
                 "button": "button"}
 
 
@@ -113,7 +117,12 @@ def font(layout, key):
     px = max(nd.MIN_FONT,
              int(round(NATIVE_TEXT[key] * nd.native_scale(layout))))
     role = SYSTEM_FLOOR.get(key)
-    return max(px, system.font(layout, role)) if role else px
+    px = max(px, system.font(layout, role)) if role else px
+    if key == "number":
+        # the economy rows' digits are sized to their rows: `get_font`
+        # multiplies by the text-size factor, so divide it out here
+        px = max(nd.MIN_FONT, int(round(px / fontscale.factor())))
+    return px
 
 
 def text(surface, screen, words, native_x, native_y, native_w, key, role,

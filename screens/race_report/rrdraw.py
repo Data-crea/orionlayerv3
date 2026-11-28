@@ -86,7 +86,8 @@ def draw_column(surface, screen, view, words, art):
     sx, sy, sw = geom.SPY_LINE
     # HD EXTENSION ui_fit: the count stands in the right 60 % of its line,
     # clear of the spy figures (it was centred over the third one)
-    sx, sw = sx + sw * 2 // 5, sw * 3 // 5
+    if spies:
+        sx, sw = sx + sw * 2 // 5, sw * 3 // 5       # no figures: the line stays centred
     if spies:
         _backing(surface, screen, spy_line, (sx, sy, sw, 12), "status")
     _centred(surface, screen, [spy_line], (sx, sy, sw, 12), "status",

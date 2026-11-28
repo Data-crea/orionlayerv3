@@ -618,16 +618,29 @@ def draw_buttons(surface, screen, live, armed):
     for name in geom.BUTTONS:
         if name == "exit" and hasattr(screen, "exit_rect"):
             # The closing action: slanted, in the panel's corner (225).
-            shell.draw_button(surface, screen.exit_rect(), screen.ref_layout,
-                              WORDS[name], screen.style,
-                              "disabled" if name not in live else "normal")
             er = screen.exit_rect()
+            state = "disabled" if name not in live else "normal"
+            # HD EXTENSION ui_fit: the closing button draws its arrow INSIDE
+            # the slanted shape and its word in the room RIGHT of the arrow
+            # (the shell centred the word over the arrow: they touched, and
+            # the arrow stood on the slanted edge, outside the box)
+            shell.draw_button(surface, er, screen.ref_layout, "",
+                              screen.style, state)
             g = max(6, er.h // 3)
-            # HD EXTENSION ui_fit: the arrow stands further left, clear of
-            # the word (it touched ZURUECK/RETURN above text factor 1.0)
-            racesstyle.glyph(surface, "back", (er.x + er.h // 4,
-                                               er.centery - g // 2, g, g),
+            inner_x = er.x + int(hud.slant_offset(er))
+            ax = inner_x + max(4, er.h // 8)
+            racesstyle.glyph(surface, "back",
+                             (ax, er.centery - g // 2, g, g),
                              name not in live)
+            room = pygame.Rect(ax + g + max(4, er.h // 10), er.y,
+                               er.right - int(hud.slant_offset(er))
+                               - (ax + g + max(4, er.h // 10)) - 4, er.h)
+            wsize = groupfit.common_size(screen.style,
+                                         [(WORDS[name], room.w)],
+                                         system.font(layout, "button"))
+            nd.blit_text(surface, screen.style, WORDS[name], room.centerx,
+                         er.y + (er.h - wsize) // 2, room.w, wsize,
+                         hudtext.colour("button"), "center")
             continue
         r = nd.rect(layout, geom.button_rect(name))
         state = hover.pointer_state(r, "disabled" if name not in live else
