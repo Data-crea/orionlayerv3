@@ -172,12 +172,19 @@ def frame(surface, rect, fill=PANEL, cut=None, line=None, width=2):
 #: and its rows stand half the mockup's distance from the picture's left
 #: edge (95 px -> 47.5 px), their widths as drawn.
 LEFT_X = 95 / 1672 / 2
-PANEL_X, PANEL_Y, PANEL_W = LEFT_X, 118 / 941, 510 / 1672
-ROW_X, ROW_W, ROW_H, ROW_PITCH = (LEFT_X + 23 / 1672, 464 / 1672, 50 / 941,
-                                  57 / 941)
-TITLE_Y, DIVIDER_Y, ROW_TOP = 154 / 941, 185 / 941, 217 / 941
-BAR = (245 / 1672, 776 / 941, 1180 / 1672, 122 / 941)
-TITLE_H, ITEM_H, BAR_H = 0.042, 0.033, 0.031     # text heights / picture h
+#: **HD EXTENSION `ui_final_audience`** (Data, 28 Nov 2026: both boxes were
+#: far too large and their words too big beside every other screen): the
+#: menu panel 510 -> 400 wide, its rows 50/57 -> 40/46 high/pitch, the
+#: statement bar 1180 x 122 -> 900 x 100 (still centred), and the words the
+#: design system's sizes (title panel_title 22, items body 20 -> 22 over the
+#: film, statement description 18); the mockup's numbers were 0.042/0.033/
+#: 0.031 of the picture's height, i.e. about 41/32/30 px at the reference.
+PANEL_X, PANEL_Y, PANEL_W = LEFT_X, 118 / 941, 400 / 1672
+ROW_X, ROW_W, ROW_H, ROW_PITCH = (LEFT_X + 23 / 1672, 354 / 1672, 40 / 941,
+                                  46 / 941)
+TITLE_Y, DIVIDER_Y, ROW_TOP = 152 / 941, 181 / 941, 207 / 941
+BAR = ((1672 - 900) / 2 / 1672, 790 / 941, 900 / 1672, 100 / 941)
+TITLE_H, ITEM_H, BAR_H = 0.0246, 0.0226, 0.0185  # text heights / picture h
 #: **HD EXTENSION `menu_down_from_top`** (Data, 1 November): the menu panel
 #: stands up to 65 px lower than the mockup has it (the picture's 941 px;
 #: the width and the x stay), but never nearer to the statement bar than
@@ -232,6 +239,38 @@ def gold(pic, key):
         out.fill((40, 22, 0, 0), special_flags=pygame.BLEND_RGB_ADD)
         held[("symbol", key)] = out
     return held[("symbol", key)]
+
+
+def coloured(pic, key, colour):
+    """The grey emblem in `colour` (lifted to a readable brightness), cached."""
+    pal()                                   # drops caches on a change
+    held = _tone["emblem"]
+    k = ("race", key, tuple(colour))
+    if k not in held:
+        lift = max(colour)
+        c = tuple(min(255, int(v * 255 / lift)) for v in colour) \
+            if lift else (255, 255, 255)
+        out = pic.copy()
+        out.fill(c + (255,), special_flags=pygame.BLEND_RGBA_MULT)
+        held[k] = out
+    return held[k]
+
+
+def race_colour(view):
+    """The owner colour of the empire the ambassador speaks for (the
+    skin's, so the colour-blind palettes apply), or None."""
+    from core import palette
+    from core.structs import player as player_struct
+    raws = getattr(view.game_state, "player_raw", None) or []
+    i = view.audience["ambassador"] if view.audience else -1
+    if not 0 <= i < len(raws) or raws[i] is None:
+        return None
+    try:
+        c = int(player_struct.parse(raws[i]).color)
+    except (AttributeError, ValueError, TypeError):
+        return None
+    c = c if 0 <= c < 8 else 0
+    return tuple(palette.col("galaxy_map", f"owner_{c}", (255, 205, 110)))[:3]
 
 
 def menu(surface, screen, view, lay, text_at, hovered):
@@ -290,18 +329,23 @@ def bar(surface, screen, view, lay, text_at, header):
     gap = b.h // 7
     x = b.x + gap + 6
     sym = emblem(screen_race(view))
+    race_col = race_colour(view)
     ring = b.h - 2 * gap
     if sym is not None:
         c = (x + ring // 2, b.centery)
         pygame.draw.circle(surface, pal().gold, c, ring // 2, 2)
         pygame.draw.circle(surface, pal().dim, c, ring // 2 - 5, 1)
-        pic = fitted(gold(sym, view.race), int(ring * 0.62),
+        # HD EXTENSION `ui_final_audience`: the race's symbol wears the
+        # race's own colour (the owner colour of the empire on the screen),
+        # gold only when the record cannot be read
+        pic = fitted(coloured(sym, view.race, race_col) if race_col
+                     else gold(sym, view.race), int(ring * 0.62),
                      int(ring * 0.62))
         surface.blit(pic, (c[0] - pic.get_width() // 2,
                            c[1] - pic.get_height() // 2))
         x += ring + gap
     px = int(lay.h * BAR_H)
-    hpx = int(px * 0.72)
+    hpx = int(px * 0.9)
     x += gap // 2
     width = b.right - x - gap * 2
     lines = wrap_text(screen.style, view.statement, px, width)[:2]
