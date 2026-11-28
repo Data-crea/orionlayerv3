@@ -64,6 +64,9 @@ TITLE_INK_INSET = 0.055
 
 
 def _cached(key, build):
+    # THE SCOPE IS PART OF THE KEY (UI polish phase 2): the galaxy map and
+    # every other screen draw the same block with different polish values.
+    key = key + (hudstyle.scope(),)
     val = _CACHE.get(key)
     return val if val is not None else _CACHE.put(key, build())
 
@@ -324,6 +327,10 @@ def separator(surface, x0, x1, y, scale, vertical=False):
     st = hudstyle.get()
     w = max(1, round(_px(st.get("separator.width"), scale)))
     col = _col(st, "separator.color")
+    # HD EXTENSION ui_polish2: secondary separators recede (1.0 = as measured)
+    k = float(st.get("polish.separator_dim"))
+    if k < 1.0:
+        col = tuple(int(c * k) for c in col[:3])
     if vertical:
         pygame.draw.rect(surface, col, (int(y) - w // 2, int(x0), w,
                                         int(x1 - x0)))
@@ -503,7 +510,8 @@ def slant_button(surface, rect, scale, state="normal", label="",
         surf, pad = raster.shape(
             lambda w, h: raster.slanted(w, h, st.get("button.slant")),
             rect.w, rect.h, fill=fill, edge=edge,
-            edge_w=(_px(st.get("action.edge_width"), scale) if primary
+            edge_w=(_px(st.get("action.edge_width"), scale)
+                    * float(st.get("polish.primary_edge")) if primary
                     else _edge_w(st, scale, state)),
             glow=edge, glow_w=_glow_w(st, scale, 0.6),
             inner=st.colour("panel.fill_edge"),
@@ -519,7 +527,10 @@ def slant_button(surface, rect, scale, state="normal", label="",
     if style_renderer is not None:
         inner = pygame.Rect(rect.x + int(slant_offset(rect)), rect.y,
                             rect.w - 2 * int(slant_offset(rect)), rect.h)
-        _label(surface, style_renderer, inner, label, "button", state,
+        # HD EXTENSION ui_polish2: the primary action's word is TURN's
+        # role (larger, whiter), a secondary one keeps the button role.
+        _label(surface, style_renderer, inner, label,
+               "action" if primary else "button", state,
                icon, scale, text_h)
 
 

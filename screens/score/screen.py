@@ -26,8 +26,9 @@ activates the whole-screen field the block names (:985-987).
 DEVIATION `hud_table`: HUD panels on the universal background where the
 original draws SCORE.LBX's picture and cursor. HD EXTENSION `score_header`:
 the player the tally is for ("<name>, <race>") above the lines, which the
-original does not print. TRANSCRIPTION `score_title`: the original's title is in
-its picture (SCORE.LBX); the word is typed in `layout.json` (decision 15).
+original does not print. DEVIATION `score_title`: the original's title is in
+its picture (SCORE.LBX) and reads HALL OF FAME; this screen is the game's
+evaluation, so the word typed in `layout.json` (decision 15) is GAME SUMMARY.
 TRANSCRIPTION/OMISSION `score_pop_pictures`: the rows of population and
 captured-colonist figures and the eliminated players' portraits are drawn
 from the numbers and snapshot the screen holds (`popicons.py`: the rule of

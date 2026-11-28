@@ -20,6 +20,23 @@ PATH = "assets/shared/hud/style.json"
 
 _STYLE = None
 
+#: the screen being drawn (set by the dispatcher before each frame); blocks
+#: cache by `scope()` so a shape drawn for one scope is never reused in
+#: the other.
+SCREEN = ""
+
+
+def set_screen(name):
+    global SCREEN
+    SCREEN = name or ""
+
+
+def scope():
+    """"p1" on the screens that keep phase 1's look, else "p2"."""
+    st = _STYLE
+    p1 = (st._walk(st.chosen, "polish.phase1_screens") or []) if st else []
+    return "p1" if SCREEN in p1 else "p2"
+
 
 class HudStyle:
     """Dotted access to style.json: `get("panel.edge")`.
@@ -45,6 +62,10 @@ class HudStyle:
         return node
 
     def get(self, path, default=None):
+        if path.startswith("polish."):
+            v = self._polish(path)
+            if v is not None:
+                return v
         for root in (self.measured, self.chosen):
             v = self._walk(root, path)
             if v is not None:
@@ -52,6 +73,18 @@ class HudStyle:
         if default is None:
             raise KeyError(f"hud style has no value {path!r}")
         return default
+
+    def _polish(self, path):
+        """HD EXTENSION ui_polish2: a `polish.X` value, taken from
+        `polish.phase2.X` when the active screen is not one of
+        `polish.phase1_screens` (the galaxy map keeps phase 1's look)."""
+        leaf = path.split(".", 1)[1]
+        if "." in leaf:
+            return None
+        p1 = self._walk(self.chosen, "polish.phase1_screens") or []
+        if SCREEN in p1:
+            return None
+        return self._walk(self.chosen, "polish.phase2." + leaf)
 
     def colour(self, path):
         """An RGB tuple; a `*_from` indirection is followed.

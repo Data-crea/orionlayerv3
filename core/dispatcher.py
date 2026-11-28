@@ -196,6 +196,10 @@ class Dispatcher:
 
     def render(self, surface):
         """Render active screen, dim layer, then overlay."""
+        # HD EXTENSION ui_polish2: the HUD blocks learn which screen is
+        # drawn (the galaxy map keeps phase 1's look; `core.hud.style`).
+        from core.hud import style as _hudstyle
+        _hudstyle.set_screen(self.active_name)
         blur = getattr(self.overlay, "OVERLAY_BLUR", 0) if self.overlay else 0
         # only while the overlay draws: a panel that waits for its list
         # leaves the map as it is (`draws_this_frame`)

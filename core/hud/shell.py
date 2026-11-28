@@ -173,10 +173,16 @@ def hit(rect, x, y):
     return hud.slant_hit(rect, x, y)
 
 
-def draw_button(surface, rect, layout, label, style, state="normal"):
+def draw_button(surface, rect, layout, label, style, state="normal",
+                primary=None):
     """A shell button: the slanted button, its word in capitals and NO icon
     (decision 91 — the glyphs read as grey placeholder squares)."""
-    primary = label.strip().lower() in hudstyle.get().get("polish.primary_words")
+    # THE KEY, NOT THE WORD (UI polish phase 2): `primary` comes from the
+    # button's key, so a translated label is as lit as the English one; a
+    # caller with only a label falls back to the English word.
+    if primary is None:
+        primary = label.strip().lower() in hudstyle.get().get(
+            "polish.primary_words")
     hud.slant_button(surface, rect, layout.scale,
                      _pointer(rect, state), label.upper(),
                      icon=None, style_renderer=style, primary=primary)
@@ -245,7 +251,9 @@ class Shell:
         for key, label, slot in self.shown():
             word = label() if callable(label) else label
             draw_button(surface, button_rect(layout, slot), layout, word,
-                        style, self.state(key))
+                        style, self.state(key),
+                        primary=str(key).lower() in hudstyle.get().get(
+                            "polish.primary_words"))
 
     def key_at(self, layout, x, y):
         """The key of the shown shell button under (x, y), or None — a

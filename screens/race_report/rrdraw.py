@@ -79,7 +79,7 @@ def draw_column(surface, screen, view, words, art):
     x, y, bw, bh = geom.NAME
     _centred(surface, screen, [name], (x, y, bw, bh), "name",
              infodraw.HIGH)
-    _centred(surface, screen, text, geom.TEXT, "skill", infodraw.NORMAL)
+    _centred(surface, screen, text, geom.TEXT, "skill", infodraw.READ)
     if spies:
         racesdraw.draw_icons(surface, screen, geom.SPY_GROUP, spies,
                              int(p.race), art)
@@ -92,8 +92,9 @@ def draw_column(surface, screen, view, words, art):
     # the highlight colour over the race names, so the lists read as two
     # groups; the names keep the normal colour
     heads = {t for t in (words.b(geom.B_ALLIES), words.b(geom.B_WARS)) if t}
+    # HD EXTENSION ui_polish2: the race names in the brighter reading tone
     _centred(surface, screen, treaty, geom.TREATIES, "skill",
-             infodraw.NORMAL, top=True, heads=heads)
+             infodraw.READ, top=True, heads=heads)
 
 
 def _backing(surface, screen, text, box, key):

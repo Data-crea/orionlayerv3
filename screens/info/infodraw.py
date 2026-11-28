@@ -222,7 +222,7 @@ HOWTO_ART_H = 0.32
 
 def rows(surface, screen, key, native, items, selected=None, lit=None,
          icons=None, reserve=0.0, back=False, marks=False,
-         anchor=(0.5, 0.5)):
+         anchor=(0.5, 0.5), tone=None):
     """A scrolling list of one-line rows — `(text, payload, header)` — each
     shrunk to its width. Returns nothing; its hit rects go to
     `screen._hits[key]` as (rect, payload). `icons`, when given, maps a
@@ -268,7 +268,10 @@ def rows(surface, screen, key, native, items, selected=None, lit=None,
         indent = item[5] if len(item) > 5 else 0      # `reference_groups`
         r = pygame.Rect(inner.x, y, inner.w, step)
         if inner.contains(r):
-            colour = HIGH if header or payload in (selected, lit) else NORMAL
+            # HD EXTENSION ui_polish2: `tone` lets one list (the Tech Review's)
+            # read its plain rows brighter; None keeps every other list's
+            colour = HIGH if header or payload in (selected, lit) \
+                else (tone or NORMAL)
             if payload is not None and payload == selected and marks:
                 from . import infoprose
                 infoprose.paint_band(surface, r)       # the gold band
@@ -383,6 +386,12 @@ def art_in(surface, screen, native, picture, share=None):
     size = _art_size(picture, room.w, room.h, share)
     surface.blit(pygame.transform.smoothscale(picture, size),
                  (room.centerx - size[0] // 2, room.bottom - size[1]))
+
+
+#: HD EXTENSION ui_polish2: the Tech Review's small texts — body prose and
+#: plain list rows — in a brighter tone than `NORMAL`, between it and HIGH,
+#: so the headings (HIGH) still stand above the body.
+READ = (195, 218, 236)
 
 
 def text(surface, screen, key, native, body, size_key="skill", colour=NORMAL,

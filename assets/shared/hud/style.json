@@ -460,7 +460,18 @@
         "ok",
         "start",
         "hire"
-      ]
+      ],
+      "phase1_screens": [
+        "galaxy_map"
+      ],
+      "separator_dim": 1.0,
+      "primary_edge": 1.0,
+      "phase2": {
+        "_note": "UI polish phase 2 (Data, 28 Nov 2026): these values replace the ones above on every screen except `phase1_screens` (the galaxy map stays exactly as phase 1 left it, it is the design reference). glow_scale 0.75 -> 0.62 (the decorative glow about 17 % weaker again), separator_dim blends the secondary separators towards black, primary_edge thickens the primary button's lit edge.",
+        "glow_scale": 0.62,
+        "separator_dim": 0.72,
+        "primary_edge": 1.3
+      }
     },
     "text_min_px": 9,
     "_text_note": "text sizes come from measured cap-height fractions (`measured.text.*.cap`) times the box's height; below 9 device px Aldrich stops being legible, so that is the floor.",

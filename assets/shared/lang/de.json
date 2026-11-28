@@ -849,6 +849,7 @@
     "GAME": "SPIEL",
     "No ship selected": "Kein Schiff gewählt",
     "No available ships": "Keine verfügbaren Schiffe",
-    "No design selected": "Kein Design gewählt"
+    "No design selected": "Kein Design gewählt",
+    "GAME SUMMARY": "SPIELAUSWERTUNG"
   }
 }

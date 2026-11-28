@@ -90,7 +90,7 @@ def draw(surface, screen, view, names):
 
 #: share of a native row pitch a line of text may fill above factor 1.0,
 #: so two rows keep a gap.
-ROW_FILL = 0.75
+ROW_FILL = 0.8
 
 
 #: HD EXTENSION ui_polish: the system info's lines 12 % over the original's
@@ -106,10 +106,17 @@ TEXT_BOOST = 1.12
 PITCH_NATIVE = {"title": 12, "line": 7, "value": 9, "button": 9, "small": 7,
                 "number": 17}
 
+#: HD EXTENSION ui_polish2: the pitched lines (weapon and special rows, Beam
+#: Defense) 12 % over the original's native size, for readable table
+#: figures. The engine's field rows fix the 13 px pitch (hit rects), so the
+#: row pitch itself stays; 12 % still leaves a gap of over a third of the
+#: ink height (smoke 090zzzzzzzzj).
+PITCH_BOOST = 1.12
+
 
 def pitch_font(layout, key):
     """Window size of `key` at the original's native size."""
-    return max(nd.MIN_FONT, int(round(PITCH_NATIVE[key]
+    return max(nd.MIN_FONT, int(round(PITCH_NATIVE[key] * PITCH_BOOST
                                       * nd.native_scale(layout))))
 
 
@@ -272,8 +279,9 @@ def _pm_sign(surface, screen, r, word, state):
     col = hudtext.colour("label")[:3]
     if state == "disabled":
         col = tuple(c // 2 for c in col)
-    arm = max(3, int(r.h * 0.26))
-    t = max(2, int(r.h * 0.12))
+    # ui_polish2: bars a little longer and thicker, one stroke for both
+    arm = max(3, int(r.h * 0.28))
+    t = max(2, int(r.h * 0.15))
     cx, cy = r.center
     # LOOK EXCEPTION marking: the plus and minus glyph bars, drawn in the label colour (not a panel or field)
     pygame.draw.rect(surface, col, (cx - arm, cy - t // 2, 2 * arm, t))
@@ -366,10 +374,13 @@ def _bottom(surface, screen, view, names):
              d["printed_cost"]),
             (geom.AVAIL_LABEL_X, geom.AVAIL_RIGHT, names.h(0x63),
              d["printed_space_available"])):
-        # HD EXTENSION ui_polish: the two figures a design is judged by
-        # stand one size up (the title's), the words as labels
-        _t(surface, screen, label, label_x, y, 0x80, "value", "label")
-        _t(surface, screen, str(value), right, y - 1, 0x40, "title",
+        # HD EXTENSION ui_polish2: the two figures a design is judged by
+        # stand at the number size (20 native, up from the title's 12) in
+        # the bright value colour, the words beside them as quiet labels
+        # at the key's own size (no boost)
+        _t(surface, screen, label, label_x, y + 3, 0x80, "value", "label",
+           boost=False)
+        _t(surface, screen, str(value), right, y - 4, 0x40, "number",
            "value", align="right", boost=False)
     cancel = sdwire.live_field(view.fields, geom.CANCEL)
     size = (cancel.x_end - cancel.x, cancel.y_end - cancel.y) \

@@ -25,7 +25,8 @@ from core.hud import blocks as hud
 # color lookup instead of three separate access patterns.
 _c = palette.for_section("custom_race")
 
-COL_CAT_HEADER = _c("cat_header",     (91, 155, 213))
+# HD EXTENSION ui_polish2: brighter heading blue, so it parts from the entries.
+COL_CAT_HEADER = _c("cat_header",     (120, 186, 245))
 COL_LABEL      = _c("label",          (90, 122, 168))
 COL_OPTION     = _c("option_label",   (206, 212, 226))
 COL_OPTION_SEL = _c("option_selected", (236, 242, 255))
@@ -39,10 +40,15 @@ COL_BLOCKED    = _c("blocked",         (70, 75, 90))
 # Reference-space metrics
 # HD EXTENSION ui_polish: trait text 19 -> 22 and category headers 16 -> 19
 # (rows and header band grown with them) so the traits read at a glance.
-CAT_FONT      = 19
-OPT_FONT      = 22
-CAT_HEADER_H  = 27
-OPT_ROW_H     = 31
+# HD EXTENSION ui_polish2: traits 22 -> 25, headings 19 -> 21, costs 25 ->
+# 28 (own font, so a cost outweighs its name); rows and header band grow
+# with them so nothing clips (the Special Abilities rows stay 34: all 24 traits
+# must stay visible without a scroll, as in phase 1).
+CAT_FONT      = 21
+OPT_FONT      = 25
+VAL_FONT      = 28
+CAT_HEADER_H  = 31
+OPT_ROW_H     = 35
 BOX_PAD_Y     = 7
 BOX_PAD_X     = 9
 CAT_GAP       = 11
@@ -163,6 +169,7 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
         blocked = set()
     cat_font = style.get_font(L.font_size(int(CAT_FONT * fs)))
     opt_font = style.get_prop_font(L.font_size(int(OPT_FONT * fs)))
+    val_font = style.get_prop_font(L.font_size(int(VAL_FONT * fs)))
     isize = max(8, int(ICON_SIZE * fs * L.scale))
     pad_x = int(BOX_PAD_X * L.scale)
 
@@ -178,7 +185,7 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
         hw, hh = L.size(entry["header"][2], entry["header"][3])
         ry_ = hy + hh - max(2, int(3 * L.scale))
         pygame.draw.line(surface, hdr_col, (hx, ry_),
-                         (hx + hw, ry_), max(1, int(L.scale)))
+                         (hx + hw, ry_), max(2, int(2 * L.scale)))
 
         bx, by = L.pos(entry["box"][0], entry["box"][1])
         bw, bh = L.size(entry["box"][2], entry["box"][3])
@@ -213,7 +220,7 @@ def render_race_picks_panel(surface, L, style, categories, trait_state,
             picks = opt["picks"]
             vcol = COL_BLOCKED if dimmed else (
                 COL_VALUE_NEG if picks < 0 else COL_VALUE_POS)
-            val = opt_font.render(_signed(picks), True, vcol)
+            val = val_font.render(_signed(picks), True, vcol)
             vx = ox + ow - val.get_width() - pad_x
             surface.blit(val, (vx, oy + (oh - val.get_height()) // 2))
             _leader(surface, lx + lbl.get_width() + 8 * L.scale,
@@ -259,6 +266,7 @@ def render_specials_panel(surface, L, style, specials, trait_state,
     if blocked is None:
         blocked = set()
     opt_font = style.get_prop_font(L.font_size(int(OPT_FONT * fs)))
+    val_font = style.get_prop_font(L.font_size(int(VAL_FONT * fs)))
     isize = max(8, int(ICON_SIZE * fs * L.scale))
     pad_x = int(BOX_PAD_X * L.scale)
     rx, ry, rw, rh = rect
@@ -297,7 +305,7 @@ def render_specials_panel(surface, L, style, specials, trait_state,
         picks = spec["picks"]
         vcol = COL_BLOCKED if dimmed else (
             COL_VALUE_NEG if picks < 0 else COL_VALUE_POS)
-        val = opt_font.render(_signed(picks), True, vcol)
+        val = val_font.render(_signed(picks), True, vcol)
         vx = ox + ow - val.get_width() - pad_x * 2
         surface.blit(val, (vx, oy + (oh - val.get_height()) // 2))
         _leader(surface, lx + lbl.get_width() + 8 * L.scale,
