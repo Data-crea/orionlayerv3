@@ -8,10 +8,7 @@ extraction of the player's German game files in the background
 (`core/langsetup`); the row shows its progress. Each language is named in
 its own words (English, Deutsch), as language switches do.
 """
-from core import langsetup, palette
-
-COL_OPTION = palette.require("game_menu", "option_text")
-COL_STATE = palette.require("game_menu", "hd_state")
+from core import langsetup
 
 
 def render_note(screen, surface, geo, words, size):
@@ -35,5 +32,5 @@ def render_note(screen, surface, geo, words, size):
     else:
         return
     x = field.right + int(row.h * 0.4)
-    gmorion._text(screen, surface, note, size, COL_STATE, x, row,
+    gmorion._text(screen, surface, note, size, gmorion.col_state(), x, row,
                   row.right - x, fit=True)

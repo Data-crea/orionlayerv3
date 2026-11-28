@@ -423,6 +423,21 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
             self.geom.panel_rect, self.layout))
         pygame.draw.rect(surface, researchpanel.GROUND, ground,
                          border_radius=int(14 * self.layout.scale))
+        if self.shell is None:
+            # HD EXTENSION `ui_r3`: the title box is drawn BEFORE this
+            # opaque ground and was covered by it, so change mode's panel
+            # stood with an empty title band (the review's finding). The
+            # headline is drawn again over the ground, in the system's
+            # `panel_title` role.
+            band = self.box_screen_rect("title")
+            word = self._data.get("title", "")
+            if band is not None and word:
+                from core.hud import system
+                surf = self.style.render_text(
+                    word.upper(), system.font(self.layout, "panel_title"),
+                    system.colour("text_primary"))
+                surface.blit(surf, (band.centerx - surf.get_width() // 2,
+                                    band.centery - surf.get_height() // 2))
         # SELECT MODE PASSES ZEROS for the current field and
         # application on purpose — `Tech_Select_` has zeroed the field
         # before this list exists (tech.cpp:104-105), so the original's

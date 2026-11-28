@@ -13,6 +13,7 @@ import pygame
 
 from core import lang, palette, textfit
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
 from core.structs import player as player_struct
 
@@ -23,7 +24,7 @@ NEUTRAL = (200, 200, 200)
 #: The council's normal and highlight text: palette 150-155 (council.cpp:
 #: 8-9) — the chamber's own palette, which HD does not load; the HUD's
 #: roles stand in for them.
-TEXT, DIM = "value", "label"
+TEXT, DIM = "text_primary", "text_secondary"
 
 
 def players(state):
@@ -45,8 +46,21 @@ def owner_rgb(colour):
     return tuple(palette.col("galaxy_map", f"owner_{int(colour)}", NEUTRAL))
 
 
-def _size(scale, k=1.0):
-    return max(12, int(round(19 * scale * k)))
+def _size(scale, role="body"):
+    """HD EXTENSION `ui_r3`: a size is a role of the design system (device px
+    at `scale`; the player's text-size factor is applied by the renderer),
+    not a number of the council's own."""
+    return max(8, int(system.font_px(role) * scale))
+
+
+def _step(scale, role="body", k=1.5):
+    """A line's pitch: the role's size, the text-size factor and air."""
+    from core import fontscale
+    return int(_size(scale, role) * fontscale.factor() * k)
+
+
+def _text(role):
+    return system.colour(role)
 
 
 def _render(style, text, size, rgb, engine=False):
@@ -76,15 +90,15 @@ def draw(surface, screen, council, state):
     style, scale = screen.style, lay.scale
     who = players(state)
     pad = max(6, int(14 * scale))
-    text_rgb = hudtext.colour(TEXT)
-    dim_rgb = hudtext.colour(DIM)
+    text_rgb = _text(TEXT)
+    dim_rgb = _text(DIM)
 
     r = screen.box_screen_rect(geom.TOP)
     if r is not None:
         inner = r.inflate(-2 * pad, -pad)
         for line, align in zip(council["lines"], ("left", "center", "right")):
-            _line(surface, style, line, _size(scale), text_rgb, inner, align,
-                  engine=True)
+            _line(surface, style, line, _size(scale, "body"), text_rgb, inner,
+                  align, engine=True)
 
     if clhall.active():
         _hall(surface, style, scale, council, state, who, text_rgb, dim_rgb)
@@ -108,44 +122,41 @@ def draw(surface, screen, council, state):
 
 
 def _nominee(surface, style, scale, r, council, k, who, text_rgb, dim_rgb):
+    """One role per line (HD EXTENSION `ui_r3`): the label secondary, the
+    name panel_title and the race body in the player's colour, the count a
+    metric, its labels secondary; the stack follows the sizes."""
     player = council["nominees"][k]
     name, race, colour = who.get(player, (f"#{player}", "", None))
     rgb = owner_rgb(colour)
-    h = _size(scale, 1.3)
     y = r.y
-    _line(surface, style, "NOMINEE", _size(scale, 0.8), dim_rgb,
-          pygame.Rect(r.x, y, r.w, h), "center")
-    y += int(h * 1.4)
-    _line(surface, style, name, h, rgb, pygame.Rect(r.x, y, r.w, h),
-          "center", engine=True)
-    y += int(h * 1.3)
-    _line(surface, style, race, _size(scale), rgb,
-          pygame.Rect(r.x, y, r.w, h), "center", engine=True)
-    y += int(h * 2.0)
-    big = _size(scale, 2.6)
-    _line(surface, style, str(council["received"][k]), big, text_rgb,
-          pygame.Rect(r.x, y, r.w, big), "center")
-    y += int(big * 1.2)
-    _line(surface, style, "VOTES RECEIVED", _size(scale, 0.8), dim_rgb,
-          pygame.Rect(r.x, y, r.w, h), "center")
-    y += int(h * 1.6)
-    _line(surface, style, f"{council['own_votes'][k]} OWN VOTES",
-          _size(scale, 0.8), dim_rgb, pygame.Rect(r.x, y, r.w, h), "center")
+
+    def put(text, role, colour_, engine=False, gap=1.4):
+        nonlocal y
+        h = _step(scale, role, gap)
+        _line(surface, style, text, _size(scale, role), colour_,
+              pygame.Rect(r.x, y, r.w, h), "center", engine=engine)
+        y += h
+
+    put("NOMINEE", "secondary", dim_rgb)
+    put(name, "panel_title", rgb, engine=True)
+    put(race, "body", rgb, engine=True, gap=2.0)
+    put(str(council["received"][k]), "metric", text_rgb, gap=1.5)
+    put("VOTES RECEIVED", "secondary", dim_rgb)
+    put(f"{council['own_votes'][k]} OWN VOTES", "secondary", dim_rgb,
+        gap=2.0)
     if council["state"] == "elected" and council["vote_for"] == k:
-        _line(surface, style, "ELECTED", _size(scale, 1.2),
-              owner_rgb(colour), pygame.Rect(r.x, r.bottom - h, r.w, h),
-              "center")
+        put("ELECTED", "section", rgb)
     if council["voter"] == player:
         pad = max(6, int(14 * scale))
         hud.outline(surface, r.inflate(pad, pad), scale)
 
 
 def _members(surface, style, scale, r, council, who, text_rgb, dim_rgb):
-    size = _size(scale)
+    size = _size(scale, "body")
     row_h = int(size * 1.9)
-    _line(surface, style, "COUNCIL MEMBERS", _size(scale, 0.8), dim_rgb,
-          pygame.Rect(r.x, r.y, r.w, row_h), "left")
-    _line(surface, style, "VOTES", _size(scale, 0.8), dim_rgb,
+    _line(surface, style, "COUNCIL MEMBERS", _size(scale, "secondary"),
+          dim_rgb, pygame.Rect(r.x, r.y, r.w, row_h), "left")
+    _line(surface, style, "VOTES", _size(scale, "secondary"), dim_rgb,
           pygame.Rect(r.x, r.y, r.w, row_h), "right")
     y = r.y + row_h
     for i, m in enumerate(council["members"]):
@@ -198,7 +209,7 @@ def _coloured(style, line, size, text_rgb, names):
 def _message(surface, style, scale, r, council, text_rgb, dim_rgb,
              who=None):
     """The message, then the list; returns [(rect, item index)]."""
-    size = _size(scale, 1.1)
+    size = _size(scale, "body")
     y = r.y
     names = {n: owner_rgb(c) for n, _race, c in (who or {}).values()
              if len(n) > 1}
@@ -215,7 +226,8 @@ def _message(surface, style, scale, r, council, text_rgb, dim_rgb,
     rects = []
     if menu:
         y += size
-        _line(surface, style, menu["title"].strip(), size, dim_rgb,
+        # the vote prompt is body text, primary (HD EXTENSION `ui_r3`)
+        _line(surface, style, menu["title"].strip(), size, text_rgb,
               pygame.Rect(r.x, y, r.w, size * 2), "center", engine=True)
         y += size * 2
         items = [(i, it) for i, it in enumerate(menu["items"])
@@ -224,17 +236,23 @@ def _message(surface, style, scale, r, council, text_rgb, dim_rgb,
         bh = int(size * 2.2)
         total = len(items) * bw + (len(items) - 1) * size
         x = r.centerx - total // 2
+        # HD EXTENSION `ui_r3`: the choices lit, the last one (ABSTAIN, or
+        # refusing the ruling) quiet, a disabled one dimmed; the words and
+        # the list are the engine's, only the look is HD's
+        last = len(menu["items"]) - 1 if len(items) > 1 else -1
         for i, it in items:
             b = pygame.Rect(x, min(y, r.bottom - bh), bw, bh)
+            state = "normal" if it["enabled"] else "disabled"
             with lang.verbatim():       # the engine's menu word (WO 408)
-                hud.small_button(surface, b, scale,
-                                 "normal" if it["enabled"] else "disabled",
-                                 it["text"].strip(), style_renderer=style)
+                hud.slant_button(surface, b, scale, state,
+                                 it["text"].strip(), style_renderer=style,
+                                 underline=it["enabled"],
+                                 primary=it["enabled"] and i != last)
             if it["enabled"]:
                 rects.append((b, i))
             x += bw + size
     else:
-        _line(surface, style, "Click to continue", _size(scale, 0.8),
+        _line(surface, style, "Click to continue", _size(scale, "secondary"),
               dim_rgb, pygame.Rect(r.x, r.bottom - size * 2, r.w, size * 2),
               "center")
     return rects
@@ -290,8 +308,8 @@ def _hall(surface, style, scale, council, state, who, text_rgb, dim_rgb):
                                 max(2, int(4 * scale)))
         _plate(surface, style, scale,
                pygame.Rect(rect.x, rect.bottom + int(4 * scale), rect.w, 0),
-               [(name, _size(scale, 0.75), owner_rgb(colour), True),
-                (f"{m['votes']}", _size(scale, 0.75), text_rgb)])
+               [(name, _size(scale, "compact"), owner_rgb(colour), True),
+                (f"{m['votes']}", _size(scale, "compact"), text_rgb)])
     for k, rect in enumerate(stands):
         player = council["nominees"][k]
         name, race, colour = who.get(player, (f"#{player}", "", None))
@@ -302,13 +320,13 @@ def _hall(surface, style, scale, council, state, who, text_rgb, dim_rgb):
         if council["voter"] == player:
             pygame.draw.ellipse(surface, owner_rgb(colour), rect,
                                 max(2, int(3 * scale)))
-        lines = [(name, _size(scale, 1.1), owner_rgb(colour), True),
-                 (race, _size(scale, 0.8), owner_rgb(colour), True),
+        lines = [(name, _size(scale, "body"), owner_rgb(colour), True),
+                 (race, _size(scale, "secondary"), owner_rgb(colour), True),
                  (f"{council['received'][k]} VOTES RECEIVED  ·  "
-                  f"{council['own_votes'][k]} OWN", _size(scale, 0.75),
+                  f"{council['own_votes'][k]} OWN", _size(scale, "secondary"),
                   dim_rgb)]
         if council["state"] == "elected" and council["vote_for"] == k:
-            lines.append(("ELECTED", _size(scale, 1.1), owner_rgb(colour)))
+            lines.append(("ELECTED", _size(scale, "body"), owner_rgb(colour)))
         _plate(surface, style, scale,
                pygame.Rect(rect.x, rect.bottom - int(110 * scale),
                            rect.w, 0), lines)

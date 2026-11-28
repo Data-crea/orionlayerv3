@@ -43,6 +43,7 @@ def _settings(screen):
 def geometry(out, rule):
     """Add the switch and the fill bars to `gmorion.bands`' dict, in the
     frame colour's columns (decision 5: one place for draw and click)."""
+    from . import gmorion
     hb, rr = out["hue_bar"], out["hue_reset"]
     # the switch is the row's drop-down field (`oldrop`, work order 251)
     sw = out["glass_field"]
@@ -52,7 +53,8 @@ def geometry(out, rule):
     fr = out["fill"]
     out["fill_bar"] = pygame.Rect(hb.x, fr.y + (fr.h - hb.h) // 2, hb.w,
                                   hb.h)
-    out["fill_reset"] = pygame.Rect(rr.x, fr.y, rr.w, fr.h)
+    out["fill_reset"] = gmorion.reset_rect(
+        pygame.Rect(rr.x, fr.y, rr.w, fr.h))
     to = out["fill_tone"]
     sat, bright = out["sat_bar"], out["bright_bar"]
     ty = to.y + (to.h - hb.h) // 2
@@ -175,16 +177,14 @@ def render(screen, surface, geo, words, size, lx):
     from . import gmorion
     h, s, lum = controls(screen)
     gmorion._text(screen, surface, words.get("fill", "Box fill"), size,
-                  gmorion.COL_OPTION, lx, geo["fill"])
+                  gmorion.col_option(), lx, geo["fill"])
     _bar(screen, surface, geo["fill_bar"], lambda v: _show(v, 1.0), h,
          0.0, 1.0, key=("hue", _look()))
-    reset = geo["fill_reset"]
-    gmorion._text(screen, surface, words.get("reset", "Reset"), size,
-                  gmorion.COL_OPTION if fill.is_default()
-                  else gmorion.COL_STATE, reset.x, reset,
-                  gmorion._reset_room(screen, reset))
+    gmorion.reset_button(screen, surface, geo["fill_reset"],
+                         words.get("reset", "Reset"), size,
+                         not fill.is_default())
     gmorion._text(screen, surface, words.get("fill_tone", "Box fill tone"),
-                  size, gmorion.COL_OPTION, lx, geo["fill_tone"])
+                  size, gmorion.col_option(), lx, geo["fill_tone"])
     _bar(screen, surface, geo["fill_sat_bar"], lambda v: _show(h, v), s,
          0.0, 1.0, key=("sat", round(h, 4), _look()))
     _bar(screen, surface, geo["fill_lum_bar"],

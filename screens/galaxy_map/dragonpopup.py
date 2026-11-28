@@ -44,16 +44,21 @@ clear.
 """
 import pygame
 
-from core import dragonwire, lang, turnpopup
+from core import dragonwire, lang, popupbuttons, turnpopup
 from core.hud import blocks as hud
-from core.hud import text as hudtext
+from core.hud import system
 
 #: The gap between the strip and the nav bar (or the window's bottom edge
 #: where the bar is not laid out), in reference px of 1080 — HD's choice.
 REF_GAP = 12
+#: The navigation row's boxes (their tops bound the strip from below) and
+#: the most of the window's height the strip may take.
+NAV_BOXES = ("nav_colonies", "nav_planets", "nav_fleets", "nav_leaders",
+             "nav_races", "nav_info")
+MAX_STRIP = 0.16
 
 
-def render(host, surface, style, c, popup, state):
+def render(host, surface, style, c, popup, state, frame=None):
     """Draw the strip and return `(rects, buttons, point)`: its rects (the
     strip itself first, taking no click, so a click on its text reaches no
     star under it, then CLOSE), its buttons' actions, and `point(x, y)` ->
@@ -63,37 +68,54 @@ def render(host, surface, style, c, popup, state):
     s = win_h / 1080
     pad = int(turnpopup.REF_PAD * s)
     w = min(int(turnpopup.REF_W * s), win_w - 2 * pad)
-    size = max(10, int(turnpopup.REF_FONT * s))
-    colour = hudtext.colour("value")
+    colour = system.colour("text_primary")
     bw, bh = int(turnpopup.REF_BUTTON[0] * s), int(turnpopup.REF_BUTTON[1] * s)
     text_w = w - 3 * pad - bw
-    with lang.verbatim():                 # the engine's own message
-        rows = [r for r in turnpopup._wrap(style, " ".join(c["lines"]), size,
-                                           text_w, colour) if r is not None]
-    step = int(size * 1.3)
-    h = max(bh, len(rows) * step) + pad
-    bar = None
-    if host is not None:
-        # work order 420: the strip stands on the map window's bottom edge,
-        # clear of the frame picture's bar (which it hung above the TURN
-        # button of the drawn HUD before)
-        bar = host.box_screen_rect("map_area")
-    bottom = (bar.bottom if bar is not None else win_h) - int(REF_GAP * s)
+    # HD EXTENSION `ui_r3`: the strip stands ABOVE the navigation row (the
+    # tops of the nav buttons; the map window's bottom edge alone let it
+    # reach the bar and cover INFO, and with no map laid out it stood on the
+    # window's bottom edge) and its message is ONE `body`-role size that is
+    # stepped down until it fits the room above the row (never wrapped to
+    # four lines of 28).
+    bottom = win_h
+    if frame is not None:
+        tops = [r.top for r in (frame.box_screen_rect(n)
+                                for n in NAV_BOXES) if r is not None]
+        bar = frame.box_screen_rect("map_area")
+        if bar is not None:
+            bottom = bar.bottom
+        if tops:
+            bottom = min(bottom, min(tops))
+    bottom -= int(REF_GAP * s)
+    room = int(win_h * MAX_STRIP) - pad
+    size = max(10, int(system.font_px("body") * s))
+    floor = max(9, int(size * 0.7))
+    while True:
+        with lang.verbatim():             # the engine's own message
+            rows = [r for r in turnpopup._wrap(
+                style, " ".join(c["lines"]), size, text_w, colour)
+                if r is not None]
+        step = int(size * 1.3)
+        h = max(bh, len(rows) * step) + pad
+        if h <= room or size <= floor:
+            break
+        size -= 1
     strip = pygame.Rect((win_w - w) // 2, bottom - h, w, h)
     hud.popup(surface, strip, s)
     y = strip.y + (h - len(rows) * step) // 2
     for r in rows:
         surface.blit(r, (strip.x + pad, y))
         y += step
-    rects, buttons = [(strip.copy(), None)], []
+    rects, buttons, items = [(strip.copy(), None)], [], []
+    main = turnpopup._main_labels(c)
     for label, action in c["buttons"]:
         r = pygame.Rect(strip.right - pad - bw, strip.y + (h - bh) // 2,
                         bw, bh)
-        hud.action_button(surface, r, s,
-                          "normal" if action is not None else "disabled",
-                          label, style_renderer=style)
+        items.append((r, label, "normal" if action is not None
+                      else "disabled", label in main))
         rects.append((r, action))
         buttons.append(action)
+    popupbuttons.draw(surface, style, items, s)
 
     def point(x, y):
         return star_action(host, popup, state, x, y)

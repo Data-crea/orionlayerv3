@@ -17,20 +17,29 @@ import re
 
 import pygame
 
-from core import fontscale, lang, mouse as mouse_input
+from core import groupfit, mouse as mouse_input
 from core.hud import blocks as hud
-from core.hud import glyphs
+from core.hud import glyphs, system
 
-from core import palette
 from core.structs import settings as settings_spec
 from screens.game_menu import gmframe, nodes
 
-COL_BUTTON = palette.require("game_menu", "button_text")
-COL_TITLE = palette.require("game_menu", "title")
-COL_ROW = palette.require("game_menu", "row_text")
-COL_ACTIVE = palette.require("game_menu", "row_active")
-COL_DETAIL = palette.require("game_menu", "row_detail")
-COL_OPTION = palette.require("game_menu", "option_text")
+# HD EXTENSION `ui_r3` (Data, 28 Nov 2026): the menu's words wear the design
+# system's roles — text_primary rows and buttons, text_secondary details, the
+# selected cyan for the active slot — not the orange of the old palette.
+# Functions, so a mod's style.json reaches them after the import.
+
+
+def col_button():
+    return system.colour("text_primary")
+
+
+def col_detail():
+    return system.colour("text_secondary")
+
+
+def col_active():
+    return system.colour("selected")
 
 #: Which HESTRNGS id is the Load/Save status a slot message names.
 SCREEN_DATA = {nodes.LOAD: 2, nodes.SAVE: 3}
@@ -67,10 +76,10 @@ def row_at(screen, name, count, x, y):
     return None
 
 
-def _size(screen, b, key="font_size", default=24):
-    # The seated menu's ONE factor applies to type as to rects (gmframe.seat).
-    return screen.layout.font_size(b.style.get(key, default)
-                                   * getattr(screen, "content_scale", 1.0))
+def _role(screen, role):
+    """Device px of a design-system type role (HD EXTENSION `ui_r3`; the
+    sizes were the boxes' `font_size` x the seated menu's factor)."""
+    return system.font(screen.layout, role)
 
 
 def _blit(screen, surface, text, size, color, x, y, center_w=None):
@@ -82,13 +91,12 @@ def _blit(screen, surface, text, size, color, x, y, center_w=None):
 
 
 def _blit_fit(screen, surface, text, size, color, x, y, width):
-    """Shrink one line until it fits `width`, never cut it — the
-    original squeezes rather than truncates (fundament, "When the
-    original states a PROPORTION")."""
+    """One line at exactly `size`, cut with an ellipsis when it does not
+    fit `width` (HD EXTENSION `ui_r3`: the size is the group's, so the old
+    squeeze to a smaller size per line gives way to the ellipsis, the
+    design system's last resort, `core.groupfit`)."""
+    text = groupfit.ellipsize(screen.style, text, size, width)
     img = screen.style.render_text(text, size, tuple(color[:3]))
-    while img.get_width() > width and size > 8:
-        size -= 1
-        img = screen.style.render_text(text, size, tuple(color[:3]))
     surface.blit(img, (x, y))
 
 
@@ -110,39 +118,24 @@ def panel(screen, surface, name):
 
 
 def fit_size(screen, b, word):
-    """The font size `word` is drawn at in button box `b`: the box's own,
-    and outside English the largest one that keeps the word inside 90 % of
-    the button (the text-fit rule, work order 200 C: ÜBERNEHMEN was wider
-    than its button); English is drawn exactly as before."""
-    size = _size(screen, b, default=30)
-    scaled = fontscale.factor() != 1.0
-    if lang.current() == lang.DEFAULT and not scaled:
-        return size
-    r = b.screen_rect
-    # ONE RULE AT EVERY TEXT SIZE (Data, 15 November 2026: the buttons'
-    # words read large at 100 % and small at 120 %). Work order 356 made
-    # the room smaller by the glyph's share as soon as the factor was not
-    # 1.0, so the word jumped from 24 px to 18 px between 1.00 and 1.05
-    # while the rest of the screen grew. The word now gets the same 90 %
-    # of the button at 0.85 to 1.20; the glyph is drawn beside it when it
-    # still fits (`hud.icon_beside`) and left out when it does not.
-    room = r.w * 0.9
-    while size > 8 and screen.style.render_text(
-            word, size, (255, 255, 255)).get_width() > room:
-        size -= 1
-    return size
+    """The font size `word` is drawn at in button box `b`: the `button`
+    role, or the largest below it that keeps the word inside 90 % of the
+    button (the text-fit rule, work order 200 C). HD EXTENSION `ui_r3`:
+    the same rule in every language and at every text-size factor; the
+    boxes are wide enough for the German words at the role's size, so the
+    rule only ever acts at an extreme factor."""
+    return groupfit.common_size(screen.style, [(word, int(b.screen_rect.w
+                                                          * 0.9))],
+                                _role(screen, "button"))
 
 
 def group_size(screen, items):
     """HD EXTENSION `button_group_size` (Data, 26 October 2026: in German
     SPIEL SPEICHERN and EINSTELLUNGEN stood smaller than SPIEL LADEN beside
-    them): outside English the buttons of one dialog share ONE font size,
-    the smallest `fit_size` any of them needs, so no word is drawn past its
-    button and none looks larger than its neighbours. `items` is
-    [(box name, word)]; None in English, where each button keeps its own
-    size as before."""
-    if lang.current() == lang.DEFAULT and fontscale.factor() == 1.0:
-        return None
+    them), kept and extended by `ui_r3`: the buttons of one dialog share
+    ONE font size in every language, the smallest `fit_size` any of them
+    needs, so no word is drawn past its button and none looks larger than
+    its neighbours. `items` is [(box name, word)]."""
     sizes = []
     for name, text in items:
         b = box(screen, name)
@@ -151,10 +144,12 @@ def group_size(screen, items):
     return min(sizes) if sizes else None
 
 
-def button(screen, surface, name, word, size=None):
+def button(screen, surface, name, word, size=None, primary=False):
     """A button of the menu: the HUD's small button (decision 71), lit
     while pressed and on hover; its word in code as before. `size` is the
-    dialog's shared size (`group_size`), None for the button's own."""
+    dialog's shared size (`group_size`), None for the button's own. HD
+    EXTENSION `ui_r3`: `primary` is the dialog's one decision (LOAD, SAVE,
+    ACCEPT), drawn as the lit action button; the others stay quiet."""
     b = box(screen, name)
     if b is None or b.screen_rect is None:
         return
@@ -164,10 +159,13 @@ def button(screen, surface, name, word, size=None):
         state = "hover"
     else:
         state = "normal"
-    hud.small_button(surface, b.screen_rect, screen.layout.scale, state)
+    if primary:
+        hud.action_button(surface, b.screen_rect, screen.layout.scale, state)
+    else:
+        hud.small_button(surface, b.screen_rect, screen.layout.scale, state)
     size = size or fit_size(screen, b, word)
     img = screen.style.render_text(
-        word, size, tuple(screen.pressed.colour(name, COL_BUTTON)[:3]))
+        word, size, tuple(screen.pressed.colour(name, col_button())[:3]))
     r = b.screen_rect
     # The button's glyph beside the word when both fit (work order 179).
     cx = hud.icon_beside(surface, r, glyphs.for_button("game_menu", name),
@@ -254,7 +252,7 @@ def _row_labels(screen, rule, rows, size):
     does not hold it the text stands as the game wrote it."""
     ids, alts = rule.get("label_ids", []), rule.get("alt", [])
     drop = rule.get("label_drop_words", {})
-    out, fitted = {}, {}
+    out, cells = {}, []
     for i, band in enumerate(rows):
         if i >= len(ids):
             continue
@@ -266,34 +264,43 @@ def _row_labels(screen, rule, rows, size):
         limit = (int(band.w * rule.get("alt_x", 0.77))
                  if i < len(alts) and alts[i] else band.w)
         room = band.x + limit - lx
-        fit = size
-        while fit > 8 and screen.style.render_text(
-                text, fit, (255, 255, 255)).get_width() > room:
-            fit -= 1
         out[i] = [text, size, lx]
-        if fit < size:
-            fitted[i] = fit
-    if fitted:
-        shared = min(fitted.values())
-        for i in fitted:
-            out[i][1] = shared
+        cells.append((text, room))
+        if i < len(alts) and alts[i]:
+            # the shortcut's column is part of the group: one size for all
+            cells.append((alts[i], band.right
+                          - (band.x + int(band.w * rule.get("alt_x", 0.77)))))
+    # HD EXTENSION `ui_r3` (Data, 28 Nov 2026: rows auto-shrunk one by one):
+    # ONE size for every label and shortcut of the dialog, the role's size or
+    # the largest below it at which the longest of them fits its room.
+    shared = groupfit.common_size(screen.style, cells, size,
+                                  int(size * 0.7))
+    for i in out:
+        out[i][1] = shared
     return {i: tuple(v) for i, v in out.items()}
 
 
 def _settings(screen, surface):
     panel(screen, surface, "body")
     title = box(screen, "settings_title")
-    if title is not None:
-        title.text = word(screen, "settings", "title")
-        title.text_color = COL_TITLE
-        title.render(surface, screen.layout, screen.style)
+    if title is not None and title.screen_rect is not None:
+        # HD EXTENSION `ui_r3`: the dialog's title in the `panel_title`
+        # role (it was 34 x the seated factor, about 40 px)
+        img = screen.style.render_text(
+            word(screen, "settings", "title"), _role(screen, "panel_title"),
+            tuple(system.colour("text_primary")[:3]))
+        r = title.screen_rect
+        surface.blit(img, (r.x + (r.w - img.get_width()) // 2,
+                           r.y + (r.h - img.get_height()) // 2))
     rule = screen.words.get("settings_rows", {})
     area_box = box(screen, "settings_rows")
     if area_box is not None and area_box.screen_rect:
-        size = _size(screen, area_box)
+        size = _role(screen, "body")
         alts = rule.get("alt", [])
         rows = list(bands(area_box.screen_rect, nodes.OPTIONS))
         labels = _row_labels(screen, rule, rows, size)
+        # one size for the labels and the shortcuts (see `_row_labels`)
+        lsize = next(iter(labels.values()))[1] if labels else size
         for i, band in enumerate(rows):
             side = int(band.h * rule.get("checkbox", 0.7))
             square = pygame.Rect(band.x, band.y + (band.h - side) // 2,
@@ -303,16 +310,18 @@ def _settings(screen, surface):
             hud.checkbox(surface, square, screen.layout.scale,
                          bool(screen.flags is not None and screen.flags[i]))
             if i in labels:
-                text, lsize, lx = labels[i]
+                text, _, lx = labels[i]
                 ty = band.y + (band.h - lsize) // 2
-                _blit(screen, surface, text, lsize, COL_OPTION, lx, ty)
-            ty = band.y + (band.h - size) // 2
+                _blit(screen, surface, text, lsize,
+                      system.colour("text_primary"), lx, ty)
+            ty = band.y + (band.h - lsize) // 2
             if i < len(alts) and alts[i]:
-                _blit(screen, surface, alts[i], size, COL_OPTION,
+                _blit(screen, surface, alts[i], lsize,
+                      system.colour("text_secondary"),
                       band.x + int(band.w * rule.get("alt_x", 0.77)), ty)
     _orionlayer_button(screen, surface)
     button(screen, surface, "settings_accept",
-           word(screen, "settings", "accept"))
+           word(screen, "settings", "accept"), primary=True)
 
 
 def _orionlayer_button(screen, surface):
@@ -331,18 +340,24 @@ def _orionlayer_button(screen, surface):
     state = ("pressed" if screen.pressed.is_down("orionlayer_open") else
              "hover" if r.collidepoint(mouse_input.pos()) else "normal")
     hud.small_button(surface, r, screen.layout.scale, state)
-    col = tuple(screen.pressed.colour("orionlayer_open", COL_BUTTON)[:3])
+    col = tuple(screen.pressed.colour("orionlayer_open", col_button())[:3])
     from core.hud import art
-    ic = art.mask("gameplay", int(r.h * 0.55), col)
+    ic = art.mask("gameplay", int(r.h * 0.5), col)
     x = r.x + int(r.h * 0.4)
     if ic is not None:
         surface.blit(ic, (x, r.y + (r.h - ic.get_height()) // 2))
-        x += ic.get_width() + int(r.h * 0.35)
+        x += ic.get_width() + int(r.h * 0.3)
     arrow = int(r.h * 0.6)
-    _blit_fit(screen, surface, word(screen, "settings", "orionlayer"),
-              _size(screen, b, default=30), col, x,
-              r.y + (r.h - _size(screen, b, default=30)) // 2,
-              r.right - arrow - x)
+    # HD EXTENSION `ui_r3`: the `button` role, fitted to the room between
+    # the gear and the arrow (the German word is long), cut with an ellipsis
+    # only below the group floor
+    text = word(screen, "settings", "orionlayer")
+    room = r.right - arrow - x
+    size = groupfit.common_size(screen.style, [(text, room)],
+                                _role(screen, "button"))
+    text = groupfit.ellipsize(screen.style, text, size, room)
+    img = screen.style.render_text(text, size, col)
+    surface.blit(img, (x, r.y + (r.h - img.get_height()) // 2))
     s = max(3, r.h // 6)
     cx, cy = r.right - arrow // 2 - s // 2, r.centery
     # LOOK EXCEPTION marking: the button's arrow (Data's mockup), its word's colour
@@ -357,8 +372,9 @@ def _slots(screen, surface, node):
     rule = screen.words.get("slot_rows", {})
     list_box = box(screen, "slot_list")
     if list_box is not None and list_box.screen_rect:
-        size = _size(screen, list_box, default=28)
-        small = _size(screen, list_box, "detail_font_size", 22)
+        # HD EXTENSION `ui_r3`: names in `body`, dates in `caption`
+        size = _role(screen, "body")
+        small = _role(screen, "caption")
         slots, active = slots_for(screen, node), active_slot(screen)
         empty = game_string(screen, rule.get("empty", 388))
         editor = screen.save
@@ -376,7 +392,8 @@ def _slots(screen, surface, node):
                 text = (rule.get("invalid", "* INVALID *")
                         if slot["status"] == 2 else slot["description"])
                 color = screen.pressed.colour(
-                    f"slot_{i}", COL_ACTIVE if i == active else COL_ROW)
+                    f"slot_{i}", col_active() if i == active
+                    else system.colour("text_primary"))
                 _blit_fit(screen, surface, text, size, color, x,
                           top.y + (top.h - size) // 2, top.w)
             # Without the slot message a row is its plate and nothing more:
@@ -385,14 +402,16 @@ def _slots(screen, surface, node):
                 dy = band.y + int(band.h * rule.get("detail_y", 0.45))
                 if slots[i]["description"] != empty:
                     _blit(screen, surface, slots[i]["stardate"], small,
-                          COL_DETAIL, x, dy)
-                _blit(screen, surface, slots[i]["date"], small, COL_DETAIL,
+                          col_detail(), x, dy)
+                _blit(screen, surface, slots[i]["date"], small, col_detail(),
                       row.x + int(row.w * rule.get("date_x", 0.48)), dy)
     shown = [(name, word(screen, node, name.split("_", 1)[1]))
              for name, key in screen.BUTTONS[node]]
     size = group_size(screen, shown)
     for name, text in shown:
-        button(screen, surface, name, text, size)
+        # LOAD / SAVE is the dialog's decision, CANCEL stays quiet
+        button(screen, surface, name, text, size,
+               primary=name.split("_", 1)[1] != "cancel")
 
 
 DIALOGS = {

@@ -34,7 +34,9 @@ import pygame
 from core import mouse as mouse_input
 from core.hud import art
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
+from core import groupfit
 
 from . import gmorion, oldrop
 
@@ -57,7 +59,11 @@ TABS = (("appearance", ("colours", "frame", "tone", "glass", "fill",
 TAB_NAMES = tuple(name for name, _ in TABS)
 #: The window in the game window: its height's share, its width capped by
 #: the screen's width and by its own height.
-HEIGHT, WIDTH, WIDTH_BY_HEIGHT = 0.83, 0.64, 1.25
+#: HD EXTENSION `ui_r3` (Data, 28 Nov 2026: the window was about 1100 x 900
+#: for three to seven rows): 0.68 / 0.58 / 1.45 instead of 0.83 / 0.64 /
+#: 1.25, about 18 % less high and 5 % less wide (the German labels need
+#: their room at the body size); the rows and the footer follow.
+HEIGHT, WIDTH, WIDTH_BY_HEIGHT = 0.68, 0.58, 1.45
 #: Columns of a row, as shares of its width: the value column starts at
 #: `value_x`, the colour bars end at `hue_end` (gmorion's rule keys), a
 #: drop-down field is `field_w` wide.
@@ -68,7 +74,7 @@ HEIGHT, WIDTH, WIDTH_BY_HEIGHT = 0.83, 0.64, 1.25
 MOD_BUTTON_EXTRA = 0.04
 #: `value_x` is `gmorion.ROW_VALUE_X` (HD EXTENSION, 6 November 2026: the
 #: value column sits a share further right than the 0.36 it had).
-ROW_RULE = {"value_x": gmorion.ROW_VALUE_X, "hue_end": 0.80, "field_w": 0.36,
+ROW_RULE = {"value_x": gmorion.ROW_VALUE_X, "hue_end": 0.80, "field_w": 0.34,
             "swatch_x": 0.75, "swatch_gap": 0.2}
 #: The title plate's aspect: the cut piece's, 4780 x 240 (`hud_cut.TITLE`),
 #: and the title's room on it: between the two orange lamps (measured on
@@ -150,14 +156,14 @@ def geometry(screen):
                                // 2 - s // 2 + gap, s, s)
     top = out["plate"].bottom + gap * 2
     bottom = win.bottom - pad
-    aw = int(win.w * 0.38)
+    aw = int(win.w * 0.46)   # ui_r3: room for the German word at 1.2
     out["apply"] = pygame.Rect(win.right - pad - aw, bottom - int(row * 1.25),
                                aw, int(row * 1.25))
     out["footer_y"] = out["apply"].y - gap * 2
     out["note"] = pygame.Rect(win.x + pad, out["apply"].y,
                               out["apply"].x - win.x - 2 * pad,
                               out["apply"].h)
-    nav = pygame.Rect(win.x + pad, top, int(win.w * 0.26),
+    nav = pygame.Rect(win.x + pad, top, int(win.w * 0.23),
                       out["footer_y"] - gap * 2 - top)
     out["nav"] = nav
     th = int(row * 1.45)
@@ -306,13 +312,16 @@ def render(screen, surface):
     plate = art.fit(art.TITLE_PLATE, geo["plate"].h, geo["plate"].w)
     if plate is not None:
         surface.blit(plate, geo["plate"].topleft)
-    title = hudtext.render(screen.style, say(screen, "title",
-                                             "SETTINGS"),
-                           "title", geo["title"].h)
-    while title.get_width() > geo["title"].w and title.get_height() > 8:
-        title = pygame.transform.smoothscale(
-            title, (int(title.get_width() * 0.95),
-                    int(title.get_height() * 0.95)))
+    # HD EXTENSION `ui_r3`: the plate's title in the `panel_title` role,
+    # squeezed only as far as the plate's lamps allow
+    word = say(screen, "title", "SETTINGS").upper()
+    tsize = groupfit.common_size(
+        screen.style, [(word, geo["title"].w)],
+        min(system.font(screen.layout, "panel_title"),
+            int(geo["title"].h * 0.95)), 10)
+    title = screen.style.render_text(
+        groupfit.ellipsize(screen.style, word, tsize, geo["title"].w), tsize,
+        tuple(system.colour("text_primary")[:3]))
     hudtext.blit(surface, title, geo["title"])
     _render_close(screen, surface, geo["close"], scale)
     _render_tabs(screen, surface, geo, scale)
@@ -351,66 +360,87 @@ def _render_close(screen, surface, rect, scale):
 
 
 def _render_tabs(screen, surface, geo, scale):
+    """The tabs: every word in the `button` role at ONE size (the longest
+    word sets it, `groupfit`), the words starting in one column whatever
+    the icon's width (HD EXTENSION `ui_r3`), and the chosen tab "selected"
+    in the system's cyan, not the pale fill of the generic active state."""
     from . import olmsg
+    cyan = system.colour("selected")
+    rects = {name: geo["tab_" + name] for name in TAB_NAMES}
+    words = {name: say(screen, "tab_" + name, name).upper()
+             for name in TAB_NAMES}
+    r0 = rects[TAB_NAMES[0]]
+    col_x = int(r0.h * 0.3)
+    word_x = col_x + int(r0.h * 0.5) + int(r0.h * 0.25)
+    size = groupfit.common_size(
+        screen.style,
+        [(words[n], r0.w - word_x - int(r0.h * 0.3)) for n in TAB_NAMES],
+        system.font(screen.layout, "button"))
     for name in TAB_NAMES:
-        r = geo["tab_" + name]
+        r = rects[name]
         on = screen.orionlayer.tab == name
-        hud.small_button(surface, r, scale, "active" if on else _state(r))
-        col = hudtext.colour("button")
-        # the Turn messages tab's icon is Data's own picture from the mod
-        # folder (`olmsg.tab_icon`); without it the word keeps the others'
-        # column
+        hud.small_button(surface, r, scale, _state(r))
+        col = tuple(cyan if on else system.colour("text_primary"))
+        if on:
+            gmorion.selected_edge(surface, r, scale)
+        # the messages tab's icon is Data's own picture from the mod
+        # folder (`olmsg.tab_icon`); without it the word keeps the column
         if name in art.MASKS:
             ic = art.mask(name, int(r.h * 0.5), col)
         elif name == "messages":
             ic = olmsg.tab_icon(int(r.h * 0.5), col)
         else:
             ic = None
-        x = r.x + int(r.h * 0.3)
         if ic is not None:
-            surface.blit(ic, (x, r.y + (r.h - ic.get_height()) // 2))
-            x += ic.get_width() + int(r.h * 0.25)
-        else:
-            x += int(r.h * 0.5) + int(r.h * 0.25)
-        word = hudtext.render(screen.style,
-                              say(screen, "tab_" + name, name).upper(),
-                              "button", r.h, col)
-        room = r.right - x - int(r.h * 0.15)
-        if word.get_width() > room > 0:
-            word = pygame.transform.smoothscale(
-                word, (room, max(1, word.get_height() * room
-                                 // word.get_width())))
-        hudtext.blit(surface, word, pygame.Rect(x, r.y, r.right - x, r.h),
+            surface.blit(ic, (r.x + col_x + (int(r.h * 0.5) - ic.get_width())
+                              // 2, r.y + (r.h - ic.get_height()) // 2))
+        word = screen.style.render_text(
+            groupfit.ellipsize(screen.style, words[name], size,
+                               r.w - word_x - int(r.h * 0.3)), size, col)
+        hudtext.blit(surface, word,
+                     pygame.Rect(r.x + word_x, r.y, r.w - word_x, r.h),
                      align="left")
 
 
 def _render_heading(screen, surface, geo):
+    """The tab's heading (`panel_title`, primary) and its subtitle
+    (`description`, secondary): roles, not the old 28 / 20 px."""
     tab = screen.orionlayer.tab
-    head = hudtext.render(screen.style, say(screen, "tab_" + tab, tab)
-                          .upper(), "title", geo["heading"].h)
+    head = screen.style.render_text(
+        say(screen, "tab_" + tab, tab).upper(),
+        system.font(screen.layout, "panel_title"),
+        tuple(system.colour("text_primary")[:3]))
     hudtext.blit(surface, head, geo["heading"], align="left")
     sub = screen.style.render_text(
         say(screen, "sub_" + tab, ""),
-        screen.layout.font_size(20 * getattr(screen, "content_scale", 1.0)),
-        tuple(gmorion.COL_STATE[:3]))
+        system.font(screen.layout, "description"),
+        tuple(gmorion.col_state()[:3]))
     hudtext.blit(surface, sub, geo["subtitle"], align="left", ink=False)
 
 
 def _render_footer(screen, surface, geo, scale):
+    """APPLY & CLOSE is the window's primary action: the lit action
+    button, its word in the `button` role with a margin to the edge (HD
+    EXTENSION `ui_r3`: it filled the button edge to edge at 1.2)."""
     r = geo["apply"]
-    hud.action_button(surface, r, scale, _state(r),
-                      say(screen, "apply", "Apply & Close"), None,
-                      screen.style)
-    for rect, line in zip(_note_lines(geo["note"], len(notes(screen))),
-                          notes(screen)):
-        size = screen.layout.font_size(20 * getattr(screen, "content_scale",
-                                                    1.0))
-        img = screen.style.render_text(line, size,
-                                       tuple(gmorion.COL_STATE[:3]))
-        while img.get_width() > rect.w and size > 8:
-            size -= 1
-            img = screen.style.render_text(line, size,
-                                           tuple(gmorion.COL_STATE[:3]))
+    hud.action_button(surface, r, scale, _state(r))
+    word = say(screen, "apply", "Apply & Close").upper()
+    size = groupfit.common_size(
+        screen.style, [(word, int(r.w * 0.84))],
+        system.font(screen.layout, "button"))
+    img = screen.style.render_text(
+        groupfit.ellipsize(screen.style, word, size, int(r.w * 0.84)), size,
+        tuple(system.colour("text_primary")[:3]))
+    hudtext.blit(surface, img, r)
+    lines = notes(screen)
+    size = system.font(screen.layout, "secondary")
+    size = groupfit.common_size(
+        screen.style, [(t, geo["note"].w) for t in lines], size) \
+        if lines else size
+    for rect, line in zip(_note_lines(geo["note"], len(lines)), lines):
+        img = screen.style.render_text(
+            groupfit.ellipsize(screen.style, line, size, rect.w), size,
+            tuple(gmorion.col_state()[:3]))
         hudtext.blit(surface, img, rect, align="left", ink=False)
 
 

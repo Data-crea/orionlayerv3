@@ -39,7 +39,7 @@ import pygame
 
 from core.hud import blocks as hud
 from core.hud import shell
-from core.hud import text as hudtext
+from core.hud import system
 from core.screen_base import ScreenBase
 
 log = logging.getLogger("credits")
@@ -157,9 +157,20 @@ class CreditsScreen(ScreenBase):
         k = inner.h / (WIN_Y1 - WIN_Y0)
         win_w = min(inner.w, int((WIN_X1 - WIN_X0) * k))
         win = pygame.Rect(inner.centerx - win_w // 2, inner.y, win_w, inner.h)
-        size = max(10, int(ROW_H * k * 0.72))
-        label, ink = hudtext.colour("label")[:3], hudtext.colour("value")[:3]
+        # HD EXTENSION `ui_r3`: the rows are body text (the role, through the
+        # layout scale), not 72 % of the row pitch (36 px at 1920); the roles'
+        # secondary/primary colours keep the left labels and right names apart
+        size = max(10, int(system.font_px("body") * s))
+        label, ink = system.colour("text_secondary"), \
+            system.colour("text_primary")
         dot = self.style.render_text(".", size, label)
+        # ... and the block (labels, dots, names) is centred in the panel,
+        # not hung at the window's left edge; the scroll is unchanged
+        # measured, never drawn: a row below the window is not rendered
+        widest = max((self.style.text_width(r, size)
+                      for _l, r in self._rows if r), default=0)
+        block_w = int((COLUMN_ONE + COLUMN_GAP) * k) + widest
+        shift = max(0, (win.w - block_w) // 2)
         y0 = scroll_y(self.frame(now), len(self._rows))
         clip = surface.get_clip()
         surface.set_clip(win)
@@ -186,7 +197,8 @@ class CreditsScreen(ScreenBase):
                              (int((COLUMN_ONE + COLUMN_GAP) * k), 0))
                 if inside < 1:
                     row.set_alpha(int(255 * inside))
-                surface.blit(row, (win.x, win.y + int((ny - WIN_Y0) * k)))
+                surface.blit(row, (win.x + shift,
+                                  win.y + int((ny - WIN_Y0) * k)))
         finally:
             surface.set_clip(clip)
         self.render_shell(surface)

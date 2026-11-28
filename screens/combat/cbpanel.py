@@ -72,8 +72,10 @@ from core import lang
 from core import nativeview as nat
 from core.hud import blocks as hud
 from core.hud import style as hudstyle
+from core.hud import system
 from core.hud import text as hudtext
-from . import cbart, cbmap, cbstatus, cbtarget
+from core import groupfit, textfit
+from . import cbart, cbmap, cbstatus, cbtarget, cbtext
 
 TABS = (("weapons", "WEAPONS"), ("specials", "SPECIALS"))
 BUTTONS = (("auto", "AUTO", ord("A")), ("scan", "SCAN", ord("S")),
@@ -105,6 +107,19 @@ ROW_COLOUR = {ON: (56, 132, 40),          # 0x53
               IN_REACH: (108, 220, 76),   # 0x56
               PAUSED: (212, 208, 44),     # 0xDC
               OFF: (148, 0, 0)}           # 0x4A
+#: HD EXTENSION `ui_r3`: the rows' ink by the design system's roles — the
+#: original's four colours (above, kept as the transcription) were a dark
+#: green on a dark panel. The state is still the word's colour: on is the
+#: primary text, able to hit the pointed target positive, off for one shot
+#: gold (a caution), off for good negative.
+ROW_ROLE = {ON: "text_primary", IN_REACH: "positive", PAUSED: "gold",
+            OFF: "negative"}
+
+
+def row_ink(mode):
+    return system.colour(ROW_ROLE[mode])
+
+
 #: The weapon list's columns (`row_columns`): the count's right edge and the
 #: name's left edge in the original's list, 114..263 (cmbtdrw1.cpp:2775,
 #: :2858, :2929), as fractions of its width.
@@ -354,9 +369,9 @@ class Panel:
         left = wins["status"]
         head = pygame.Rect(left.x + ins, left.y + ins, left.w - 2 * ins,
                            size + ins // 2)
-        hudtext.blit(surface, style.render_text(unit["name"], size,
-                                                hudtext.colour("value")[:3]),
-                     head, align="center")
+        hudtext.blit(surface, style.render_text(
+            unit["name"], cbtext.px("panel_title", scale),
+            system.colour("text_primary")), head, align="center")
         self._draw_systems(surface, style, scale, unit, names, ken, wins, ins,
                            size, small, specials, target, planet)
         # the original's status picture (work order 256, `cbstatus`); the
@@ -378,11 +393,12 @@ class Panel:
         body = self._draw_tabs(surface, style, scale, mid, bh, small, specials)
         row_h = max(small + 2, body.h // 8)
         if specials:
-            self._draw_specials(surface, style, names, unit, body, row_h, small,
-                                pad, ken)
+            self._draw_specials(surface, style, names, unit, body, row_h,
+                                cbtext.px("table", scale), pad, ken)
         else:
             self._draw_weapons(surface, style, scale, unit, names, ken, actives,
-                               computer, hover, body, row_h, small, pad)
+                               computer, hover, body, row_h,
+                               cbtext.px("table", scale), pad)
         self._draw_buttons(surface, style, scale, right, bw, bh, pad,
                            board_mode, live)
         return band
@@ -474,20 +490,29 @@ class Panel:
             if planet:
                 return
             hudtext.blit(surface, style.render_text(
-                word("systems", "Systems"), size,
-                hudtext.colour("value")[:3]), title, align="center")
-        # the rows' pitch is the original's ten of its 85: the words keep
-        # inside it (`text` at most the panel's small size)
-        pitch = (sysw.bottom - top) * 10 / 85
-        text = max(8, min(small, int(pitch * 0.92)))
+                word("systems", "Systems"), cbtext.px("section", scale),
+                system.colour("text_primary")), title, align="center")
+        # the rows' pitch is the original's ten of its 85; HD EXTENSION
+        # `ui_r3`: ONE size for every row (label and number), the table
+        # role taken down only as far as the pitch and the window's width
+        # allow, so no row touches its neighbour at any factor or language
+        text = cbtext.px("table", scale)
+        for _ in range(3):         # the pitch depends on the row's height
+            pitch = (sysw.bottom - top - text) * 10 / 71
+            text = cbtext.fit_ink(style, text, int(pitch) - 4)
+        cells = [(label, sysw.w - ins - textfit.measure(style, str(value),
+                                                        text))
+                 for _at, label, value in facts]
+        text = groupfit.common_size(style, cells, text, floor=8)
         for at, label, value in facts:
             y = top + int((sysw.bottom - top - text) * (at - 4) / 71)
             row = pygame.Rect(sysw.x, y, sysw.w, text + 2)
             hudtext.blit(surface, style.render_text(
-                label, text, hudtext.colour("label")[:3]), row, align="left")
+                label, text, system.colour("text_secondary")), row,
+                align="left")
             if value != "":
                 hudtext.blit(surface, style.render_text(
-                    str(value), text, hudtext.colour("value")[:3]), row,
+                    str(value), text, system.colour("text_primary")), row,
                     align="right")
 
     def _draw_tabs(self, surface, style, scale, mid, bh, small, specials):
@@ -529,6 +554,7 @@ class Panel:
         damaged = set(special_bits(unit.get("special_device_damage_flags")
                                    or [0] * 5))
         ready = list(unit.get("weapon_ready_flags") or [1] * 8)
+        row_px = cbtext.fit_ink(style, small, row_h - 5)
         # TRANSCRIPTION `specials_list` (work order 213): no cap — the
         # original prints row after row 11 px apart from y 0x17C
         # (cmbtdrw1.cpp:557-582), so a ninth runs on past its 88 px
@@ -540,20 +566,21 @@ class Panel:
             # the k-th system shown reads ready flag k (`Special_Is_On_
             # (ship, visible_special_count)`, cmbtdrw1.cpp:566)
             hudtext.blit(surface, style.render_text(
-                word, small, ROW_COLOUR[special_mode(
-                    ready[k] if k < len(ready) else 0, bit in damaged)]),
+                word, row_px, row_ink(special_mode(
+                    ready[k] if k < len(ready) else 0, bit in damaged))),
                 r.inflate(-pad, 0), align="left")
         if not have:
             hudtext.blit(surface, style.render_text(
                 (ken.panel_word("no_specials") if ken is not None and
                  hasattr(ken, "panel_word") else None) or
                 "No special systems", small,
-                hudtext.colour("label")[:3]),
+                system.colour("text_secondary")),
                 body, align="center")
 
     def _draw_weapons(self, surface, style, scale, unit, names, ken, actives,
                       computer, hover, body, row_h, small, pad):
         """The WEAPONS tab's rows, each a switch."""
+        row_px = cbtext.fit_ink(style, small, row_h - 5)
         for k, wpn in enumerate(unit["weapons"]):
             if wpn["count"] <= 0 or wpn["weapon_id"] <= 0:
                 continue
@@ -574,10 +601,10 @@ class Panel:
             col = r.x + int(r.w * COUNT_RIGHT)
             name_x = r.x + int(r.w * NAME_LEFT)
             hudtext.blit(surface, style.render_text(
-                str(count), small, ROW_COLOUR[mode]),
+                str(count), row_px, row_ink(mode)),
                 pygame.Rect(r.x, r.y, col - r.x, r.h), align="right")
             hudtext.blit(surface, style.render_text(
-                label, small, ROW_COLOUR[mode]),
+                label, row_px, row_ink(mode)),
                 pygame.Rect(name_x, r.y, r.right - pad // 2 - name_x,
                             r.h), align="left")
             self.rows.append((r, k))
@@ -597,8 +624,16 @@ class Panel:
                                                "scan": "scan"}.get(key) or \
                 key == "log" and self.log_open else \
                 "normal" if key in live or hotkey is None else "disabled"
-            hud.small_button(surface, r, scale, state, word,
-                             style_renderer=style)
+            if key == "done" and state == "normal":
+                # HD EXTENSION `ui_r3`: DONE ends the unit's turn — the
+                # battle's one main action — and wears the lit edge of the
+                # primary button (chamfered like its siblings); the other
+                # eight stay quiet. Key, hotkey and hit rect unchanged.
+                hud.action_button(surface, r, scale, state, word,
+                                  style_renderer=style)
+            else:
+                hud.small_button(surface, r, scale, state, word,
+                                 style_renderer=style)
             self.all_buttons[key] = r
             if key in live or hotkey is None:
                 self.rects[key] = r

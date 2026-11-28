@@ -54,8 +54,9 @@ from core import mouse
 from core import msgbox
 from core import textfit
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
-from . import cbscan, cbscanview
+from . import cbscan, cbscanview, cbtext
 
 #: Board_Popup_'s four buttons, by their native top-left (cmbtdrw1.cpp:1603-1607).
 BOARD_FIELDS = {"less": (0xA4, 0xFD), "more": (0x196, 0xFD),
@@ -195,10 +196,10 @@ class Popups:
         by any click or key as the original's one full-screen field
         (gendraw.cpp:201-207)."""
         k = self._k(surface)
-        size = max(10, int(28 * k))
+        size = cbtext.px("body", k)         # HD EXTENSION ui_r3: the role
         lines = textfit.wrap_rendered(style, self.notice, size,
                                       int((720 - 48) * k),
-                                      hudtext.colour("value"))
+                                      system.colour("text_primary"))
         inner, k = self._box(surface, scale, 720, sum(
             ln.get_height() + 4 for ln in lines) + int(10 * k))
         y = inner.y
@@ -209,13 +210,17 @@ class Popups:
 
     def _draw_board(self, surface, style, scale, cp):
         k = self._k(surface)
-        size = max(10, int(26 * k))
+        # HD EXTENSION `ui_r3`: the question in the body role, the choice
+        # in the metric role between the range's ends in the secondary
+        # colour (they were 26 px beside buttons of 20)
+        size = cbtext.px("body", k)
+        big = cbtext.px("metric", k)
         lines = textfit.wrap_rendered(style, cp["message"], size,
                                       int((820 - 48) * k),
-                                      hudtext.colour("value"))
+                                      system.colour("text_primary"))
         bh = max(size + 10, int(46 * k))
         inner, k = self._box(surface, scale, 820, sum(
-            ln.get_height() + 4 for ln in lines) + int(18 * k) + size +
+            ln.get_height() + 4 for ln in lines) + int(18 * k) + big +
             int(14 * k) + bh // 2 + int(34 * k) + bh + int(8 * k))
         y = inner.y
         for line in lines:
@@ -225,11 +230,14 @@ class Popups:
         # the range and the choice (Draw_Board_Popup_, :2750-2762)
         y += int(18 * k)
         cols = (inner.x + inner.w // 6, inner.centerx, inner.right - inner.w // 6)
-        for x, v in zip(cols, (cp["min"], cp["marines"], cp["max"])):
-            t = style.render_text(str(v), size, hudtext.colour(
-                "value" if v == cp["marines"] else "label")[:3])
+        for i, (x, v) in enumerate(zip(cols, (cp["min"], cp["marines"],
+                                              cp["max"]))):
+            mid = i == 1
+            t = style.render_text(
+                str(v), big if mid else size,
+                system.colour("text_primary" if mid else "text_secondary"))
             surface.blit(t, t.get_rect(midtop=(x, y)))
-        y += size + int(14 * k)
+        y += big + int(14 * k)
         bar = pygame.Rect(cols[0], y, cols[2] - cols[0], max(6, int(16 * k)))
         hud.field(surface, bar, scale)
         self.rects["bar"] = bar

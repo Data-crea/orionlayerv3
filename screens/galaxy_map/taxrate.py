@@ -30,9 +30,9 @@ import logging
 
 import pygame
 
-from core import lang
+from core import groupfit, lang, popupbuttons
 from core.hud import blocks as hud
-from core.hud import text as hudtext
+from core.hud import system
 from core.structs import player as player_struct
 
 log = logging.getLogger("galaxy_map")
@@ -94,8 +94,11 @@ def render(screen, surface, state, rects):
     box.center = (win[0] // 2, win[1] // 2)
     hud.popup(surface, box, s)
     title, labels, accept = words(screen)
-    size = max(12, int(34 * s))
-    img = screen.style.render_text(title, size, hudtext.colour("title"))
+    # HD EXTENSION `ui_r3`: the title at the `panel_title` role; the six
+    # rates one size (`groupfit`), ACCEPT the one lit button whose word is
+    # fitted to its block (UEBERNEHMEN ran out of it)
+    size = max(12, int(system.font_px("panel_title") * s))
+    img = screen.style.render_text(title, size, system.colour("text_primary"))
     surface.blit(img, img.get_rect(midtop=(box.centerx,
                                            box.y + int(22 * s))))
     on = current_rate(state)
@@ -103,18 +106,21 @@ def render(screen, surface, state, rects):
     bw, bh, gap = int(100 * s), int(56 * s), int(12 * s)
     x0 = box.centerx - (6 * bw + 5 * gap) // 2
     y = box.y + int(100 * s)
+    rate_rects = [pygame.Rect(x0 + k * (bw + gap), y, bw, bh)
+                  for k in range(len(RATES))]
+    lsize = groupfit.label_size(screen.style, "button", bh,
+                                list(zip(labels, [bw] * len(labels))))
     for k, rate in enumerate(RATES):
-        r = pygame.Rect(x0 + k * (bw + gap), y, bw, bh)
-        hud.small_button(surface, r, s, "active" if rate == on else "normal",
-                         labels[k], style_renderer=screen.style)
+        r = rate_rects[k]
+        hud.small_button(surface, r, s, "active" if rate == on else "normal")
+        groupfit.draw(surface, screen.style, labels[k], r, lsize,
+                      system.colour("text_primary"))
         if fl:
             rects[f"rate_{rate}"] = (r, ("click", fl["rates"][k]))
     btn = pygame.Rect(0, 0, int(240 * s), int(60 * s))
     btn.midbottom = (box.centerx, box.bottom - int(26 * s))
-    hud.action_button(surface, btn, s, "normal")
-    img = screen.style.render_text(accept, max(12, int(30 * s)),
-                                   hudtext.colour("button"))
-    surface.blit(img, img.get_rect(center=btn.center))
+    popupbuttons.draw(surface, screen.style, [(btn, accept, "normal", True)],
+                      s)
     if fl:
         rects["accept"] = (btn, ("activate", fl["accept"]))
 

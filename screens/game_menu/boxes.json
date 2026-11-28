@@ -17,10 +17,10 @@
     {
       "name": "menu_save",
       "rect": [
-        601,
+        543,
         163,
-        202,
-        61
+        276,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -30,10 +30,10 @@
     {
       "name": "menu_load",
       "rect": [
-        842,
+        831,
         163,
-        202,
-        61
+        276,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -43,10 +43,10 @@
     {
       "name": "menu_new",
       "rect": [
-        601,
+        543,
         264,
-        202,
-        61
+        276,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -56,10 +56,10 @@
     {
       "name": "menu_quit",
       "rect": [
-        842,
+        831,
         264,
-        202,
-        61
+        276,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -69,10 +69,10 @@
     {
       "name": "menu_settings",
       "rect": [
-        601,
+        543,
         757,
-        202,
-        58
+        276,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -82,10 +82,10 @@
     {
       "name": "menu_return",
       "rect": [
-        851,
+        831,
         757,
-        202,
-        58
+        276,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -171,10 +171,10 @@
     {
       "name": "settings_rows",
       "rect": [
-        569,
+        545,
         154,
-        513,
-        497
+        560,
+        566
       ],
       "style": {
         "skin": "area",
@@ -184,10 +184,10 @@
     {
       "name": "orionlayer_open",
       "rect": [
-        569,
-        705,
-        513,
-        62
+        545,
+        738,
+        560,
+        56
       ],
       "style": {
         "skin": "thin_border",
@@ -197,10 +197,10 @@
     {
       "name": "settings_accept",
       "rect": [
-        729,
-        900,
-        166,
-        43
+        710,
+        830,
+        230,
+        54
       ],
       "style": {
         "skin": "thin_border",
@@ -210,9 +210,9 @@
     {
       "name": "slot_list",
       "rect": [
-        569,
+        555,
         120,
-        495,
+        540,
         698
       ],
       "style": {
@@ -224,10 +224,10 @@
     {
       "name": "load_load",
       "rect": [
-        594,
-        824,
-        151,
-        47
+        560,
+        830,
+        200,
+        52
       ],
       "style": {
         "skin": "thin_border",
@@ -237,10 +237,10 @@
     {
       "name": "load_cancel",
       "rect": [
-        896,
-        827,
-        151,
-        45
+        890,
+        830,
+        200,
+        52
       ],
       "style": {
         "skin": "thin_border",
@@ -250,10 +250,10 @@
     {
       "name": "save_save",
       "rect": [
-        594,
-        827,
-        151,
-        45
+        560,
+        834,
+        200,
+        50
       ],
       "style": {
         "skin": "thin_border",
@@ -263,10 +263,10 @@
     {
       "name": "save_cancel",
       "rect": [
-        896,
-        827,
-        151,
-        45
+        890,
+        834,
+        200,
+        50
       ],
       "style": {
         "skin": "thin_border",

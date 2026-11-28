@@ -40,7 +40,9 @@ import pygame
 from core.hestrings import printf
 from screens.colony import colart
 from core import lang
+from core import groupfit, textfit
 from core import nativedraw as nd
+from core.hud import system
 
 from . import gcart, gcgeom as geom
 
@@ -301,29 +303,58 @@ def troop_name(estrings, p, kind):
     return estrings.string(with_ if researched(p, app) else without) or ""
 
 
+def _ink_h(style, size):
+    return style.render_text("Hg|", size, (255, 255, 255)).get_bounding_rect().h
+
+
+def _fit_h(style, size, max_h):
+    """The largest size <= `size` whose line's ink is at most `max_h` px,
+    the text-size factor included (`render_text` multiplies by it)."""
+    while size > nd.MIN_FONT and _ink_h(style, size) > max_h:
+        size -= 1
+    return size
+
+
 def _box(surface, f, bm, side):
     """A summary box (`Draw_Summary_Box_ATK_` / `_DEF_`, `Print_Data_`,
-    `Print_Troop_Totals_`)."""
+    `Print_Troop_Totals_`).
+
+    HD EXTENSION `ui_r3`: the words are HD's own (the E strings' text in
+    the HD font, no shadow-down copy, which made the face read as a blocky
+    bitmap), by the design system's roles: the header panel_title, a bonus
+    line table, the troop totals body then secondary; the lines keep the
+    original's pitch (11 native rows) but start a space step under the
+    header, and each size is fitted to its pitch at every text factor.
+    The colour stays the player's (`PLAYER_FONT`)."""
     s = bm.scale
     e = f.screen.estrings
+    lay = f.screen.app.layout
+    style = f.screen.style
     sides = f.inv.get("sides") or []
     if side >= len(sides):
         return
     me = sides[side]
     font = PLAYER_FONT[f.colours[side] % 8]
-    ink, shade = f.rgb(font[GLYPH]), f.rgb(font[SHADOW])
-    size = max(nd.MIN_FONT, 9 * s)
-    x, y = bm.point(geom.HEADER_DX, geom.HEADER_Y - 40)
+    ink = f.rgb(font[GLYPH])
+    head = system.font(lay, "panel_title")
+    x, y = bm.point(geom.HEADER_DX, 8)
     _text(surface, f.screen, e.string(0xBB if side == 0 else 0x100) or "",
-          x, y, size, ink, "center", shadow=shade, drop=s)
-    for i, line in enumerate(me.get("lines") or []):
-        ly = geom.LINE_Y0 - 40 + (i + 1) * geom.LINE_PITCH
-        lx, ly_ = bm.point(geom.LINE_DX, ly)
-        rx, _ry = bm.point(geom.LINE_DX + geom.LINE_W, ly)
-        _text(surface, f.screen, line["label"], lx, ly_, size, ink,
-              shadow=shade, drop=s)
-        _text(surface, f.screen, fmt("%+d", line["value"]), rx, ly_,
-              size, ink, "right", shadow=shade, drop=s)
+          x, y, head, ink, "center", w=int(geom.LINE_W * s))
+    top = y + _ink_h(style, head) + system.space("m", lay.scale)
+    pitch = geom.LINE_PITCH * s
+    size = _fit_h(style, system.font(lay, "table"), pitch - 3)
+    lines = me.get("lines") or []
+    cells = [(ln["label"], int(geom.LINE_W * s) - textfit.measure(
+        style, fmt("%+d", ln["value"]), size) - 8) for ln in lines]
+    size = groupfit.common_size(style, cells, size, floor=nd.MIN_FONT)
+    lx, _ly = bm.point(geom.LINE_DX, 0)
+    rx, _ry = bm.point(geom.LINE_DX + geom.LINE_W, 0)
+    for i, line in enumerate(lines):
+        ly = top + i * pitch
+        _text(surface, f.screen, line["label"], lx, ly, size, ink,
+              w=rx - lx)
+        _text(surface, f.screen, fmt("%+d", line["value"]), rx, ly, size,
+              ink, "right", w=rx - lx)
     _totals(surface, f, bm, side, me)
 
 
@@ -336,9 +367,21 @@ def _totals(surface, f, bm, side, me):
         return
     spacing = geom.TOTALS_SPAN // (len(kinds) + 1)
     font = PLAYER_FONT[f.colours[0] % 8]                 # the attacker's
-    colour, shade = f.rgb(font[GLYPH]), f.rgb(font[SHADOW])
-    size = max(nd.MIN_FONT, 8 * s)
+    colour = f.rgb(font[GLYPH])
     e = f.screen.estrings
+    lay, style = f.screen.app.layout, f.screen.style
+    # HD EXTENSION `ui_r3`: the count line in the body role, hits and
+    # combat in the secondary role, each line a gap under the last; all
+    # three come down together until they stand inside the box's foot
+    sizes = [system.font(lay, "body"), system.font(lay, "secondary"),
+             system.font(lay, "secondary")]
+    gap = max(2, s)
+    avail = bm.point(0, geom.BOX_H)[1] - bm.point(0, geom.TOTALS_LINES[0]
+                                                  - 40)[1] - s
+    while sizes[0] > nd.MIN_FONT and sum(
+            _ink_h(style, z) + gap + max(2, z // 6)
+            for z in sizes) > avail - 2 * s:
+        sizes = [z - 1 for z in sizes]
     for i, kind in enumerate(kinds):
         t = me["troops"][kind]
         cx = spacing * (i + 1)
@@ -354,10 +397,12 @@ def _totals(surface, f, bm, side, me):
             surface.blit(big, (fx - big.get_width() // 2,
                                fy - big.get_height()))
         hits = e.string(22 if t["hits"] <= 1 else 23) or "%d"
-        for line, ny in zip((troop_line(e, t["count"], troop_name(e, p, kind)),
-                             fmt(hits, t["hits"]),
-                             fmt(e.string(13) or "%+d", t["combat"])),
-                            geom.TOTALS_LINES):
-            x, y = bm.point(cx, ny - 40)
+        x, y = bm.point(cx, geom.TOTALS_LINES[0] - 40)
+        for line, size in zip((troop_line(e, t["count"],
+                                          troop_name(e, p, kind)),
+                               fmt(hits, t["hits"]),
+                               fmt(e.string(13) or "%+d", t["combat"])),
+                              sizes):
             _text(surface, f.screen, line, x, y, size, colour, "center",
-                  shadow=shade, drop=s)
+                  w=int(spacing * s * 0.95))
+            y += _ink_h(style, size) + gap + max(2, size // 6)

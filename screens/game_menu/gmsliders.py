@@ -24,15 +24,37 @@ ONE click at the native point that yields the chosen value (decision 47's
 shape). The preview is kept until a snapshot carries the sent level or
 `EFFECT_PAIRS` newer snapshots have passed.
 """
-from core import palette
+from core.hud import system
 from core.structs import settings as settings_spec
 from core.wire_protocol import EFFECT_PAIRS
 from screens.game_menu import gmdraw as gd, nodes
 
-COL_OFF = palette.require("game_menu", "slider_off")
-COL_ON = palette.require("game_menu", "slider_on")
-COL_GLOW = palette.require("game_menu", "slider_glow")
-COL_WORD = palette.require("game_menu", "button_text")
+
+
+def _mix(a, b, k):
+    return tuple(int(a[i] * (1 - k) + b[i] * k) for i in range(3))
+
+
+def col_off():
+    """HD EXTENSION `ui_r3` (Data, 28 Nov 2026: the old saturated blue
+    blocks): an unlit block is the system's `disabled` over its panel."""
+    return _mix(system.colour("panel"), system.colour("disabled"), 0.6)
+
+
+def col_on():
+    """A lit block is the HUD's selected cyan, as every slider's fill."""
+    return system.colour("selected")
+
+
+def col_glow():
+    """The lit block's centre: the selected cyan lifted toward the primary
+    text colour, the old glow's role."""
+    return _mix(system.colour("selected"), system.colour("text_primary"),
+                0.55)
+
+
+def col_word():
+    return system.colour("text_primary")
 
 #: (bar box, label box, settings field, native y key)
 BARS = {"music": ("music_bar", "music_label", "music_level", "music_y"),
@@ -111,8 +133,8 @@ def render(screen, surface):
         label = gd.box(screen, label_name)
         if label is not None and label.screen_rect is not None:
             gd._blit(screen, surface, words.get(key, key),
-                         gd._size(screen, label, default=30), COL_WORD,
-                         label.screen_rect.x, label.screen_rect.y)
+                     gd._role(screen, "body"), col_word(),
+                     label.screen_rect.x, label.screen_rect.y)
         bar = gd.rect(screen, bar_name)
         if bar is None:
             continue
@@ -124,16 +146,16 @@ def render(screen, surface):
         for first, last in cfg["blocks"]:
             x0, x1 = bar.x + round(first * sx), bar.x + round((last + 1) * sx)
             # LOOK EXCEPTION transcription: the original's volume blocks, off, on and their glow
-            surface.fill(tuple(COL_OFF[:3]), (x0, y0, x1 - x0, y1 - y0))
+            surface.fill(tuple(col_off()[:3]), (x0, y0, x1 - x0, y1 - y0))
             if value is None or value <= first:
                 continue
             lit = min(x1, bar.x + round(value * sx))
-            surface.fill(tuple(COL_ON[:3]), (x0, y0, lit - x0, y1 - y0))
+            surface.fill(tuple(col_on()[:3]), (x0, y0, lit - x0, y1 - y0))
             gx0 = x0 + (x1 - x0) // 4
             gx1 = min(lit, x1 - (x1 - x0) // 4)
             gy0, gy1 = y0 + (y1 - y0) // 4, y1 - (y1 - y0) // 4
             if gx1 > gx0:
-                surface.fill(tuple(COL_GLOW[:3]),
+                surface.fill(tuple(col_glow()[:3]),
                              (gx0, gy0, gx1 - gx0, gy1 - gy0))
 
 

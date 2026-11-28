@@ -102,8 +102,16 @@ class CouncilScreen(ScreenBase):
                 if hall and box.name == cldraw.geom.MESSAGE and \
                         box.screen_rect is not None:
                     slim = (box, box.screen_rect)
+                    # the picture keeps the message at the foot (the old
+                    # box), whatever height the panel has without it
+                    # (HD EXTENSION `ui_r3`)
+                    from core.hud import shell as _shell
+                    r0 = pygame.Rect(box.screen_rect)
+                    foot = _shell.panels(self.ref_layout).bottom
+                    hh = int(cldraw.geom.HALL_MESSAGE_H *
+                             self.ref_layout.scale)
                     box.screen_rect = clhall.message_rect(
-                        pygame.Rect(box.screen_rect))
+                        pygame.Rect(r0.x, foot - hh, r0.w, hh))
                 box.render(surface, self.ref_layout, self.style)
             self.render_content(surface)
         finally:

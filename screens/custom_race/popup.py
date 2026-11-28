@@ -29,6 +29,7 @@ invention rather than a transcription.
 """
 import pygame
 
+from core import popupbuttons
 from core.hud import blocks as hud
 from core.hud import system
 from screens.custom_race.renderer import _c
@@ -36,7 +37,8 @@ from screens.custom_race.renderer import _c
 # Only used when the screen has no background surface to borrow.
 COL_TEXT = _c("popup_text", system.colour("negative"))
 
-FONT     = 26      # reference units, before font_scale
+FONT     = 20      # reference units, before font_scale (the `body` role)
+OK_BTN   = (160, 40)   # the OK button, reference units before font_scale
 LINE_GAP = 8       # reference units between wrapped lines
 
 # Used only when the box is missing from boxes.json, so a bad edit
@@ -107,9 +109,18 @@ class MessagePopup:
         if not text:
             return
 
-        size = max(8, L.font_size(int(FONT * fs)))
+        size = max(8, L.font_size(int(system.font_px("body") * fs)))
         tx, ty = L.pos(text_rect[0], text_rect[1])
         tw, th = L.size(text_rect[2], text_rect[3])
+        # HD EXTENSION `ui_r3`: the message box's look (the HD message box,
+        # `core.msgbox`): the text above an OK button. The behaviour is
+        # unchanged — any input dismisses; the button is the visible way.
+        bw, bh = (int(v * fs * L.scale) for v in OK_BTN)
+        ok = pygame.Rect(0, 0, min(bw, pw // 2), bh)
+        ok.midbottom = (rect.centerx, rect.bottom - int(14 * L.scale))
+        th = max(20, min(th, ok.top - ty - int(8 * L.scale)))
+        popupbuttons.draw(surface, style, [(ok, "OK", "normal", True)],
+                          L.scale * fs)
         lines = self._lines(style, text, size, max(20, tw))
         gap = max(1, int(LINE_GAP * fs * L.scale))
         total = (sum(s.get_height() for s in lines)

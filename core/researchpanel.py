@@ -348,7 +348,9 @@ def draw_exit(surface, layout, style, native_rect, label, pressed=False):
     if not label:
         return box
     size = _fit(style, label, int(box.width * 0.8),
-                layout.font_size(_system.font_px("secondary")))
+                layout.font_size(_system.font_px("button")))
+    # HD EXTENSION `ui_r3`: the `button` role (it was `secondary`, 16 px);
+    # the word is the quiet one (CANCEL is never the primary action)
     text = style.render_text(label, size, _system.colour("text_primary"))
     # The button's glyph beside the word when both fit (work order 179).
     cx = hud.icon_beside(surface, box, glyphs.for_button("research", "exit"),

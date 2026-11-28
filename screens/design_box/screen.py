@@ -253,11 +253,17 @@ class DesignBoxScreen(ScreenBase):
             targets += [(f, f"mod {i}") for i, f, _on in live.mods()]
         targets += [(f, "row") for _y, _r, f in live.rows() if f is not None]
         for f, label in targets:
-            if nd.field_hit(self.layout, f, screen_x, screen_y):
+            if label in ("Cancel", "Accept"):
+                # HD EXTENSION `ui_r3`: the wider rect the button is drawn in
+                hit = dbdraw.button_rect(self.layout, f).collidepoint(
+                    screen_x, screen_y)
+            else:
+                hit = nd.field_hit(self.layout, f, screen_x, screen_y)
+            if hit:
                 self.send(f, label)
                 return None
-        if acc is not None and nd.field_hit(self.layout, acc, screen_x,
-                                            screen_y):
+        if acc is not None and dbdraw.button_rect(
+                self.layout, acc).collidepoint(screen_x, screen_y):
             return None               # Accept not offered: refused
         if live.kind == "weapon":
             box = live.arc_box_field()

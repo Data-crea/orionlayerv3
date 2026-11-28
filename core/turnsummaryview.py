@@ -25,10 +25,11 @@ import time
 
 import pygame
 
-from core import lang
+from core import groupfit, lang, textfit
 from core import mouse as mouse_input
 from core import turnsummary as ts
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import tables as hudtables
 from core.hud import text as hudtext
 
@@ -48,8 +49,11 @@ SIGNAL = {ts.RED: (255, 112, 84), ts.YELLOW: (240, 196, 72),
           ts.GREEN: (118, 214, 96)}
 
 REF_W, REF_PAD, REF_FONT, REF_TITLE_FONT = 1100, 30, 27, 38
-REF_ROW, REF_HEAD, REF_BAR = 40, 46, 16
+# HD EXTENSION `ui_r3`: a row holds two lines of the `table` role (20), so it
+# is 50 px at 1080 (it was 40 for a 27 px word that shrank to 14-21 when long)
+REF_ROW, REF_HEAD, REF_BAR = 56, 46, 16
 _cache = {}
+REF_BUTTON_H = 58
 
 
 _stamps = {}                    # key -> (checked at, path, mtime)
@@ -113,31 +117,65 @@ def _count_words(cat, n, words):
 
 
 def _fit(style, text, size, width, colour):
-    """One line of `text`, shrunk to `width` when it is longer (never cut,
-    never past its column: the text-fit rule for a one-line label)."""
-    img = style.render_text(text, size, colour)
-    if img.get_width() > width > 0:
-        img = pygame.transform.smoothscale(
-            img, (width, max(1, img.get_height() * width // img.get_width())))
-    return img
+    """One line of `text` at `size`, cut with an ellipsis when it is longer
+    than `width` (the group's size is never shrunk per line)."""
+    return style.render_text(groupfit.ellipsize(
+        style, lang.tr(text), size, max(1, width)), size, colour)
 
 
-def _text(style, text, size, width, colour, row_h):
-    """The summary column's text as one surface: one line when it fits, else
-    two lines in a smaller size, else shrunk to fit — it always stands in
-    its own row."""
-    img = style.render_text(text, size, colour)
-    if img.get_width() <= width:
-        return img
-    from core.textfit import wrap_rendered
-    lines = wrap_rendered(style, text, max(9, int(size * 0.8)), width, colour)
-    if len(lines) == 2 and lines[0].get_height() * 2 <= row_h:
-        out = pygame.Surface((width, lines[0].get_height() * 2),
-                             pygame.SRCALPHA)
-        for n, line in enumerate(lines):
-            out.blit(line, (0, n * line.get_height()))
-        return out
-    return _fit(style, text, size, width, colour)
+def _lines(style, text, size, width):
+    """`text` as at most two lines at `size`: the text wrapped, the second
+    line cut with an ellipsis when a third would be needed."""
+    lines = textfit.wrap_text(style, text, size, width)
+    if len(lines) > 2:
+        lines = [lines[0], " ".join(lines[1:])]
+    return [groupfit.ellipsize(style, ln, size, width) for ln in lines]
+
+
+def _ctx(flag):
+    return lang.verbatim() if flag else contextlib.nullcontext()
+
+
+def _row_geometry(r, left, row_h, name_w, sep_x, pad):
+    """Where a row's body starts: x, and the name that ends before it."""
+    return (sep_x + pad // 2) if r["name"] else left + int(row_h * 1.1)
+
+
+def _table_size(style, groups, base, floor, left, right, row_h, name_w,
+                sep_x, pad):
+    """ONE size for every row of the list (HD EXTENSION `ui_r3`): the largest
+    at most `base` (the `table` role) at which every name and detail fits its
+    column on one line and every summary fits in two lines of a row — the
+    long rows no longer shrink on their own while the short ones stay big."""
+    size = base
+    while size > floor:
+        ok = True
+        for _cat, rows in groups:
+            for r in rows:
+                x = _row_geometry(r, left, row_h, name_w, sep_x, pad)
+                dw = 0
+                if r.get("detail"):
+                    with _ctx(r["detail"][2]):
+                        dw = textfit.measure(style, r["detail"][0], size)
+                    ok = ok and dw <= (right - x) // 2
+                if r["name"]:
+                    with lang.verbatim():
+                        ok = ok and textfit.measure(
+                            style, r["name"], size) <= name_w - pad // 2
+                room_w = right - x - (dw + pad if dw else 0)
+                with _ctx(r.get("verbatim", True)):
+                    lines = textfit.wrap_text(style, r["text"], size, room_w)
+                    ok = ok and len(lines) <= 2 and all(
+                        textfit.measure(style, ln, size) <= room_w
+                        for ln in lines)
+                if not ok:
+                    break
+            if not ok:
+                break
+        if ok:
+            break
+        size -= 1
+    return size
 
 
 def draw(surface, style, c, words, buttons_row):
@@ -153,13 +191,14 @@ def draw(surface, style, c, words, buttons_row):
     pad = int(REF_PAD * s)
     w = min(int(REF_W * s), win_w - 2 * pad)
     inner = w - 2 * pad
-    size = max(10, int(REF_FONT * s))
-    colour = tuple(hudtext.colour("value")[:3])
-    label_colour = tuple(hudtext.colour("label")[:3])
+    size = max(10, int(system.font_px("table") * s))
+    head_size = max(10, int(system.font_px("section") * s))
+    colour = system.colour("text_primary")
+    label_colour = system.colour("text_secondary")
     groups = ts.groups(c["summary"])
     title = style.render_text(c["title"], max(12, int(REF_TITLE_FONT * s)),
                               tuple(hudtext.colour("title")[:3]))
-    bh = int(58 * s)
+    bh = int(REF_BUTTON_H * s)
     head_h, row_h = int(REF_HEAD * s), int(REF_ROW * s)
     frame = pad // 2
     content_h = sum(head_h + len(g[1]) * row_h for g in groups)
@@ -200,6 +239,8 @@ def draw(surface, style, c, words, buttons_row):
     left, right = view.x, view.right - (bar_w + pad // 4 if bar_w else 0)
     name_w = int((right - left) * 0.22)
     sep_x = left + int(row_h * 1.1) + name_w
+    size = _table_size(style, groups, size, max(9, int(size * 0.7)), left,
+                       right, row_h, name_w, sep_x, pad)
     clip = surface.get_clip()
     surface.set_clip(view.clip(clip))
     y = view.y - scroll
@@ -216,11 +257,11 @@ def draw(surface, style, c, words, buttons_row):
             if pic is not None:
                 surface.blit(pic, pic.get_rect(midleft=(x, y + head_h // 2)))
                 x += pic.get_width() + pad // 2
-            head = style.render_text(label.upper(), size,
-                                     tuple(hudtext.colour("title")[:3]))
+            head = style.render_text(label.upper(), head_size,
+                                     system.colour("gold"))
             surface.blit(head, head.get_rect(midleft=(x, y + head_h // 2)))
             count = _fit(style, _count_words(cat, _distinct(rows, cat),
-                                             words), size,
+                                             words), min(size, head_size),
                          (right - left) // 3, label_colour)
             surface.blit(count, count.get_rect(midright=(right,
                                                          y + head_h // 2)))
@@ -260,10 +301,13 @@ def draw(surface, style, c, words, buttons_row):
             room_w = right - x - (detail.get_width() + pad if detail else 0)
             # the kind's label is OrionLayer's word; the game's sentence is
             # not translated (`lang.verbatim`)
-            with (lang.verbatim() if r.get("verbatim", True)
-                  else contextlib.nullcontext()):
-                body = _text(style, r["text"], size, room_w, colour, row_h)
-            surface.blit(body, body.get_rect(midleft=(x, mid)))
+            with _ctx(r.get("verbatim", True)):
+                parts = [style.render_text(ln, size, colour)
+                         for ln in _lines(style, r["text"], size, room_w)]
+            top = mid - sum(p.get_height() for p in parts) // 2
+            for p in parts:
+                surface.blit(p, (x, top))
+                top += p.get_height()
             if detail is not None:
                 surface.blit(detail, detail.get_rect(midright=(right, mid)))
             pygame.draw.line(surface, rule, (left, y + row_h - 1),

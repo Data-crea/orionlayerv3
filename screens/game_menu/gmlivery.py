@@ -52,8 +52,9 @@ import pygame
 from core import livery
 from core import mouse as mouse_input
 from core.hud import blocks as hud
+from core.hud import system
 
-from . import gmorion
+from . import gmframe, gmorion
 
 log = logging.getLogger("game_menu")
 
@@ -72,15 +73,25 @@ AVENGER = 44
 PREVIEW_DETAIL, ROW_DETAIL = 8, 8
 #: The window's size in the game window: a share of its width, capped by its
 #: height (wide screens), and of its height.
-WIDTH, WIDTH_BY_HEIGHT, HEIGHT = 0.70, 1.30, 0.80
+#: HD EXTENSION `ui_r3` (Data, 28 Nov 2026: the window covered the HUD's
+#: right-hand boxes at 1920): 0.62 / 1.30 / 0.78, and `geometry` seats it in
+#: the map's free area (`gmframe.free_area`), not on the screen's centre.
+WIDTH, WIDTH_BY_HEIGHT, HEIGHT = 0.62, 1.30, 0.78
 #: The right column's rows, top to bottom (`geometry`).
 ROWS = ("pattern_label", "pattern", "second_label",
         "hue", "sat", "val", "strength", "note")
 BARS = ("hue", "sat", "val", "strength")
 
-COL_LABEL = gmorion.COL_HEADING
-COL_TEXT = gmorion.COL_OPTION
-COL_STATE = gmorion.COL_STATE
+def col_label():
+    return system.colour("text_primary")
+
+
+def col_text():
+    return system.colour("text_primary")
+
+
+def col_state():
+    return system.colour("text_secondary")
 
 
 def is_open(screen):
@@ -170,12 +181,18 @@ def geometry(screen):
     w = int(min(ww * WIDTH, wh * WIDTH_BY_HEIGHT))
     h = int(wh * HEIGHT)
     win = pygame.Rect((ww - w) // 2, (wh - h) // 2, w, h)
+    free = gmframe.free_px(screen)
+    if free is not None:
+        # inside what the HUD leaves of the map, never over its boxes
+        w, h = min(w, free.w), min(h, free.h)
+        win = pygame.Rect(free.centerx - w // 2, free.centery - h // 2, w, h)
     # over the Settings dialog, covering it: no edge of it shows around
     body = next((b.screen_rect for b in screen.boxes
                  if b.name == "body" and b.screen_rect), None)
     if body is not None:
         win = win.union(body.inflate(2, 2))
         win.x = max(0, min(win.x, ww - win.w))
+    w = win.w
     pad = max(8, int(w * 0.03))
     inner = win.inflate(-2 * pad, -2 * pad)
     gap = max(4, int(inner.h * 0.012))
@@ -248,9 +265,15 @@ def _text(screen, surface, text, rect, size, colour, align="left"):
 def _button(screen, surface, rect, label, size, state=None):
     if state is None:
         state = "hover" if rect.collidepoint(mouse_input.pos()) else "normal"
-    hud.small_button(surface, rect, screen.layout.scale, state)
+    chosen = state == "active"
+    hud.small_button(surface, rect, screen.layout.scale,
+                     "normal" if chosen else state)
+    if chosen:
+        # HD EXTENSION `ui_r3`: a chosen button wears the system's selected
+        # cyan edge, not the generic pale active fill (as the OL tabs do)
+        gmorion.selected_edge(surface, rect, screen.layout.scale)
     _text(screen, surface, label, rect.inflate(-rect.h // 3, 0), size,
-          COL_TEXT if state != "disabled" else COL_STATE, "centre")
+          col_text() if state != "disabled" else col_state(), "centre")
 
 
 def _stepper(screen, surface, geo, name, label, size):
@@ -259,7 +282,7 @@ def _stepper(screen, surface, geo, name, label, size):
     r = geo[name]
     mid = pygame.Rect(geo[name + "_prev"].right, r.y,
                       geo[name + "_next"].x - geo[name + "_prev"].right, r.h)
-    _text(screen, surface, label, mid.inflate(-8, 0), size, COL_TEXT,
+    _text(screen, surface, label, mid.inflate(-8, 0), size, col_text(),
           "centre")
 
 
@@ -336,10 +359,10 @@ def render(screen, surface):
     geo = geometry(screen)
     scale = screen.layout.scale
     hud.popup(surface, geo["window"], scale)
-    size = screen.layout.font_size(24)
-    small = screen.layout.font_size(20)
+    size = system.font(screen.layout, "body")
+    small = system.font(screen.layout, "caption")
     _text(screen, surface, _say(screen, "title", "LIVERY"), geo["title"],
-          screen.layout.font_size(30), COL_LABEL)
+          system.font(screen.layout, "panel_title"), col_label())
     big, row = w.arts()
     liv = w.liv
     # the preview: the player's own colour, large
@@ -366,7 +389,7 @@ def render(screen, surface):
         if shown is not None:
             surface.blit(*shown)
         if colour == w.own:
-            pygame.draw.line(surface, tuple(COL_LABEL[:3]),
+            pygame.draw.line(surface, tuple(system.colour("selected")),
                              (cell.x, cell.bottom), (cell.right, cell.bottom),
                              max(1, int(2 * scale)))
         # who carries the colour: the game's player (his race), else nothing
@@ -375,18 +398,18 @@ def render(screen, surface):
             _text(screen, surface, who,
                   pygame.Rect(cell.x, cell.bottom + 2, cell.w,
                               max(10, int(small * 1.4))), small,
-                  COL_LABEL if colour == w.own else COL_STATE, "centre")
+                  col_label() if colour == w.own else col_state(), "centre")
     # the choices
     _text(screen, surface, _say(screen, "pattern", "Pattern"),
-          geo["pattern_label"], size, COL_LABEL)
+          geo["pattern_label"], size, col_label())
     _stepper(screen, surface, geo, "pattern",
              _say(screen, "pattern_" + liv.pattern), size)
     _render_second(screen, surface, geo, size, small)
     _text(screen, surface, _say(screen, "strength", "Strength"),
-          geo["strength_label"], size, COL_LABEL)
+          geo["strength_label"], size, col_label())
     _render_strength(screen, surface, geo)
     _text(screen, surface, _say(screen, "note", "From the next battle on"),
-          geo["note"], small, COL_STATE)
+          geo["note"], small, col_state())
     _button(screen, surface, geo["reset"], _say(screen, "reset", "Reset"),
             size)
     _button(screen, surface, geo["back"], _say(screen, "back", "Back"), size)
@@ -447,14 +470,14 @@ def _render_second(screen, surface, geo, size, small):
     w = screen.livery
     off = w.liv.pattern == "full"
     _text(screen, surface, _say(screen, "second", "Second colour"),
-          geo["second_label"], size, COL_LABEL)
+          geo["second_label"], size, col_label())
     if off:
         _button(screen, surface, geo["second_none"],
                 _say(screen, "none", "None"), small, "disabled")
         for name in ("hue", "sat", "val"):
             _text(screen, surface, _say(screen, "second_full",
                                         "Not with Full") if name == "hue"
-                  else "", geo[name], small, COL_STATE)
+                  else "", geo[name], small, col_state())
         return
     _button(screen, surface, geo["second_none"], _say(screen, "none",
                                                       "None"), small,
@@ -468,7 +491,7 @@ def _render_second(screen, surface, geo, size, small):
     for name, label in (("hue", "Hue"), ("sat", "Saturation"),
                         ("val", "Brightness")):
         _text(screen, surface, _say(screen, name, label),
-              geo[name + "_label"], small, COL_TEXT)
+              geo[name + "_label"], small, col_text())
         bar = geo[name + "_bar"]
         for i in range(bar.w):
             f = i / max(1, bar.w - 1)

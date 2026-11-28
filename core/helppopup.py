@@ -37,28 +37,39 @@ so a darkened backdrop would be an invention.
 import pygame
 
 from core.hud import blocks as hud
+from core.hud import system
 
-from core import fontscale, helpformat, lang
-from core import palette
+from core import fontscale, helpformat, lang, popupbuttons
 from core import textfit
 
-# The original renders title and body in the same green; only the
-# font style differs (Font_Colors2_(4, ...) vs (2, ...),
-# textbox.cpp:317-321). Measured, not estimated.
-COL_TITLE = palette.col("help", "title", (72, 144, 56))
-COL_BODY = palette.col("help", "body", (72, 144, 56))
-COL_CLOSE = palette.col("help", "close", (150, 168, 200))
+# The original renders title and body in one green (72,144,56; only the
+# font style differs, Font_Colors2_(4, ...) vs (2, ...), textbox.cpp:317-321).
+# HD EXTENSION `ui_r3` (28 Nov 2026, the design system): HD's own popup wears
+# the system's roles instead of the original's olive: the title in the
+# `panel_title` role (22) and the body in `body` (20), both in text_primary,
+# and CLOSE a quiet button at the `button` role. The colours and sizes are
+# read per frame (`_role`), not frozen at import.
+def _title_col():
+    return system.colour("text_primary")
 
-# Reference units (1920x1080), before the box's font_scale.
-FONT_TITLE = 30
-FONT_BODY = 22
-FONT_CLOSE = 18
+
+def _body_col():
+    return system.colour("text_primary")
+
+
+def _role(name, fs):
+    """Reference px of the system role `name`, before the box's font_scale."""
+    return int(system.font_px(name) * fs)
+
+
+# Reference units (1920x1080): the CLOSE button, before the box's font_scale.
+CLOSE_BTN = (210, 38)
 LINE_GAP = 5           # between wrapped lines of one paragraph
 PARA_GAP = 14          # between paragraphs (a blank source line)
 TITLE_GAP = 22         # under the title
 PAD_X = 40
 PAD_TOP = 30
-PAD_BOTTOM = 56        # room for the CLOSE line
+PAD_BOTTOM = 72        # room for the CLOSE button
 MIN_H = 140
 SCROLL_STEP = 60       # reference pixels per wheel notch
 
@@ -183,9 +194,8 @@ class HelpPopup:
         # popup draws must lie in its box — so the panel is inset by it.
         gp = hud.glow_pad(L.scale) / L.scale
         bx, by, bw, bh = bx + gp, by + gp, bw - 2 * gp, bh - 2 * gp
-        title_size = max(8, L.font_size(int(FONT_TITLE * fs)))
-        body_size = max(8, L.font_size(int(FONT_BODY * fs)))
-        close_size = max(8, L.font_size(int(FONT_CLOSE * fs)))
+        title_size = max(8, L.font_size(_role("panel_title", fs)))
+        body_size = max(8, L.font_size(_role("body", fs)))
 
         inner_w = max(40, int((bw - 2 * PAD_X) * L.scale))
         with lang.verbatim():         # the game's help text (200 C)
@@ -238,12 +248,16 @@ class HelpPopup:
             # that SHARE a bitmap, not ones the font simply lacks.
             # A display font is not guaranteed to have symbols.
             label = f"{close_label}  -  {scroll_label}"
-        text = style.render_text(label.upper(), close_size,
-                                 tuple(COL_CLOSE[:3]))
-        surface.blit(text,
-                     (px + (pw - text.get_width()) // 2,
-                      py + panel_h - pad_bot
-                      + (pad_bot - text.get_height()) // 2))
+        # a quiet button (never the lit one: CLOSE answers nothing); the
+        # click is swallowed anywhere in the popup, as before
+        bw = int(CLOSE_BTN[0] * L.scale * fs)
+        if self._max_scroll > 0:
+            bw = int(bw * 2.4)
+        bh = int(CLOSE_BTN[1] * L.scale * fs)
+        btn = pygame.Rect(0, 0, min(bw, pw - 2 * int(PAD_X * L.scale)), bh)
+        btn.center = (px + pw // 2, py + panel_h - pad_bot // 2)
+        popupbuttons.draw(surface, style, [(btn, label, "normal", False)],
+                          L.scale * fs)
 
     # ── Layout helpers ───────────────────────────────────
 
@@ -269,7 +283,7 @@ class HelpPopup:
             if not text:
                 continue
             for surf in self._wrap(style, text, title_size, width,
-                                   COL_TITLE):
+                                   _title_col()):
                 out.append((surf, surf.get_height() + int(LINE_GAP)))
         if out:
             out.append((None, TITLE_GAP))
@@ -284,7 +298,7 @@ class HelpPopup:
                 text = line.plain()
                 if text.strip():
                     for surf in self._wrap(style, text, body_size,
-                                           width, COL_BODY):
+                                           width, _body_col()):
                         out.append(
                             (surf, surf.get_height() + int(LINE_GAP)))
                 else:
@@ -314,7 +328,7 @@ class HelpPopup:
         for run in line.runs:
             if not run.text.strip():
                 continue
-            surf = style.render_text(run.text, size, tuple(COL_BODY[:3]))
+            surf = style.render_text(run.text, size, tuple(_body_col()[:3]))
             if run.x is None:
                 x = (pieces[-1][0] + pieces[-1][1].get_width()
                      if pieces else 0)

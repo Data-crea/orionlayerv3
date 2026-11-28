@@ -35,9 +35,14 @@ from . import bqwire as w
 PITCH_BUILDING, PITCH_OTHER, HEAD, GAP = 0.0245, 0.0335, 0.036, 0.010
 BAR = 0.0115                                  # the scroll bar's width
 #: The words on the three groups, by position (`layout.json` `words`).
-GROUP_KEYS = ("group_ships", "group_designs", "group_androids")
+GROUP_KEYS = ("group_ships", "group_designs", "group_androids",
+              "group_buildings")
 #: The HUD glyphs on the groups' heads (they turn with the frame colour).
-GROUP_ICONS = ("ship", "range", "person")
+GROUP_ICONS = ("ship", "range", "person", "hammer")
+#: HD EXTENSION `ui_r3`: the left list's own head (INVENTION `group_heads`:
+#: the word Buildings is ours; the list sat flush on its panel's top edge
+#: with no head while the right list's groups had one). Its group index.
+BUILDINGS_GROUP = 3
 
 
 class Row:
@@ -59,6 +64,8 @@ def layout_rows(view, kind, height):
     pb, po, head, gap = pitches(height)
     rows, y = [], 0
     if kind == "building":
+        rows.append(Row("head", -1, None, 0, head, BUILDINGS_GROUP))
+        y = head
         for i, e in enumerate(view.buildings):
             if e["id"] == w.SEPARATOR:
                 y += gap

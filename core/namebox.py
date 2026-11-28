@@ -37,10 +37,10 @@ import logging
 
 import pygame
 
-from core import lang
+from core import popupbuttons
 from core.nameboxwire import parse, build, shown  # noqa: F401 — callers' names
 from core.hud import blocks as hud
-from core.hud import text as hudtext
+from core.hud import system
 
 log = logging.getLogger("orionlayer")
 
@@ -79,28 +79,31 @@ class View:
         panel = pygame.Rect((w - pw) // 2, (h - ph) // 2, pw, ph)
         hud.popup(surface, panel, scale)
         inner = hud.panel_inner(panel, scale).inflate(-int(24 * scale), 0)
-        size = max(12, int(34 * scale))
+        # HD EXTENSION `ui_r3`: the prompt is a panel title (role, 22), the
+        # typed name is a body word (20), ACCEPT the one lit button
+        size = max(12, int(system.font_px("panel_title") * scale))
         _text(surface, style, box["prompt"], pygame.Rect(
             inner.x, inner.y + int(16 * scale), inner.w, size), size,
-            hudtext.colour("title"))
+            system.colour("text_primary"))
         field = pygame.Rect(inner.x + int(60 * scale), inner.y + int(
             100 * scale), inner.w - int(120 * scale), int(64 * scale))
         hud.panel(surface, field, scale, dense=True)
         name = shown(box)
-        img = style.render_text(name or " ", size, hudtext.colour("button"))
+        size = max(12, int(system.font_px("body") * scale))
+        ink = system.colour("text_primary")
+        img = style.render_text(name or " ", size, ink)
         tx = field.x + int(18 * scale)
         ty = field.centery - img.get_height() // 2
         surface.blit(img, (tx, ty))
         if (pygame.time.get_ticks() // 500) % 2 == 0:
             cx = tx + (img.get_width() if name else 0) + 2
             # the field's cursor: a bar in the word colour
-            surface.fill(hudtext.colour("button"), pygame.Rect(
+            surface.fill(ink, pygame.Rect(
                 cx, ty, max(2, int(3 * scale)), img.get_height()))
         btn = pygame.Rect(0, 0, int(240 * scale), int(64 * scale))
         btn.midbottom = (panel.centerx, panel.bottom - int(34 * scale))
-        hud.action_button(surface, btn, scale, "normal")
-        _text(surface, style, lang.tr(labels.get("accept", "ACCEPT")), btn,
-              max(12, int(30 * scale)), hudtext.colour("button"))
+        popupbuttons.draw(surface, style, [(
+            btn, labels.get("accept", "ACCEPT"), "normal", True)], scale)
         self.rects = {"accept": btn}
         self.panel = panel
         return panel

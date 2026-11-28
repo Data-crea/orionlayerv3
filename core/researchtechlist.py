@@ -60,6 +60,7 @@ the colour a reader would have chosen. Written down because it is the
 kind of thing that gets "corrected" by the next person to read it.
 """
 import pygame
+from core.hud import system as _system
 
 from core import lang
 from core import palette
@@ -355,7 +356,7 @@ def draw(surface, layout, style, popup, origin, names, wording):
 
     title = wording.list_title(popup.entry.group) if wording else None
     if title:
-        size = layout.font_size(15)
+        size = layout.font_size(_system.font_px("secondary"))  # HD EXTENSION ui_r3: role
         with lang.verbatim():   # the category's name is the game's (WO 408)
             surf = style.render_text(title, size, col("category",
                                                       (128, 148, 186)))
@@ -369,7 +370,7 @@ def draw(surface, layout, style, popup, origin, names, wording):
                    names.field_name(item.field) if names else None,
                    geom_mod.window_point((lx, item.y), layout),
                    geom_mod.window_width(lx, item.y, ITEM_WIDTH, layout),
-                   layout.font_size(15),
+                   layout.font_size(_system.font_px("secondary")),
                    palette.col("research_select",
                                *STATUS_COLOUR[item.status]))
         for row, app in enumerate(item.apps):
@@ -379,7 +380,8 @@ def draw(surface, layout, style, popup, origin, names, wording):
             width = geom_mod.window_width(lx + APP_X_OFFSET, label_y,
                                           APP_LABEL_WIDTH, layout)
             with lang.verbatim():   # an application's name is the game's
-                size = _fit(style, text, width, layout.font_size(13))
+                size = _fit(style, text, width,
+                             layout.font_size(_system.font_px("compact")))
             if popup.hover == (i, row):
                 # The click area keeps the transcribed row; the MARK is
                 # centred on the text by `researchband`, exactly as on

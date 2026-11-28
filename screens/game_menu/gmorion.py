@@ -39,12 +39,13 @@ which writes nothing when nothing changed.
 """
 import pygame
 
-from core import (fontscale, lang, modsetup, palette, playercolors, usermod,
-                  usersettings)
+from core import (fontscale, groupfit, lang, modsetup, playercolors,
+                  usermod, usersettings)
 from core import mouse as mouse_input
 from core.hud import blocks as hud
 from core.hud import glass
 from core.hud import style as hudstyle
+from core.hud import system
 from core.hud import tint
 
 from . import gmfill, gmlang
@@ -59,15 +60,38 @@ BANDS = ("colours", "frame", "tone", "glass", "fill", "fill_tone",
 
 #: the heading colour of the rows until work order 251, the livery
 #: window's labels since 220
-COL_HEADING = palette.require("game_menu", "orionlayer_heading")
-COL_OPTION = palette.require("game_menu", "option_text")
-COL_STATE = palette.require("game_menu", "hd_state")
+# HD EXTENSION `ui_r3` (Data, 28 Nov 2026): the window's words wear the
+# design system's roles, not the orange of the old palette (gold is for
+# accents, never for row labels). Functions, not constants, so a mod's
+# style.json reaches them after the import.
+def col_heading():
+    return system.colour("text_primary")
+
+
+def col_option():
+    """Row labels and values."""
+    return system.colour("text_primary")
+
+
+def col_state():
+    """A state note (restart, counts, a changed value's percent)."""
+    return system.colour("text_secondary")
+
+
 #: Where the value column of OrionLayer's window starts, a share of the row
-#: (HD EXTENSION, Data, 6 November 2026: 0.42, it was 0.36, so a long label
+#: (HD EXTENSION, Data, 6 November 2026: 0.42, it was 0.36; `ui_r3` 0.47 and
+#: a label room of 0.45 so the German labels keep the body size; a long label
 #: such as "Black map background" keeps the size of the short ones), and the
 #: room a label has before it. `olwin.ROW_RULE["value_x"]` is this value.
-ROW_VALUE_X = 0.42
-ROW_LABEL_W = 0.40
+ROW_VALUE_X = 0.47
+ROW_LABEL_W = 0.45
+
+#: The labels of the Appearance rows that are drawn by their own functions.
+EXTRA_LABELS = {"frame": ("frame", "Frame colour"),
+                "tone": ("tone", "Frame tone"),
+                "glass": ("glass", "Panel glass"),
+                "fill": ("fill", "Box fill"),
+                "fill_tone": ("fill_tone", "Box fill tone")}
 
 #: Floor steps in the order a click cycles them (screens/galaxy_map/floorlift).
 FLOOR_STEPS = ("off", "light", "haze")
@@ -107,6 +131,29 @@ def swatch_geometry(out, rule):
                                    side) for i in range(8)]
 
 
+def selected_edge(surface, rect, scale):
+    """HD EXTENSION `ui_r3`: the edge of a CHOSEN button or tab in the
+    system's selected cyan, corners cut as the HUD's buttons' are; the
+    generic "active" state's pale fill is not used for a choice."""
+    r = pygame.Rect(rect)
+    c = max(2, r.h // 8)
+    pts = [(r.x + c, r.y), (r.right - 1 - c, r.y), (r.right - 1, r.y + c),
+           (r.right - 1, r.bottom - 1 - c), (r.right - 1 - c, r.bottom - 1),
+           (r.x + c, r.bottom - 1), (r.x, r.bottom - 1 - c), (r.x, r.y + c)]
+    # LOOK EXCEPTION marking: the chosen button's edge, selected cyan
+    pygame.draw.polygon(surface, tuple(system.colour("selected")), pts,
+                        max(2, int(2 * scale)))
+
+
+def reset_rect(row_part):
+    """HD EXTENSION `ui_r3`: RESET is a quiet button, so its rect is the
+    button's (a row's height less a margin), the one rect it is drawn in
+    and hit in (decision 5)."""
+    h = max(8, int(row_part.h * 0.78))
+    return pygame.Rect(row_part.x, row_part.y + (row_part.h - h) // 2,
+                       row_part.w, h)
+
+
 def colour_geometry(out, rule):
     """The colour rows' bars and RESETs (work orders 170, 171, 174, 227),
     in the columns `rule` gives: a hue bar from the value column to
@@ -117,7 +164,7 @@ def colour_geometry(out, rule):
     bh = max(4, int(fr.h * 0.42))
     out["hue_bar"] = pygame.Rect(bx, fr.y + (fr.h - bh) // 2, max(8, bw), bh)
     rx = out["hue_bar"].right + int(fr.w * 0.02)
-    out["hue_reset"] = pygame.Rect(rx, fr.y, fr.right - rx, fr.h)
+    out["hue_reset"] = reset_rect(pygame.Rect(rx, fr.y, fr.right - rx, fr.h))
     to = out["tone"]
     hb = out["hue_bar"]
     gap = max(4, int(hb.w * 0.06))
@@ -129,7 +176,7 @@ def colour_geometry(out, rule):
     out["glass_bar"] = pygame.Rect(hb.x, gl.y + (gl.h - hb.h) // 2, hb.w,
                                    hb.h)
     rr = out["hue_reset"]
-    out["glass_reset"] = pygame.Rect(rr.x, gl.y, rr.w, gl.h)
+    out["glass_reset"] = reset_rect(pygame.Rect(rr.x, gl.y, rr.w, gl.h))
     # the glass switch is the row's drop-down field (`oldrop`), the bar
     # right of it; the fill colour in the frame colour's columns (`gmfill`)
     gmfill.geometry(out, rule)
@@ -151,7 +198,7 @@ def text_size_geometry(out):
                                        + max(6, int(hb.w * 0.05)), ts.y,
                                        hb.right - out["text_size_bar"].right
                                        - max(6, int(hb.w * 0.05)), ts.h)
-    out["text_size_reset"] = pygame.Rect(rr.x, ts.y, rr.w, ts.h)
+    out["text_size_reset"] = reset_rect(pygame.Rect(rr.x, ts.y, rr.w, ts.h))
 
 
 def text_size_at(bar, x):
@@ -172,9 +219,9 @@ def set_text_size(screen, value):
 
 
 def row_font(screen):
-    """The rows' font size."""
-    k = getattr(screen, "content_scale", 1.0)
-    return screen.layout.font_size(24 * k)
+    """The rows' font size: the design system's `body` role (HD EXTENSION
+    `ui_r3`; it was 24 x the seated menu's factor)."""
+    return system.font(screen.layout, "body")
 
 
 def bar_value(bar, x, lo, hi):
@@ -343,12 +390,53 @@ def _text(screen, surface, text, size, color, x, rect, width=None,
     return img
 
 
-def _reset_room(screen, reset):
-    """The width a word from `reset.x` on has: to the rows' right edge."""
-    geo = bands(screen)
-    if geo is None:
-        return None
-    return geo["content"].right - reset.x
+def reset_button(screen, surface, rect, word, size, live):
+    """HD EXTENSION `ui_r3` (Data, 28 Nov 2026: RESET was orange text): a
+    QUIET button of the design system, its word secondary while there is a
+    value to reset and `disabled` while the value is the default."""
+    hud.small_button(surface, rect, screen.layout.scale,
+                     "hover" if live and rect.collidepoint(mouse_input.pos())
+                     else "normal")
+    col = system.colour("text_secondary" if live else "disabled")
+    size = groupfit.common_size(screen.style, [(word, int(rect.w * 0.9))],
+                                size)
+    img = screen.style.render_text(word, size, tuple(col[:3]))
+    surface.blit(img, (rect.x + (rect.w - img.get_width()) // 2,
+                       rect.y + (rect.h - img.get_height()) // 2))
+
+
+def tab_size(screen, geo, words, labels):
+    """HD EXTENSION `ui_r3` (Data, 28 Nov 2026: rows of one tab stood in
+    different sizes): ONE size for every label, drop-down value and button
+    of the tab — the body role, or the largest below it at which the
+    longest of them fits its room (`groupfit`), never one size per row."""
+    from . import oldrop
+    cells = []
+    for name, (key, default) in labels.items():
+        if name in geo:
+            cells.append((words.get(key, default),
+                          int(geo[name].w * ROW_LABEL_W)))
+    for name, (key, default) in EXTRA_LABELS.items():
+        if name in geo:
+            cells.append((words.get(key, default),
+                          int(geo[name].w * ROW_LABEL_W)))
+    for name in oldrop.CHOICES:
+        r = geo.get(name + "_field")
+        if r is not None:
+            pad = max(4, r.h // 4)
+            cells.append((oldrop.word(screen, name,
+                                      oldrop.current(screen, name),
+                                      screen.app.win_w),
+                          r.w - pad * 2 - r.h // 2))
+    for name, key, default in (("livery_button", "livery_open", "Open"),
+                               ("mod_open_button", "mod_open_button",
+                                "Open mod folder"),
+                               ("hotkeys_button", "hotkeys_button",
+                                "Show and change")):
+        if name in geo:
+            cells.append((words.get(key, default), int(geo[name].w * 0.9)))
+    base = row_font(screen)
+    return groupfit.common_size(screen.style, cells, base, int(base * 0.7))
 
 
 def render(screen, surface):
@@ -357,7 +445,6 @@ def render(screen, surface):
     if geo is None:
         return
     from . import oldrop
-    size = row_font(screen)
     words = screen.words.get("words", {}).get("orionlayer", {})
     lx = geo["content"].x
     labels = {"colours": ("colours", "Player colours"),
@@ -374,13 +461,14 @@ def render(screen, surface):
               "mod_open": ("mod_open", "Location"),
               "hotkeys": ("hotkeys", "Hotkeys"),
               "language": ("language", "Language")}
+    size = tab_size(screen, geo, words, labels)
     for name, (key, default) in labels.items():
         if name in geo:
-            _text(screen, surface, words.get(key, default), size, COL_OPTION,
+            _text(screen, surface, words.get(key, default), size, col_option(),
                   lx, geo[name], geo[name].w * ROW_LABEL_W, fit=True)
     for name in oldrop.CHOICES:
         if name + "_field" in geo:
-            oldrop.render_field(screen, surface, geo, name, size, COL_OPTION)
+            oldrop.render_field(screen, surface, geo, name, size, col_option())
     if "colours" in geo:
         shown = oldrop.current(screen, "colours")
         for rect, rgb in zip(geo["swatches"],
@@ -415,11 +503,11 @@ def _render_glass_row(screen, surface, geo, words, size, lx):
     player's."""
     row, bar = geo["glass"], geo["glass_bar"]
     _text(screen, surface, words.get("glass", "Panel glass"), size,
-          COL_OPTION, lx, row)
+          col_option(), lx, row)
     gmfill.render_glass_bar(screen, surface, bar)
-    reset = geo["glass_reset"]
-    _text(screen, surface, words.get("reset", "Reset"), size,
-          reset_colour(), reset.x, reset, _reset_room(screen, reset))
+    reset_button(screen, surface, geo["glass_reset"],
+                 words.get("reset", "Reset"), size,
+                 glass._value is not None and not gmfill.glass_dim())
 
 
 def _render_text_size_row(screen, surface, geo, words, size, lx):
@@ -427,7 +515,7 @@ def _render_text_size_row(screen, surface, geo, words, size, lx):
     lit while the value is the player's."""
     row, bar = geo["text_size"], geo["text_size_bar"]
     _text(screen, surface, words.get("text_size", "Text size"), size,
-          COL_OPTION, lx, row, row.w * ROW_LABEL_W, fit=True)
+          col_option(), lx, row, row.w * ROW_LABEL_W, fit=True)
     gmfill._bar(screen, surface, bar,
                 lambda v: (tuple(int(60 + 150 * (v - fontscale.RANGE[0]) /
                                     (fontscale.RANGE[1] - fontscale.RANGE[0]))
@@ -436,21 +524,10 @@ def _render_text_size_row(screen, surface, geo, words, size, lx):
                 key=("text_size", gmfill._look()))
     pct = geo["text_size_pct"]
     _text(screen, surface, "%d %%" % round(fontscale.factor() * 100), size,
-          COL_STATE if fontscale.factor() != 1.0 else COL_OPTION, pct.x,
+          col_state() if fontscale.factor() != 1.0 else col_option(), pct.x,
           pct, pct.w, fit=True)
-    reset = geo["text_size_reset"]
-    _text(screen, surface, words.get("reset", "Reset"), size,
-          COL_OPTION if fontscale.factor() == 1.0 else COL_STATE, reset.x,
-          reset, _reset_room(screen, reset))
-
-
-def reset_colour():
-    """The glass row's RESET: dimmed as the bar is while the glass is off
-    (Data, 252 P2; `gmfill.handle_click` takes its click then), else lit
-    while the value is the player's."""
-    if gmfill.glass_dim():
-        return gmfill.dimmed(COL_OPTION)
-    return COL_OPTION if glass._value is None else COL_STATE
+    reset_button(screen, surface, geo["text_size_reset"],
+                 words.get("reset", "Reset"), size, fontscale.factor() != 1.0)
 
 
 def _render_livery_button(screen, surface, geo, words, size):
@@ -463,14 +540,13 @@ def _render_livery_button(screen, surface, geo, words, size):
 
 
 def _render_button(screen, surface, rect, word, size):
-    """A row's button with its word, the word made smaller until it fits."""
+    """A row's button with its word: the tab's ONE size (`tab_size`
+    already holds every button's word to 90 % of its width). HD EXTENSION
+    `ui_r3`: the word is text_primary, never the old orange."""
     hud.small_button(surface, rect, screen.layout.scale,
                      "hover" if rect.collidepoint(mouse_input.pos())
                      else "normal")
-    img = screen.style.render_text(word, size, tuple(COL_OPTION[:3]))
-    while img.get_width() > rect.w * 0.9 and size > 8:
-        size -= 1
-        img = screen.style.render_text(word, size, tuple(COL_OPTION[:3]))
+    img = screen.style.render_text(word, size, tuple(col_option()[:3]))
     surface.blit(img, (rect.x + (rect.w - img.get_width()) // 2,
                        rect.y + (rect.h - img.get_height()) // 2))
 
@@ -499,7 +575,7 @@ def _render_mod_files(screen, surface, geo, words, size):
                 if usermod.active() else words.get("mod_none", "no folder"))
     else:
         note = words.get("mod_off", "—")
-    _text(screen, surface, note, size, COL_STATE, x, row, row.right - x,
+    _text(screen, surface, note, size, col_state(), x, row, row.right - x,
           fit=True)
 
 
@@ -528,7 +604,7 @@ def _render_frame_row(screen, surface, geo, words, size, lx):
     """The frame colour row: label, the hue bar, its thumb, RESET."""
     row = geo["frame"]
     _text(screen, surface, words.get("frame", "Frame colour"), size,
-          COL_OPTION, lx, row)
+          col_option(), lx, row)
     bar = geo["hue_bar"]
     # The bar shows every hue the setting can take, at the measured
     # accent's lightness and saturation — the colour a panel edge would
@@ -543,10 +619,8 @@ def _render_frame_row(screen, surface, geo, words, size, lx):
     w = max(2, int(3 * screen.layout.scale))
     # LOOK EXCEPTION marking: the slider's position tick
     surface.fill((255, 255, 255), (tx - w // 2, bar.y - w, w, bar.h + 2 * w))
-    reset = geo["hue_reset"]
-    _text(screen, surface, words.get("reset", "Reset"), size,
-          COL_OPTION if tint.is_default() else COL_STATE,
-          reset.x, reset, _reset_room(screen, reset))
+    reset_button(screen, surface, geo["hue_reset"],
+                 words.get("reset", "Reset"), size, not tint.is_default())
     _render_tone_row(screen, surface, geo, words, size, lx, base)
 
 
@@ -554,7 +628,7 @@ def _render_tone_row(screen, surface, geo, words, size, lx, base):
     """Saturation (grey -> the chosen colour) and brightness (black ->
     silver), each bar drawn with the colours its positions give."""
     _text(screen, surface, words.get("tone", "Frame tone"), size,
-          COL_OPTION, lx, geo["tone"])
+          col_option(), lx, geo["tone"])
     w = max(2, int(3 * screen.layout.scale))
     d = tint.delta()
     for key, (lo, hi), now in (("sat_bar", tint.SAT_RANGE, tint.sat()),

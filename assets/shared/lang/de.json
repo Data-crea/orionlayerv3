@@ -903,6 +903,20 @@
     " Missile": " Rakete",
     " Missiles": " Raketen",
     " Torpedo": " Torpedo",
-    " Torpedoes": " Torpedos"
+    " Torpedoes": " Torpedos",
+    "Buildings": "Gebäude",
+    "RAID": "PLÜNDERN",
+    "CAPTURE": "KAPERN",
+    "Attack Summary": "Angriffsübersicht",
+    "Defense Summary": "Verteidigungsübersicht",
+    "{n} infantry": "{n} Infanterie",
+    "{n} tanks": "{n} Panzer",
+    "{n} battleoids": "{n} Battleoiden",
+    "{n} power suits": "{n} Kampfanzüge",
+    "{n} militia": "{n} Miliz",
+    "{n} rebels": "{n} Rebellen",
+    "{n} hit": "{n} Treffer",
+    "{n} hits": "{n} Treffer",
+    "{n} combat": "{n} Kampf"
   }
 }

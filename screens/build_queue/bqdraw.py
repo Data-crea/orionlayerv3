@@ -40,7 +40,7 @@ check 090q:
 """
 import pygame
 
-from core import fontscale, prodname
+from core import buttonfit, fontscale, prodname
 from core.hud import system
 from core.hestrings import printf
 from core.hud import blocks as hud
@@ -415,9 +415,16 @@ def _queue(surface, screen, view, state, names):
         system.font(screen.layout, "body"),
         system.font(screen.layout, "compact"))
     for i, product in enumerate(items):
-        hud.field(surface, nd.rect(screen.layout, queue_row(view, i)),
-                  screen.layout.scale,
-                  on=(i == active and i < len(view.queue)))
+        row = nd.rect(screen.layout, queue_row(view, i))
+        if product == w.NONE:
+            # HD EXTENSION `ui_r3`: an EMPTY queue row is a quiet outline in
+            # the system's disabled colour, not a full field: six heavy
+            # empty boxes under one filled row outweighed the content
+            pygame.draw.rect(surface, system.colour("disabled"),
+                             row, width=1, border_radius=3)
+        else:
+            hud.field(surface, row, screen.layout.scale,
+                      on=(i == active and i < len(view.queue)))
         name, _st = names.product(product, state) if product != w.NONE \
             else ("", "ok")
         y = w.QUEUE_TEXT_Y + i * w.QUEUE_PITCH
@@ -442,31 +449,39 @@ MODE_BUTTONS = {"design": w.MODE_DESIGN, "repeat": w.MODE_REPEAT}
 
 def _buttons(surface, screen, state, view):
     fields = getattr(state, "fields", None)
+    # HD EXTENSION `ui_r3`: the six buttons wear the `button` role at ONE
+    # size (it was each button's own, 10-14 px, and German ABBRECHEN /
+    # UMRUESTEN smaller than WIEDERHOLEN); OK is the primary action, CANCEL
+    # stays quiet.
+    placed = []
     for key, ident in (("cancel", w.CANCEL), ("ok", w.OK),
                        ("refit", w.REFIT), ("design", w.DESIGN),
                        ("repeat", w.REPEAT), ("auto", w.AUTO_BUILD)):
         f = w.live_field(fields, ident)
-        if f is None:
-            continue
-        r = nd.rect(screen.layout, (f.x, f.y, f.x_end, f.y_end))
+        if f is not None:
+            placed.append((key, nd.rect(screen.layout,
+                                        (f.x, f.y, f.x_end, f.y_end))))
+    size = buttonfit.group_size(
+        screen.style, screen.layout,
+        [(r, screen.word(k), bqmiddle.BUTTONS.get(k)) for k, r in placed])
+    for key, r in placed:
+        icon = bqmiddle.BUTTONS.get(key)
         if key == "auto":
             # A TOGGLE inside a panel: rectangular, "selected" while on
             # (work order 225, decisions 88 and 92).
             lit = view.auto_building != 0
-            hud.small_button(surface, r, screen.layout.scale,
-                             hud_hover.pointer_state(
-                                 r, "active" if lit else "normal"),
-                             screen.word(key).upper(),
-                             icon=bqmiddle.BUTTONS.get(key),
-                             style_renderer=screen.style)
+            buttonfit.draw_small(surface, r, screen.layout, screen.style,
+                                 screen.word(key), size,
+                                 hud_hover.pointer_state(
+                                     r, "active" if lit else "normal"),
+                                 icon=icon)
             continue
         # A mode's button is "selected" while its mode is on (work order
         # 228, Data's decision 3; decision 92) — the original shows the
         # mode by its pointer picture only (OMISSION `mode_pointer`).
         on = key in MODE_BUTTONS and \
             MODE_BUTTONS[key] == getattr(view, "field_mode", w.MODE_NONE)
-        hud.slant_button(surface, r, screen.layout.scale,
-                         hud_hover.pointer_state(r,
-                                                 "active" if on else "normal"),
-                         screen.word(key), icon=bqmiddle.BUTTONS.get(key),
-                         style_renderer=screen.style)
+        buttonfit.draw(surface, r, screen.layout, screen.style,
+                       screen.word(key), size,
+                       hud_hover.pointer_state(r, "active" if on else "normal"),
+                       primary=(key == "ok"), icon=icon)

@@ -20,6 +20,7 @@ import pygame
 
 from core import resources
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
 
 PICTURE = "assets/shared/hud/settings_preview.png"
@@ -80,7 +81,10 @@ def _sample(screen, surface, rect, scale):
     inner = hud.panel_inner(panel, scale).inflate(-panel.w // 12,
                                                    -panel.h // 10)
     lh = inner.h // 4
-    size = max(8, int(lh * 0.55))
+    # HD EXTENSION `ui_r3` (Data, 28 Nov 2026: the sample's BUTTON read 9
+    # px): the sample's words wear the `compact` role (14 px), not a share
+    # of the line height
+    size = system.font(screen.layout, "compact")
     head = hudtext.render(screen.style, words.get("sample_title",
                                                   "Panel").upper(),
                           "title", lh)
@@ -91,12 +95,14 @@ def _sample(screen, surface, rect, scale):
     f2 = pygame.Rect(inner.x, f1.bottom + gap, inner.w, lh - gap)
     hud.field(surface, f1, scale)
     hud.field(surface, f2, scale, on=True)
-    col = hudtext.colour("button")
+    col = system.colour("text_primary")
     for r, key, default in ((f1, "sample_field", "Field"),
                             (f2, "sample_selected", "Selected")):
         s = screen.style.render_text(words.get(key, default), size, col)
         hudtext.blit(surface, s, r.inflate(-r.h // 2, 0), align="left")
     b = pygame.Rect(inner.x, f2.bottom + gap * 2, inner.w // 2,
                     inner.bottom - f2.bottom - gap * 2)
-    hud.small_button(surface, b, scale, "normal",
-                     words.get("sample_button", "Button"), screen.style)
+    hud.small_button(surface, b, scale, "normal")
+    word = screen.style.render_text(
+        words.get("sample_button", "Button"), size, tuple(col[:3]))
+    hudtext.blit(surface, word, b)

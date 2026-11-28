@@ -62,6 +62,12 @@ def _map_cutout(screen):
 #: and the panel's glow needs room.
 MARGIN = 14
 
+#: HD EXTENSION `ui_r3` (Data, 28 Nov 2026: the menu panel read far too big
+#: for its content): the placed body is this share of the largest box that
+#: fits the free area, still centred in it. Fonts follow the design
+#: system's roles, not this factor, so only the panel and its rects shrink.
+SHRINK = 0.75
+
 
 def free_area(screen):
     """The map cutout less the HUD's title plate, reference px: the part
@@ -76,6 +82,37 @@ def free_area(screen):
     mx, my, mw, mh = cut
     top = max(my, plate.bottom)
     return (mx, top, mw, my + mh - top)
+
+
+def _territory_right(screen):
+    """Right edge (reference px) of the galaxy map's territory panel, or
+    None: the panel hangs over the cutout's left part."""
+    from core.box import load_boxes
+    path = screen.app.res.screen_file("galaxy_map", "boxes.json")
+    for box in load_boxes(path, screen.app.win_w, screen.app.win_h):
+        if box.name == "territory_panel" and box.ref_rect is not None:
+            x, _y, w, _h = box.ref_rect
+            return x + w
+    return None
+
+
+def free_px(screen):
+    """`free_area` in window px (a pygame.Rect), less the territory panel
+    on its left, or None without a map cutout. HD EXTENSION `ui_r3`: the
+    livery window seats itself here so it never covers the HUD's boxes."""
+    area = free_area(screen)
+    if area is None:
+        return None
+    x, y, w, h = area
+    right = _territory_right(screen)
+    if right is not None and right > x:
+        # the panel's width is kept clear, and the usual margin beyond it
+        w -= right + MARGIN - x
+        x = right + MARGIN
+    lay = screen.layout
+    return pygame.Rect(round(x * lay.scale + lay.offset_x),
+                       round(y * lay.scale + lay.offset_y),
+                       round(w * lay.scale), round(h * lay.scale))
 
 
 def placement(screen, design_body):
@@ -94,7 +131,7 @@ def placement(screen, design_body):
     ax, ay, aw, ah = area
     ax, ay, aw, ah = ax + MARGIN, ay + MARGIN, aw - 2 * MARGIN, ah - 2 * MARGIN
     _, _, dw, dh = design_body
-    factor = min((aw - 2 * BLEED) / dw, (ah - 2 * BLEED) / dh)
+    factor = min((aw - 2 * BLEED) / dw, (ah - 2 * BLEED) / dh) * SHRINK
     bw, bh = dw * factor, dh * factor
     bx, by = ax + (aw - bw) / 2, ay + (ah - bh) / 2
     opening = (bx - BLEED, by - BLEED, bw + 2 * BLEED, bh + 2 * BLEED)

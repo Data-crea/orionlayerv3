@@ -47,9 +47,11 @@ import logging
 
 import pygame
 
+from core import groupfit
 from core import lang as _lang
 from core.hestrings import printf
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
 from core import nativedraw as nd
 
@@ -267,15 +269,24 @@ def render(screen, surface, popup, state, app=None, words=None):
             if stem in ("bomb", "bio"):
                 icon(art.surface(stem, fl["frame"], pal0,
                                  key=("popup", climate)), fl["x"], fl["y"])
-    # the buttons, each where the live list puts its field
+    # the buttons, each where the live list puts its field. HD EXTENSION
+    # `ui_r3`: the words at the `button` role in ONE size for the row
+    # (`groupfit`: MIND CONTROL decides it, not each button's own box), in
+    # the system's text colours, a greyed one in the disabled colour
     words = words or {}
-    for key, f in buttons(state, popup):
-        r = bm.native_rect(f.x, f.y, f.x_end, f.y_end)
+    drawn = [(key, f, bm.native_rect(f.x, f.y, f.x_end, f.y_end))
+             for key, f in buttons(state, popup)]
+    texts = [_lang.tr(words.get(WORDS[k], WORDS[k]).upper())
+             for k, _f, _r in drawn]
+    lsize = groupfit.label_size(
+        style, "button", max((r.h for _k, _f, r in drawn), default=1),
+        [(txt, r.w) for txt, (_k, _f, r) in zip(texts, drawn)], pad=0.86)
+    for (key, f, r), txt in zip(drawn, texts):
         grey = key == "mind_control" and a[11] == MIND_CANNOT
         hud.small_button(surface, r, lay.scale,
-                         "disabled" if grey else "normal",
-                         words.get(WORDS[key], WORDS[key]),
-                         style_renderer=style)
+                         "disabled" if grey else "normal")
+        groupfit.draw(surface, style, txt, r, lsize,
+                      system.colour("disabled" if grey else "text_primary"))
         out.rects.append((r, ("activate", f)))
         out.right.append((r, ("field", f)))
         out.buttons.append(("activate", f))

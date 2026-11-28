@@ -34,10 +34,13 @@ import time
 
 import pygame
 
-from core import combatoptions
+from core import combatoptions, groupfit, lang
+from core.hud import system
 from core.hud import blocks as hud
 from core.hud import text as hudtext
 from core.structs import settings as settings_struct
+
+from . import cbtext
 
 OPEN_KEY = ord("O")
 ESC = 27
@@ -123,7 +126,16 @@ class Options:
         self.rects["self_destruct"] = row(50, 20).inflate(-box.w // 8, 0)
         # the picture's words stand 7-8 rows tall (COMBAT.LBX 3, 9, 10),
         # the buttons' as the rows'
-        size = max(9, int(round(8 * k / hudtext.cap_ratio(style))))
+        # HD EXTENSION `ui_r3`: one size for the panel's words — the body
+        # role, taken down only as far as the 14-row line they stand in
+        # allows (they were 8 rows of cap height, 22 px at 1.2, beside
+        # checkboxes whose button word is 20)
+        size = cbtext.fit_ink(style, cbtext.px("body", scale),
+                              int(14 * k) - 3)
+        cells = [(lang.tr(w), self.rects["title"].w if i == 0 else
+                  self.rects["self_destruct"].w - 2 * pad)
+                 for i, w in enumerate(("OPTIONS", "SELF DESTRUCT"))]
+        size = groupfit.common_size(style, cells, size, floor=9)
         for key, word, look in (("title", "OPTIONS", "active"),
                                 ("self_destruct", "SELF DESTRUCT", "normal")):
             hud.small_button(surface, self.rects[key], scale, look)
@@ -134,7 +146,7 @@ class Options:
             light = pygame.Rect(r.x, r.y, r.h, r.h)
             hud.checkbox(surface, light, scale, o[name])
             hudtext.blit(surface, style.render_text(
-                word, size, hudtext.colour("button")),
+                word, size, system.colour("text_primary")),
                 pygame.Rect(light.right + pad, r.y, r.right - light.right
                             - pad, r.h), align="left")
             self.rects[name] = r

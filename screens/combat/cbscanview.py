@@ -35,6 +35,7 @@ import pygame
 
 from core import lang
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import text as hudtext
 from . import cbart, cbscan, cbscancard
 
@@ -95,7 +96,7 @@ WEAPON_COLUMNS = (("#", 206, 30), ("Weapon", 244, 300), ("Count", 554, 90),
                   ("Ammo", 1044, 110), ("Mods", 1164, 584))
 #: A table row, reference px, and the smallest text a crowded box may draw
 #: (the analysis' floor: 18 reference px, 12 device px at 1280 x 720).
-ROW, WEAPON_TEXT, FLOOR = 26, 22, 18
+ROW, WEAPON_TEXT, FLOOR = 26, 20, 18
 SPECIAL_ROW, SPECIAL_ROWS = 30, 8
 #: The combat values' number column ends this far from the box's right
 #: edge: the state marker and the breakdown's info sign stand right of it.
@@ -125,6 +126,14 @@ VALUES_TOP, VALUES_FOOT = 40, 6
 MARKER, MARKER_STROKE = 12, 3
 ELLIPSIS = "…"
 _FITTED = {}
+
+
+def F(role):
+    """HD EXTENSION `ui_r3`: the reference px of a design-system role (the
+    scan's grid is the 1920 x 1080 reference, so a role's px is its size
+    here; `_Pen.px` scales it by the window and the renderer by the text
+    factor)."""
+    return system.font_px(role)
 
 
 def k_of(surface):
@@ -237,9 +246,11 @@ class _Pen:
         w, h = surface.get_size()
         self.ox = (w - WINDOW[2] * self.k) / 2 - WINDOW[0] * self.k
         self.oy = (h - WINDOW[3] * self.k) / 2 - WINDOW[1] * self.k
-        self.label = hudtext.colour("label")
-        self.value = hudtext.colour("value")
-        self.head = hudtext.colour("sub")
+        # HD EXTENSION `ui_r3`: the roles' colours, not the HUD's olive
+        # label/value pair
+        self.label = system.colour("text_secondary")
+        self.value = system.colour("text_primary")
+        self.head = system.colour("text_secondary")
 
     def R(self, x, y, rw, rh):
         return pygame.Rect(round(self.ox + x * self.k),
@@ -382,17 +393,21 @@ class View:
             with (hud.blue() if key == "specials" else _NONE):
                 hud.panel(surface, r, scale, dense=True, fill=BODY)
                 title_strip(surface, r, scale, k, key == "weapons")
-        text("SHIP SCAN", R(960, 40, 0, 0).topleft, 40, value, "midtop")
+        text("SHIP SCAN", R(960, 44, 0, 0).topleft, F("screen_title"), value,
+             "midtop")
         if turn is not None:
-            text(f"Combat turn  {turn}", R(1790, 52, 0, 0).topleft, 28,
-                 value, "topright")
+            text(f"Combat turn  {turn}", R(1790, 52, 0, 0).topleft,
+                 F("body"), value, "topright")
         x = R(1804, 44, 40, 40)
         button(x, "X")
         self.rects["close_x"] = x
         for key, box in BOXES.items():
             r = R(*box)
-            text(TITLES[key], (r.x + px(14), r.y + px(8)), 24,
-                 cbscancard.BLUE_TITLE if key == "specials" else head)
+            # HD EXTENSION `ui_r3`: every box title the same role and
+            # colour (SPECIAL SYSTEMS had its own blue, which read as a
+            # hover highlight); its frame keeps the blue glow
+            text(TITLES[key], (r.x + px(14), r.y + px(9)),
+                 F("panel_title"), head)
 
 
     def _ship(self, pen, m, pics):
@@ -412,15 +427,18 @@ class View:
         # the name's place: outside a battle the whole name line is the
         # field a click opens (`core/shipview.py`, open fix 106), marked by
         # the HUD's separator under it (the hint is labelled there)
-        text(m.name, (tx, y), 32, value, room=room)
+        text(m.name, (tx, y), F("panel_title"), value, room=room)
         self.rects["name"] = pygame.Rect(tx, y, room, px(38))
         if getattr(m, "name_editable", False):
             hud.separator(surface, tx, tx + room, y + px(38), scale)
         y += px(40)
-        for line, size, rgb in ((m.hull, 24, value), (m.owner_name, 24, label),
+        for line, size, rgb in ((m.hull, F("body"), value),
+                                (m.owner_name, F("body"), label),
                                 (m.design_date and
-                                 f"Design date {m.design_date}", 22, label),
-                                (m.captured and m.words["captured"], 22,
+                                 f"Design date {m.design_date}",
+                                 F("body"), label),
+                                (m.captured and m.words["captured"],
+                                 F("body"),
                                  STATE_RGB[cbscan.DESTROYED])):
             if line:
                 text(line, (tx, y), size, rgb, room=room)
@@ -435,7 +453,8 @@ class View:
         r = R(*BOXES["officer"])
         o = m.officer
         if o is None:
-            text("No officer", (r.x + px(16), r.y + px(48)), 24, label)
+            text("No officer", (r.x + px(16), r.y + px(48)), F("body"),
+                 label)
         else:
             # HD EXTENSION `scan_portrait_full` (Data, work orders 332, 370):
             # each leader whole and on its own, never cut or stretched, on
@@ -458,7 +477,8 @@ class View:
                 hud.field(surface, port, scale)
             tx = port.right + px(16)
             room = r.right - px(16) - tx
-            text(o["name"], (tx, r.y + px(SCAN_GAP)), 30, value, room=room)
+            text(o["name"], (tx, r.y + px(SCAN_GAP)), F("panel_title"), value,
+                 room=room)
             # the level on the title's line (work order 297)
             # HD EXTENSION ui_de: "Level 3" translated before the officer's
             # mark is joined to it (a joined string matches no key)
@@ -466,7 +486,8 @@ class View:
             # the level first: a long title is what the cell rule cuts
             what = " · ".join(p for p in (f"{lw} {m.officer_mark}",
                                           o["title"]) if p)
-            text(what, (tx, r.y + px(SCAN_GAP + 36)), 20, label, room=room)
+            text(what, (tx, r.y + px(SCAN_GAP + 36)), F("description"), label,
+                 room=room)
             y = r.y + px(SCAN_GAP + 68)
             fit = (r.bottom - px(6) - y) // px(SKILL_ROW)
             skills = o["skills"]
@@ -477,18 +498,19 @@ class View:
                 icon = pics.skill_icon(sid, px(22))
                 if icon is not None:
                     surface.blit(icon, (tx, y))
-                vr = text(val, (r.right - px(16), y), 22,
+                vr = text(val, (r.right - px(16), y), F("table"),
                           STATE_RGB[cbscan.OK], "topright")
-                text(name, (tx + px(30), y), 22, label,
+                text(name, (tx + px(30), y), F("table"), label,
                      room=vr.x - px(8) - (tx + px(30)))
                 y += px(SKILL_ROW)
             if len(shown) < len(skills):
                 more = text(f"+{len(skills) - len(shown)} more",
-                            (tx + px(30), y), 20, label)
+                            (tx + px(30), y), F("description"), label)
                 self.cut.append((more, ", ".join(
                     f"{n} {v}" for _s, n, v in skills[len(shown):])))
             if not skills:
-                text("no skill that acts in battle", (tx, y), 20, label,
+                text("no skill that acts in battle", (tx, y), F("description"),
+                     label,
                      room=room)
 
 
@@ -512,19 +534,31 @@ class View:
                         (1 if a % 2 == 0 else 0.45)) for a in range(10)]
                 # LOOK EXCEPTION data: the crew stars, one a level (cmbtdrw1.cpp:1222-1245)
                 pygame.draw.polygon(surface, rgb, pts)
-            cr = text(m.crew, (left - px(12), y), 22, value, "topright")
-            text("Crew level", (r.x + px(16), y), 22, label,
+            # HD EXTENSION `ui_r3`: the level's label and the crew word are
+            # one size, the largest (down to the secondary role) at which
+            # both stand whole between the box's edge and the stars;
+            # German "Besatzungsstufe" had been cut to "Besatz..."
+            avail = (left - px(12)) - (r.x + px(16)) - px(12)
+            cs = F("body")
+            while cs > F("secondary") and pen.width("Crew level", cs) + \
+                    pen.width(m.crew, cs) > avail:
+                cs -= 1
+            cr = text(m.crew, (left - px(12), y), cs, value, "topright")
+            text("Crew level", (r.x + px(16), y), cs, label,
                  room=cr.x - px(12) - (r.x + px(16)))
         y2 = y + px(36)
+        # Experience and Marines: each a label with its number next to it,
+        # in two columns (the marines had been right-aligned away from
+        # their label)
         mx = r.x + px(16)
         if m.experience is not None:
-            er = text("Experience", (mx, y2), 22, label)
-            text(str(m.experience), (er.right + px(10), y2), 22, value)
+            er = text("Experience", (mx, y2), F("body"), label)
+            text(str(m.experience), (er.right + px(10), y2), F("body"),
+                 value)
         if m.marines is not None:
-            vr = text(str(m.marines), (r.right - px(16), y2), 22, value,
-                      "topright")
-            text(m.words["marines"], (vr.x - px(10), y2), 22, label,
-                 "topright")
+            mx2 = r.x + (r.w - px(32)) // 2 + px(16)
+            er = text(m.words["marines"], (mx2, y2), F("body"), label)
+            text(str(m.marines), (er.right + px(10), y2), F("body"), value)
 
 
     def _shields(self, pen, m, pics):
@@ -540,36 +574,36 @@ class View:
         if m.shield_system is not None:
             cur, most = m.shield_system
             st = cbscan.part_state(cur, most)
-            vr = text(f"{cur} / {most}", (hx, r.y + px(10)), 22, ink(st),
+            vr = text(f"{cur} / {most}", (hx, r.y + px(10)), F("table"), ink(st),
                       "topright")
             mx = marker(vr.x - px(6), vr.centery, st)
             text(m.shield_name or "Shield", (mx - px(10), r.y + px(10)),
-                 22, label, "topright")
+                 F("table"), label, "topright")
         elif m.damper is not None:
             name, st = m.damper
-            vr = text(st, (hx, r.y + px(10)), 22, STATE_RGB[st],
+            vr = text(st, (hx, r.y + px(10)), F("table"), STATE_RGB[st],
                       "topright")
-            text(name, (vr.x - px(10), r.y + px(10)), 22, label,
+            text(name, (vr.x - px(10), r.y + px(10)), F("table"), label,
                  "topright")
         elif m.shield_name:
-            text(m.shield_name, (hx, r.y + px(10)), 22, label, "topright")
+            text(m.shield_name, (hx, r.y + px(10)), F("table"), label, "topright")
         x0, ty = r.x + px(16), r.y + px(40)
         tags = m.shield_tags
         for n, (name, st) in enumerate(tags):
             sep = px(26) if n else 0
-            need = width(name, 20) + (px(18) if st != cbscan.OK else 0)
+            need = width(name, F("table")) + (px(18) if st != cbscan.OK else 0)
             rest = len(tags) - n - 1
             end = r.right - px(16) - (px(48) if rest else 0)
             if x0 + sep + need > end:
                 # the rest by number; the card names them
-                more = text(f"+{len(tags) - n}", (x0 + sep, ty), 20,
+                more = text(f"+{len(tags) - n}", (x0 + sep, ty), F("table"),
                             label)
                 self.cut.append((more, ", ".join(t for t, _s in
                                                  tags[n:])))
                 break
             if n:
-                text("·", (x0 + px(9), ty), 20, label)
-            tr = text(name, (x0 + sep, ty), 20,
+                text("·", (x0 + px(9), ty), F("table"), label)
+            tr = text(name, (x0 + sep, ty), F("table"),
                       ink(st) if st != cbscan.OK else label)
             x0 = tr.right
             if st != cbscan.OK:
@@ -601,9 +635,9 @@ class View:
                   2: (c[0], c[1] + rad + px(6)),
                   3: (c[0] - rad - px(92), c[1] - px(24)),
                   1: (c[0] + rad + px(92), c[1] - px(24))}[arc]
-            lr = text(names[arc], at, 22, label, "midtop")
+            lr = text(names[arc], at, F("table"), label, "midtop")
             text(f"{m.arcs[arc]} / {m.shield_max}",
-                 (lr.centerx, lr.bottom), 24, rgb, "midtop")
+                 (lr.centerx, lr.bottom), F("body"), rgb, "midtop")
 
 
     def _values(self, pen, m, pointer):
@@ -641,18 +675,18 @@ class View:
                               fill=SELECTED)
             if key == "speed":
                 # the current speed follows the drive, the maximum not
-                mr = text(f" / {m.speed_max}", (vx, cy), 24, value,
+                mr = text(f" / {m.speed_max}", (vx, cy), F("body"), value,
                           "midright")
-                vr = text(f"{m.speed[0]}", (mr.x, cy), 24, ink(st),
+                vr = text(f"{m.speed[0]}", (mr.x, cy), F("body"), ink(st),
                           "midright").union(mr)
             else:
-                vr = text(val, (vx, cy), 24, ink(st), "midright")
+                vr = text(val, (vx, cy), F("body"), ink(st), "midright")
             marker(r.right - px(40), vr.centery, st)
             if m.cards:
                 cbscancard.info_sign(surface, (r.right - px(25),
                                                vr.centery), thin(8),
                                      value if lit else head)
-            text(lab, (r.x + px(16), cy), 24, label, "midleft",
+            text(lab, (r.x + px(16), cy), F("body"), label, "midleft",
                  room=vr.x - px(12) - (r.x + px(16)))
             self.rects["values"][key] = band
 
@@ -672,7 +706,7 @@ class View:
         # orders 301 and 302)
         head_y = r.y + px(HEAD_Y)
         nx = r.right - px(HULL_PAD)
-        text("HP", (nx, head_y), HEAD_TEXT, label, "topright")
+        text("HP", (nx, head_y), F("table_header"), label, "topright")
         y = head_y + px(HEAD_GAP)
         wd = m.words
         cards = getattr(m, "hull_cards", None) or {}
@@ -691,7 +725,7 @@ class View:
         # the computer's longest name (299 px at 22) keeps its room
         bar_x = r.right - px(HULL_PAD + 242)
         # the bar ends before the widest hits (work order 370), 24-100 px
-        hits = max(pen.width(f"{c} / {mo}" if mo is not None else str(c), 22)
+        hits = max(pen.width(f"{c} / {mo}" if mo is not None else str(c), F("table"))
                    for _key, _lab, (c, mo) in lines)
         bar_w = max(px(24), min(px(100), nx - hits - px(14) - bar_x))
         self.rects["hull"] = {}
@@ -708,13 +742,13 @@ class View:
             rgb = STATE_RGB[cbscan.OK] if most and cur >= most else \
                 STATE_RGB[cbscan.DAMAGED] if cur > 0 else \
                 STATE_RGB[cbscan.DESTROYED]
-            text(lab, (r.x + px(16), y), 22, label,
+            text(lab, (r.x + px(16), y), F("table"), label,
                  room=bar_x - px(10) - (r.x + px(16)))
             bar(pygame.Rect(bar_x, y + px(4), bar_w, px(16)), frac, rgb)
             # a part at 0 HP says so in its number, the empty bar stays
             # (Data, work order 303, P5 of 302)
             nr = text(f"{cur} / {most}" if most is not None else str(cur),
-                      (nx, y), 22, STATE_RGB[cbscan.DESTROYED]
+                      (nx, y), F("table"), STATE_RGB[cbscan.DESTROYED]
                       if most and cur <= 0 else value, "topright")
             if key in cards:
                 cbscancard.info_sign(surface, (r.right - px(25),
@@ -733,7 +767,7 @@ class View:
         r = R(*BOXES["specials"])
         rows = m.specials
         if not rows:
-            text(m.words["no_specials"], (r.x + px(16), r.y + px(48)), 22,
+            text(m.words["no_specials"], (r.x + px(16), r.y + px(48)), F("table"),
                  label)
         else:
             head_y = r.y + px(HEAD_Y)
@@ -742,15 +776,15 @@ class View:
             cw = (r.w - px(32)) // cols
             cells = rows if len(rows) <= 2 * SPECIAL_ROWS else \
                 rows[:2 * SPECIAL_ROWS - 1]
-            size = 22 if not two else 20
+            size = F("table") if not two else F("description")
             for col in range(cols):
                 x0 = r.x + px(16) + col * cw
                 x1 = x0 + cw - (px(28) if two and col == 0 else 0)
-                text("System", (x0, head_y), HEAD_TEXT, label)
+                text("System", (x0, head_y), F("table_header"), label)
                 text("HP", (x1 - (px(154) if not two else 0), head_y),
-                     HEAD_TEXT, label, "topright")
+                     F("table_header"), label, "topright")
                 if not two:
-                    text("State", (x1, head_y), HEAD_TEXT, label, "topright")
+                    text("State", (x1, head_y), F("table_header"), label, "topright")
             y0 = head_y + px(HEAD_GAP)
             for n, (_b, name, cur, most, state) in enumerate(cells):
                 col, line = divmod(n, SPECIAL_ROWS)
@@ -788,11 +822,11 @@ class View:
         r = R(*BOXES["weapons"])
         cols = WEAPON_COLUMNS
         for name, x, _w in cols:
-            text(name, (r.x + px(x), r.y + px(10)), 18, label)
+            text(name, (r.x + px(x), r.y + px(10)), F("table_header"), label)
         rows = m.weapons
         room = r.h - px(40)
         step = max(px(FLOOR + 2), min(px(ROW), room // max(1, len(rows))))
-        size = max(FLOOR, min(WEAPON_TEXT, int(step / k * 0.85)))
+        size = max(FLOOR, min(F("table"), int(step / k * 0.85)))
         y = r.y + px(38)
         for n, wr in enumerate(rows):
             rgb = STATE_RGB[wr["state"]] if wr["state"] != cbscan.OK \
@@ -811,7 +845,7 @@ class View:
                      room=px(cw) - px(8))
             y += step
         if not rows:
-            text(m.words["none"], (r.x + px(210), r.y + px(40)), 22, label)
+            text(m.words["none"], (r.x + px(210), r.y + px(40)), F("table"), label)
 
     def card_at(self, x, y):
         """A card drawn in the frame drawn last for what is at (x, y): a

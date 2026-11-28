@@ -187,5 +187,5 @@ def render_list(screen, surface, geo):
         pad = max(4, rect.h // 4)
         gmorion._text(screen, surface, word(screen, w.drop, value,
                                             surface.get_width()),
-                      size, gmorion.COL_OPTION, rect.x + pad, rect,
+                      size, gmorion.col_option(), rect.x + pad, rect,
                       rect.w - 2 * pad, fit=True)

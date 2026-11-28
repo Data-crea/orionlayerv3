@@ -146,7 +146,7 @@ def _button(screen, surface, rect, word, size, state=None):
                      state or ("hover" if rect.collidepoint(
                          mouse_input.pos()) else "normal"))
     _text(screen, surface, word, rect.inflate(-rect.w // 10, 0), size,
-          gmorion.COL_OPTION, "center")
+          gmorion.col_option(), "center")
 
 
 def _key_word(char):
@@ -180,13 +180,13 @@ def render(screen, surface):
           geo["screen"], int(size * 1.15), hudtext.colour("button"), "center")
     head = geo["head"]
     _text(screen, surface, say(screen, "col_action", "Action"), head, size,
-          gmorion.COL_STATE)
+          gmorion.col_state())
     _text(screen, surface, say(screen, "col_original", "Original"),
           pygame.Rect(geo["orig_0"].x, head.y, geo["orig_0"].w, head.h),
-          size, gmorion.COL_STATE, "center")
+          size, gmorion.col_state(), "center")
     _text(screen, surface, say(screen, "col_key", "Key"),
           pygame.Rect(geo["key_0"].x, head.y, geo["key_0"].w, head.h), size,
-          gmorion.COL_STATE, "center")
+          gmorion.col_state(), "center")
     for i, (orig, _ident, label, now) in enumerate(
             hotkeys.entries(screen.app, name)):
         row = geo[f"row_{i}"]
@@ -194,7 +194,7 @@ def render(screen, surface):
               pygame.Rect(row.x, row.y, geo[f"orig_{i}"].x - row.x, row.h),
               size, hudtext.colour("button"))
         _text(screen, surface, _key_word(orig), geo[f"orig_{i}"], size,
-              gmorion.COL_STATE, "center")
+              gmorion.col_state(), "center")
         asking = w.capture == orig
         word = say(screen, "press_key", "Press a key") if asking \
             else _key_word(now)
@@ -202,7 +202,7 @@ def render(screen, surface):
                 "active" if asking else ("normal" if now == orig else None))
     if w.message:
         _text(screen, surface, w.message, geo["note"], size,
-              gmorion.COL_STATE)
+              gmorion.col_state())
     _button(screen, surface, geo["reset"], say(screen, "reset", "Reset"),
             size)
     hud.action_button(surface, geo["back"], scale,

@@ -159,24 +159,44 @@ class MultiplayerScreen(ScreenBase):
         # the word each by its own box before, so START NEW GAME and
         # NETWORK differed.
         self._button_word(surface, rect, self.words(key), state, GROUP_SCALE
-                          if kind in ("toggle", "slant") else 1.0)
+                          if kind in ("toggle", "slant") else 1.0, kind)
         if field is not None:
             self._rects[key] = (rect, field)
             if kind == "slant":
                 self._slanted.add(key)
 
-    def _button_word(self, surface, rect, word, state, grow=1.0):
+    def _button_word(self, surface, rect, word, state, grow=1.0,
+                     kind="action"):
         if not word:
             return
         # available-but-unselected must not look disabled: only a really
         # disabled button's word is dimmed (the shape is dimmed too).
         col = system.colour("disabled" if state == "disabled"
                             else "text_primary")
-        surf = self.style.render_text(word.upper(),
-                                      self.layout.font_size(
-                                          int(system.font_px("button") * grow)),
-                                      col)
-        hudtext.blit(surface, surf, rect)
+        size = self.layout.font_size(int(system.font_px("button") * grow))
+        room = rect
+        if kind == "slant":
+            # HD EXTENSION `ui_r3`: a slanted button's word fits the room
+            # between its slanted edges with a margin (German NEUES SPIEL
+            # STARTEN touched them at factor 1.2); one size for the whole
+            # group of actions, from its longest word (`core.groupfit`)
+            from core.hud import blocks as _b
+            sl = int(_b.slant_offset(rect))
+            room = rect.inflate(-2 * sl - max(8, rect.h // 4), 0)
+            size = self._action_size(size, room.w)
+        surf = self.style.render_text(word.upper(), size, col)
+        hudtext.blit(surface, surf, room)
+
+    def _action_size(self, size, room_w):
+        """One word size for every action of the group: the largest size
+        <= `size` at which the longest of the screen's action words fits."""
+        from core import groupfit
+        words = [self.words(k).upper()
+                 for k in ("start", "load", "join", "comm", "accept",
+                           "cancel")]
+        return groupfit.common_size(
+            self.style, [(w, room_w) for w in words if w], size,
+            floor=max(8, int(size * 0.6)))
 
     def _panel(self, surface, title, w_ref, h_ref):
         win_w, win_h = surface.get_size()

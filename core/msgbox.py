@@ -40,7 +40,7 @@ import re
 
 import pygame
 
-from core import helpformat, lang
+from core import helpformat, lang, popupbuttons
 from core.msgboxwire import (  # noqa: F401 — the names callers use
     KINDS, parse, build)
 from core.hud import blocks as hud
@@ -363,10 +363,13 @@ def draw(surface, style, labels, box):
     total = len(keys) * bw + (len(keys) - 1) * gap
     x = panel.centerx - total // 2
     rects = {}
+    # HD EXTENSION `ui_r3`: the row's words at one `button`-role size, the
+    # affirmative choice (YES, or the one CLOSE) lit and NO quiet
+    items = []
     for key in keys:
         r = pygame.Rect(x, panel.bottom - pad - bh, bw, bh)
-        hud.action_button(surface, r, s, "normal", words[key],
-                          style_renderer=style)
+        items.append((r, words[key], "normal", key != "no"))
         rects[key] = r
         x += bw + gap
+    popupbuttons.draw(surface, style, items, s)
     return panel, rects

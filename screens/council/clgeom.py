@@ -25,9 +25,15 @@ import pygame
 TOP, NOMINEE_A, MEMBERS, NOMINEE_B, MESSAGE = (
     "cl_top", "cl_nominee_a", "cl_members", "cl_nominee_b", "cl_message")
 PANELS = (TOP, NOMINEE_A, MEMBERS, NOMINEE_B, MESSAGE)
-#: The bands' heights as shares of the rectangle: the top lines, the hall,
-#: the message with its list.
-BANDS = (0.10, 0.52, 0.38)
+#: HD EXTENSION `ui_r3`: the bands' heights in REFERENCE px (fixed pieces of
+#: `shell.split`): the top lines, the hall, the message with its list. The
+#: old shares (10/52/38 % of the rectangle) left each panel two thirds
+#: empty; these fit the content (six member rows, a nominee's stack, the
+#: message, one line of buttons). The rest of the rectangle stays free.
+BANDS = (80, 340, 290)
+#: The hall's picture mode keeps the message where the nominees stand clear
+#: above it: the old box, bottom of the rectangle, 356 reference px tall.
+HALL_MESSAGE_H = 356
 #: The hall's three panels across: the nominees narrower than the members.
 HALL = (1.0, 1.3, 1.0)
 
@@ -37,8 +43,9 @@ def shell_boxes(layout):
     (no button row: the council has no button of its own)."""
     from core.hud import shell
     area = shell.panels(layout, row=False)
-    top, hall, message = shell.split(area, layout, list(BANDS),
-                                     vertical=True)
+    # the last piece (weight) is the free rest of the rectangle, not a panel
+    top, hall, message, _rest = shell.split(
+        area, layout, list(BANDS) + [1.0], vertical=True)
     a, members, b = shell.split(hall, layout, list(HALL))
     return {TOP: tuple(top), NOMINEE_A: tuple(a), MEMBERS: tuple(members),
             NOMINEE_B: tuple(b), MESSAGE: tuple(message)}

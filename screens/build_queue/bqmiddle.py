@@ -83,9 +83,19 @@ def summary(surface, screen, view, state, names, product):
             surface.blit(icon, (x, y + (pitch - icon.get_height()) // 2))
             x += int(pitch * 1.25)
         h = screen.style.render_text("Wg", line, col.INFO).get_height()
-        bqfit.draw(surface, screen.style, printf(fmt, value), x,
-                   y + (pitch - h) // 2, box.right - pad - x, line,
-                   col.INFO)
+        # HD EXTENSION `ui_r3`: the label in text_secondary, the value in
+        # text_primary (it was all gold beside cyan glyphs); the label is
+        # what the engine's format says before its first `%`
+        text = printf(fmt, value)
+        cut = len(fmt.split("%", 1)[0])
+        lab, val = text[:cut], text[cut:]
+        r = bqfit.draw(surface, screen.style, lab, x, y + (pitch - h) // 2,
+                       box.right - pad - x, line, system.colour(
+                           "text_secondary"))
+        used = r.w if r is not None else 0
+        bqfit.draw(surface, screen.style, val, x + used, y + (pitch - h) // 2,
+                   box.right - pad - x - used, line,
+                   system.colour("text_primary"))
         y += pitch
 
 

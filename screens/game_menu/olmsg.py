@@ -29,6 +29,7 @@ import pygame
 from core import lang, turnsummary as ts
 from core import mouse as mouse_input
 from core.hud import blocks as hud
+from core.hud import system
 from core.hud import tables
 
 #: The tab's name in `olwin.TABS` (it has no rows of `gmorion`).
@@ -296,16 +297,16 @@ def render(screen, surface, geo):
         marker = pygame.Rect(b.right + b.w // 3, r.y, b.w, r.h)
         _marker(surface, marker, sev)
         _label(screen, surface, r, SEVERITY_NAMES[sev][0],
-               marker.right + b.w // 3, gmorion.COL_OPTION, size)
+               marker.right + b.w // 3, gmorion.col_option(), size)
     r = geo["msg_all"]
     hud.small_button(surface, r, scale,
                      "hover" if r.collidepoint(mouse) else "normal")
     word = screen.style.render_text(lang.tr("Show all"), size,
-                                    tuple(gmorion.COL_OPTION[:3]))
+                                    tuple(gmorion.col_option()[:3]))
     while word.get_width() > r.w * 0.9 and size > 8:
         size -= 1
         word = screen.style.render_text(lang.tr("Show all"), size,
-                                        tuple(gmorion.COL_OPTION[:3]))
+                                        tuple(gmorion.col_option()[:3]))
     surface.blit(word, (r.centerx - word.get_width() // 2,
                         r.centery - word.get_height() // 2))
     size = gmorion.row_font(screen)
@@ -315,7 +316,7 @@ def render(screen, surface, geo):
         if item[0] == "head":
             text = tpc.DEFAULT_WORDS[HEADING_WORDS[item[1]]]
             _label(screen, surface, rect, text, rect.x,
-                   gmorion.COL_HEADING, size)
+                   system.colour("text_secondary"), size)
             hud.separator(surface, rect.x, rect.right, rect.bottom - 1,
                           scale)
             continue
@@ -327,6 +328,6 @@ def render(screen, surface, geo):
         marker = pygame.Rect(b.right + b.w // 3, rect.y, b.w, rect.h)
         _marker(surface, marker, sev)
         _label(screen, surface, rect, label, marker.right + b.w // 3,
-               gmorion.COL_OPTION, size)
+               gmorion.col_option(), size)
     tables.scrollbar(surface, geo["msg_bar"], scale, geo["msg_first"],
                      geo["msg_visible"], len(items))

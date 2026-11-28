@@ -51,7 +51,7 @@ import time
 
 import pygame
 
-from core import helpformat, lang
+from core import helpformat, lang, popupbuttons
 from core.msgbox import dimmed_base
 from core.hud import blocks as hud
 from core.hud import text as hudtext
@@ -348,8 +348,12 @@ class View:
                 getattr(host, "_state", None), state):
             host = None
         from screens.galaxy_map import dragonpopup
+        # the nav row's geometry is the map screen's even when no click may
+        # reach its stars (`host` None): the strip must stay above the bar
+        frame = host or (app.dispatcher.screens.get("galaxy_map")
+                         if app is not None else None)
         self.rects, self.buttons, self.point = dragonpopup.render(
-            host, surface, style, c, popup, state)
+            host, surface, style, c, popup, state, frame)
         self.right = []
         self.right_help = c["right_help"]
         return self.rects
@@ -588,20 +592,44 @@ def draw(surface, style, c):
     return out, [a for _l, a in c["buttons"]]
 
 
+#: The words of the buttons that make the popup's main choice; the others
+#: (CLOSE beside another button, REJECT, NO, PREV, CANCEL, the sliders'
+#: arrows) are quiet. A lone button is the main choice.
+MAIN_KEYS = ("hire", "dragon_yes", "slider_ok", "diplo_accept", "next",
+             "continue", "inv_invade", "inv_bomb", "inv_destroy")
+
+
+def _main_labels(c):
+    """The labels of `c["buttons"]` lit as the main choice (HD EXTENSION
+    `ui_r3`): the affirmative words by key, else the only button."""
+    words = c.get("words") or {}
+    main = {words.get(k, DEFAULT_WORDS.get(k)) for k in MAIN_KEYS} - {None}
+    labels = [lab for lab, _a in c["buttons"]]
+    if len(labels) == 1:
+        return set(labels)
+    if c.get("summary") is not None:           # its CLOSE is the OK button
+        main.add(words.get("close", DEFAULT_WORDS["close"]))
+    return {lab for lab in labels if lab in main}
+
+
 def _buttons(surface, style, c, panel, s, pad):
-    """The bottom row: one button per `c["buttons"]`, centred. Returns
+    """The bottom row: one button per `c["buttons"]`, centred, one word size
+    for the row, the main choice lit (HD EXTENSION `ui_r3`). Returns
     `([(rect, action)], [action])`."""
     bw, bh = int(REF_BUTTON[0] * s), int(REF_BUTTON[1] * s)
-    out = []
-    total = len(c["buttons"]) * bw + (len(c["buttons"]) - 1) * pad
+    n = len(c["buttons"])
+    bw = min(bw, max(40, (panel.w - 2 * pad - (n - 1) * pad) // max(1, n)))
+    total = n * bw + (n - 1) * pad
     x = panel.centerx - total // 2
+    main = _main_labels(c)
+    items, out = [], []
     for label, action in c["buttons"]:
         r = pygame.Rect(x, panel.bottom - pad - bh, bw, bh)
-        hud.action_button(surface, r, s,
-                          "normal" if action is not None else "disabled",
-                          label, style_renderer=style)
+        items.append((r, label, "normal" if action is not None
+                      else "disabled", label in main))
         out.append((r, action))
         x += bw + pad
+    popupbuttons.draw(surface, style, items, s)
     return out, [a for _l, a in c["buttons"]]
 
 

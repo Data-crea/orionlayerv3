@@ -68,7 +68,7 @@ from core import colonyfacts
 from screens.colony_summary import colonysurfaces, colonytrack
 from screens.colony_summary.colonyplanets import painted as painted_planet
 from screens.colony_summary.colonyplanets import set_for as planet_set_for
-from core import fontscale
+from core import buttonfit, fontscale
 from core import nativedraw as nd
 from core import nativeview as nat
 
@@ -924,6 +924,18 @@ def officer_line(view, state, words):
     return printf(words.e(285) or "%d", eta) if eta > 0 else name
 
 
+def build_button_rect(layout, key, f):
+    """HD EXTENSION `ui_r3`: CHANGE / BUY as drawn AND hit. BUY's engine
+    field is the narrow one (KAUFEN was forced to ~14 px beside a larger
+    ÄNDERN); it is drawn 20 % wider to the left, into the empty gap between
+    the two, so one `button`-role size fits both words."""
+    r = nd.rect(layout, (f.x, f.y, f.x_end, f.y_end))
+    if key == "buy":
+        extra = int(r.w * 0.20)
+        r = pygame.Rect(r.x - extra, r.y, r.w + extra, r.h)
+    return r
+
+
 def _buttons(surface, screen, state):
     """CHANGE and BUY in the build window, where the live list has them.
     LEADERS and RETURN are the screen's own actions, the shell's buttons
@@ -933,25 +945,14 @@ def _buttons(surface, screen, state):
     for key, ident in (("change", geom.CHANGE), ("buy", geom.BUY)):
         f = colwire.live_field(fields, ident)
         if f is not None:
-            live.append((key, f, nd.rect(screen.layout,
-                                         (f.x, f.y, f.x_end, f.y_end))))
-    # one word size for both (Data, 15 Nov 2026): the taller field's
-    text_h = max((r.h for _k, _f, r in live), default=None)
-    # HD EXTENSION `ui_fit`: ONE size for both words that is also a size at
-    # which each fits ITS button. BUY's field is the narrower one: its word
-    # was shrunk by `hudtext.blit`'s smoothscale to the field's width while
-    # CHANGE's stayed large (KAUFEN tiny next to ÄNDERN). The shared height
-    # now steps down until both words fit unscaled.
-    while text_h and text_h > 6 and any(
-            screen.style.render_text(
-                screen.word(k).upper(),
-                hudtext.size_for(screen.style, "button", text_h), (255,) * 3
-            ).get_width() > r.w - 2 * int(hud.slant_offset(r))
-            for k, _f, r in live):
-        text_h -= 1
+            live.append((key, f, build_button_rect(screen.layout, key, f)))
+    # HD EXTENSION `ui_r3`: the `button` role at ONE size for both words,
+    # cut down only as far as the longer word needs for its own button
+    size = buttonfit.group_size(screen.style, screen.layout,
+                                [(r, screen.word(k), None)
+                                 for k, _f, r in live])
     for key, f, r in live:
         dim = key == "buy" and f.field_type != geom.TYPE_BUTTON
-        hud.slant_button(surface, r, screen.layout.scale,
-                         "disabled" if dim else hud_hover.pointer_state(r),
-                         screen.word(key), style_renderer=screen.style,
-                         text_h=text_h)
+        buttonfit.draw(surface, r, screen.layout, screen.style,
+                       screen.word(key), size,
+                       "disabled" if dim else hud_hover.pointer_state(r))

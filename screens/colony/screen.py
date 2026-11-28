@@ -102,6 +102,7 @@ from core.screen_base import ScreenBase
 from screens.colony_summary import (colonylist, colonymove, colonypick,
                                     colonysend)
 from core import nativedraw as nd
+from core.hud import shell as hud_shell
 
 from . import (colbuildings, colplanettip, coldemolish, coldraw,
                colgeom as geom, colright, colsettle, coltransfer, colwire,
@@ -462,8 +463,8 @@ class ColonyScreen(ScreenBase):
             return None
         for key, ident in (("CHANGE", geom.CHANGE), ("BUY", geom.BUY)):
             f = self._field(ident)
-            if f is not None and nd.field_slant_hit(self.layout, f,
-                                                    screen_x, screen_y):
+            if f is not None and hud_shell.hit(coldraw.build_button_rect(
+                    self.layout, key.lower(), f), screen_x, screen_y):
                 if self.send(f, key) and key in LEAVES:
                     self.carry.put_back()
                 return None

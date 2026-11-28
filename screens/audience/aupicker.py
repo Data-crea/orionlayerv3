@@ -90,8 +90,12 @@ def popup_of(state):
 
 
 def _size(screen, small=False):
-    px = geom.TEXT_PX * (SMALL if small else 1.0)
-    return max(nd.MIN_FONT, int(round(px * nd.native_scale(screen.layout))))
+    """HD EXTENSION `ui_r3`: the design system's roles through the layout
+    scale (body 20, caption 16 at 1920), not the native 16 px times the
+    native scale (36 / 48 px at 1920 / 2574, nearly double the body)."""
+    from core.hud import system
+    return max(8, system.font(screen.layout,
+                              "caption" if small else "body"))
 
 
 def _print(surface, screen, words, at, w, colour, small=False):

@@ -68,6 +68,7 @@ and where it comes from:
                  still bar stands in for it). The right clicks are
                  `dbright` (work order 200)
 """
+from core import buttonfit
 from core.hud import blocks as hud
 from core.hud import hover as hud_hover
 from core.hud import text as hudtext
@@ -347,9 +348,12 @@ def _pick_word(surface, screen, key, frame, native_x, native_y):
     prints DESIGN.LBX's picture of it (HD EXTENSION `picker_words`): the
     chosen one lit, an offered one plain, one not offered dim — the
     original's three frames (2, 1, 0)."""
+    from core.hud import system
+    # HD EXTENSION `ui_r3`: the `body` role (the list was 24 px)
     _t(surface, screen, screen.word(key), native_x, native_y, 0x60, "value",
        {2: "title", 1: "value", 0: "sub"}[frame] if key.startswith("rack_")
-       else "title" if frame else "value")
+       else "title" if frame else "value",
+       size=system.font(screen.layout, "body"))
 
 
 def _dial(surface, screen, art, arc, native_x, native_y):
@@ -460,15 +464,30 @@ def _special(surface, screen, box, names):
                  max(0, box.box["first_row"]), 10, len(rows))
 
 
+def button_rect(layout, f):
+    """HD EXTENSION `ui_r3`: CANCEL / ACCEPT are drawn AND hit 30 % wider
+    than the engine's field (the 160 px field forced the words down to
+    ~12 px; the room beside it is empty). Drawn rect = hit rect."""
+    r = nd.rect(layout, _rect(f))
+    return r.inflate(int(r.w * 0.30), 0)
+
+
 def _buttons(surface, screen, box):
-    for key, f in (("cancel", box.cancel), ("accept", box.accept())):
-        if f is None:
-            continue
-        r = nd.rect(screen.layout, _rect(f))
+    # HD EXTENSION `ui_r3`: CANCEL and ACCEPT wear the `button` role at one
+    # size in both languages (they were ~8-14 px, German smaller than
+    # English); ACCEPT is the primary action, CANCEL stays quiet.
+    placed = [(key, button_rect(screen.layout, f), f)
+              for key, f in (("cancel", box.cancel), ("accept", box.accept()))
+              if f is not None]
+    size = buttonfit.group_size(screen.style, screen.layout,
+                                [(r, screen.word(k), None)
+                                 for k, r, _f in placed])
+    for key, r, f in placed:
         state = "disabled" if f.field_type != geom.TYPE_BUTTON else \
             hud_hover.pointer_state(r)
-        hud.slant_button(surface, r, screen.layout.scale, state,
-                         screen.word(key), style_renderer=screen.style)
+        buttonfit.draw(surface, r, screen.layout, screen.style,
+                       screen.word(key), size, state,
+                       primary=(key == "accept"))
     for f in box.scroll_buttons():
         r = nd.rect(screen.layout, _rect(f))
         word = chr(f.hotkey) if 32 < f.hotkey < 127 else ""
