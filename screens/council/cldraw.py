@@ -11,7 +11,7 @@ import re
 
 import pygame
 
-from core import lang, palette, textfit
+from core import colourstate, lang, palette, textfit
 from core.hud import blocks as hud
 from core.hud import system
 from core.hud import text as hudtext
@@ -283,6 +283,10 @@ def _plate(surface, style, scale, rect, lines):
         y += int(img.get_height() * 1.1)
 
 
+def _wall_key(player):
+    return "wall:%s" % player
+
+
 def _hall(surface, style, scale, council, state, who, text_rgb, dim_rgb):
     """HD EXTENSION `council_hall` (`clhall`): the leaders in the wall
     screens, the nominees in front. The voting member's screen is lit and
@@ -294,15 +298,24 @@ def _hall(surface, style, scale, council, state, who, text_rgb, dim_rgb):
     if screens is None or stands is None:
         return
     voting = council["state"] in ("vote", "abstain")
+    # HD EXTENSION `graphics_mods` (selective colour): with the mod on, the
+    # voting member's screen is the chosen one and the rest are GREY at full
+    # brightness, not dimmed (DEVIATION from council.cpp:182-190, only then);
+    # the voter comes with each snapshot, which already redraws this STILL
+    # screen, and the change then runs through `colourstate.animating`.
+    tone = colourstate.enabled()
+    colourstate.select("council", _wall_key(council["voter"]) if voting
+                       else None)
     for i, m in enumerate(council["members"][:len(clhall.SLOT)]):
         rect = screens[clhall.SLOT[i]]
         name, race, colour = who.get(m["player"], (f"#{m['player']}", "",
                                                    None))
         lit = voting and council["voter"] == m["player"]
         pic = clhall.leader(clhall.race_of(state, m["player"]), rect.w,
-                            rect.h, "head", dim=not lit)
+                            rect.h, "head", dim=not lit and not tone)
         if pic is not None:
-            surface.blit(pic, rect)
+            surface.blit(colourstate.mix(pic, "council",
+                                         _wall_key(m["player"])), rect)
         if lit:
             pygame.draw.ellipse(surface, owner_rgb(colour), rect,
                                 max(2, int(4 * scale)))

@@ -122,6 +122,15 @@ class HudStyle:
             return fill.member(path[5:])
         v = self._walk(self.chosen, path + "_from")
         if isinstance(v, str):
+            if v.startswith("system.colour."):
+                # HD EXTENSION graphics_mods: an indirection INTO the design
+                # system's colours is that colour as it is. A mod points
+                # `button.hover_edge_from` at `system.colour.highlight` to
+                # get a cyan hover on a grey frame; the frame colour never
+                # turns a system colour (it would go grey at saturation 0).
+                got = self.get(v)
+                if isinstance(got, (list, tuple)) and len(got) >= 3:
+                    return tuple(int(x) for x in got[:3])
             return self._colour(v, kind)
         c = tuple(int(x) for x in self.get(path)[:3])
         if not_tinted(kind):

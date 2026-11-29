@@ -1,0 +1,7 @@
+{
+  "name": "Test mod, one image",
+  "version": "1.0",
+  "author": "OrionLayer tests",
+  "description": "Replaces one picture, the food icon of the HUD, by a magenta disc. For checking the mod list; not a design.",
+  "api": 1
+}

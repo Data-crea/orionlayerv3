@@ -79,11 +79,33 @@ def crop(size, box):
     return pygame.Rect(max(0, min(w - cw, x)), 0, cw, h)
 
 
-def draw(surface, rect, race):
-    """Draw the race's picture into `rect`; False when there is none."""
+#: HD EXTENSION `graphics_mods` (selective colour): the strip is grey with
+#: the mod and in colour while the pointer is on it. Its scaled picture is
+#: kept (one entry), so the colour cache sees a stable surface.
+SCOPE = "research_room"
+_scaled = {}
+
+
+def scaled(pic, size):
+    """The race picture's strip part at `size`, made once per picture."""
+    key = (id(pic), tuple(size))
+    if _scaled.get("key") != key or _scaled.get("pic") is not pic:
+        part = pic.subsurface(crop(pic.get_size(), size))
+        _scaled.update(key=key, pic=pic,
+                       img=pygame.transform.smoothscale(part, size))
+    return _scaled["img"]
+
+
+def draw(surface, rect, race, hot=False):
+    """Draw the race's picture into `rect`; False when there is none.
+    `hot`: the pointer is on the strip (the colour of it, with a mod)."""
     pic = picture(race)
     if pic is None or rect.w < 4 or rect.h < 4:
         return False
-    part = pic.subsurface(crop(pic.get_size(), rect.size))
-    surface.blit(pygame.transform.smoothscale(part, rect.size), rect.topleft)
+    from core import colourstate
+    img = scaled(pic, rect.size)
+    if colourstate.enabled():
+        colourstate.set_target(SCOPE, "room", hot)
+        img = colourstate.mix(img, SCOPE, "room")
+    surface.blit(img, rect.topleft)
     return True

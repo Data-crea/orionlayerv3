@@ -26,7 +26,7 @@ a weapon or a special, and the HUD has no pencil).
 # HD EXTENSION `designer_mockup`: see the docstring.
 import pygame
 
-from core import buildicons, palette, shippicture, usermod
+from core import buildicons, colourstate, palette, shippicture, usermod
 from core import nativedraw as nd
 from core.hud import art as hudart
 from core.hud import blocks as hud
@@ -140,6 +140,26 @@ def hull_icon(screen, view, size, h):
     return got
 
 
+#: HD EXTENSION `graphics_mods`: the hull list is the choice, the ship
+#: picture and the class pictures its colour (one scope, key "hull:<size>").
+SCOPE = "designer"
+
+
+def choose(size):
+    """Tell `colourstate` which hull is chosen (every pass; cheap)."""
+    if colourstate.enabled():
+        colourstate.select(SCOPE, "hull:%s" % size)
+
+
+def tone(picture, size):
+    """`picture` of hull class `size` at that class's colour degree; the
+    source itself when the mod does not ask for it. Callers pass the art
+    caches' stable surfaces."""
+    if picture is None or not colourstate.enabled():
+        return picture
+    return colourstate.mix(picture, SCOPE, "hull:%s" % size)
+
+
 def bar(surface, rect):
     """The chosen row's bar: a dark accent fill under a lit outline."""
     col = accent()
@@ -164,7 +184,7 @@ def hull_row(surface, screen, view, names, size, rect, chosen, offered):
     # one column for every row: the rows differ by a native pixel or two
     unit = nd.rect(screen.layout, (0, 0, 0, 15)).h
     h = max(10, int(unit * 0.78))
-    icon = hull_icon(screen, view, size, h)
+    icon = tone(hull_icon(screen, view, size, h), size)
     x = rect.x + max(8, unit // 3)
     if icon is not None:
         surface.blit(icon, (x, rect.centery - icon.get_height() // 2))

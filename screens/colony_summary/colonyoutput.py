@@ -326,6 +326,14 @@ def render_for(screen, surface):
         from . import colonysurfaces
         picture = colonysurfaces.set_for(screen).get(row.get("climate"))
         if picture is not None:
+            # HD EXTENSION `graphics_mods`: the scanned colony's landscape is
+            # the chosen one's picture (the pointer chooses, colsum.cpp:554);
+            # a change of colony fades it in from grey. The disc stays in its
+            # climate colour: the climate is information (Data).
+            from core import colourstate
+            key = "info:%s" % row.get("planet")
+            colourstate.select("colony_summary", key)
+            picture = colourstate.mix(picture, "colony_summary", key)
             if not hasattr(screen, "_surface_cache"):
                 screen._surface_cache = {}
             imagebox.render_image_box(surface, screen.layout, picture,

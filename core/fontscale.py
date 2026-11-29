@@ -30,12 +30,48 @@ RANGE = (0.85, 1.20)
 STEP = 0.05
 DEFAULT = 1.0
 
+#: HD EXTENSION `screen_text_boost` (Data, 29 November 2026: on Select Race
+#: the text of 110 % is the one that looks right, so it is what 100 % means
+#: there): a screen's own text size, multiplied into the player's factor
+#: while the screen is the active one. The player's setting, its row, its
+#: file and its range stay as they were; the effect is capped at the top of
+#: `RANGE`, the largest size the screens were probed at.
+SCREEN_BOOST = {"select_race": 1.10}
+
 _factor = DEFAULT
+_boost = 1.0
 _listeners = []
 
 
-def factor():
+def user_factor():
+    """The player's own setting, without a screen's boost: what the text
+    size row, its file and the Ctrl + wheel read and write."""
     return _factor
+
+
+def factor():
+    """The factor the fonts are drawn at: the player's, times the active
+    screen's boost (never above the top of the range)."""
+    if _boost == 1.0:
+        return _factor
+    return min(_factor * _boost, max(RANGE[1], _factor))
+
+
+def set_screen(name):
+    """The active screen is `name`: take its boost (1.0 for a screen with
+    none). Listeners hear of a change, like a change of the factor."""
+    global _boost
+    new = SCREEN_BOOST.get(name, 1.0)
+    if new == _boost:
+        return False
+    _boost = new
+    for ref in list(_listeners):
+        fn = ref() if isinstance(ref, weakref.WeakMethod) else ref
+        if fn is None:
+            _listeners.remove(ref)
+        else:
+            fn()
+    return True
 
 
 def clamp(value):
@@ -91,6 +127,7 @@ def apply_settings(user_settings):
 def scaled(size):
     """A font size in px with the factor applied (min 8, as every font).
     At 1.0 the size is returned as it came, a float included."""
-    if _factor == DEFAULT:
+    f = factor()
+    if f == DEFAULT:
         return max(8, size)
-    return max(8, int(round(size * _factor)))
+    return max(8, int(round(size * f)))

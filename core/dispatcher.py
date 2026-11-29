@@ -14,6 +14,7 @@ import logging
 
 import pygame
 
+from core import fontscale
 from core import hotkeys
 from core.screen_names import SCREENS as _SCREEN_NAMES
 
@@ -121,6 +122,7 @@ class Dispatcher:
                      getattr(game_state, "current_screen", "?"))
             self.active = screen
             self.active_name = name
+            fontscale.set_screen(name)   # HD EXTENSION `screen_text_boost`
             self.use_original = False
             try:
                 screen.enter(game_state)
@@ -374,6 +376,7 @@ class Dispatcher:
                 log.exception("screen %s: exit failed", self.active_name)
             self.active = None
             self.active_name = ""
+            fontscale.set_screen("")
         self.use_original = True
         return False
 

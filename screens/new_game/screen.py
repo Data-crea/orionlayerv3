@@ -26,6 +26,7 @@ from core.hud import shell as hudshell
 from core.hud import system, text as hudtext
 from core import backgrounds
 from core.screen_base import ScreenBase
+from screens.new_game.toggleart import ToggleArt
 
 log = logging.getLogger("new_game")
 
@@ -107,6 +108,7 @@ class NewGameScreen(ScreenBase):
         self._toggle_states = {}
         self._scaled_cache = {}
         self._hover = None       # ("slot", cat) / ("toggle", i) / None
+        self._art = ToggleArt()  # the switches' picture (toggle_art)
 
     def enter(self, game_state=None):
         self._load_layout_cfg()
@@ -267,7 +269,8 @@ class NewGameScreen(ScreenBase):
         g = hudshell.element_gap(L)
         hov = self._hover
         for name in self.SHELL_PANELS:
-            hud.panel(surface, self._shell_panel(name), L.scale)
+            if not (name == "toggles" and self._render_toggle_art(surface)):
+                hud.panel(surface, self._shell_panel(name), L.scale)
             # HD EXTENSION ui_system: the hover is the REAL click rect (the
             # whole panel of a setting, `handle_click`), a calm wash.
             if hov == ("slot", name):
@@ -306,7 +309,15 @@ class NewGameScreen(ScreenBase):
                 plate.centerx = panel.centerx
                 plate.centery = ly + (system.font(L, self.LABEL_ROLE) + 2 * g) // 2
                 hud.field(surface, plate, L.scale, on=False)
-                hudtext.blit(surface, t, plate, ink=False)
+                # HD EXTENSION `value_cap_centre` (Data, 29 November 2026,
+                # "Riesig" measured: 7 px above the capital, 13 below its
+                # baseline): the word's CAP HEIGHT is centred in the field,
+                # one y for every value, whatever its letters (a descender
+                # or no capital must not move it) - the line box sat high.
+                cap = lfont.render("H", True, (255, 255, 255)
+                                   ).get_bounding_rect()
+                surface.blit(t, (plate.x + (plate.w - t.get_width()) // 2,
+                                 plate.y + (plate.h - cap.h) // 2 - cap.y))
         t = self._cfg.get("toggles", {})
         font = self.style.get_font(system.font(L, self.TOGGLE_ROLE))
         for i, name in enumerate(t.get("order", [])):
@@ -325,6 +336,26 @@ class NewGameScreen(ScreenBase):
             hudtext.blit(surface, w, pygame.Rect(
                 box.right + box.w // 2, box.y, row.right - box.right,
                 box.h), align="left")
+
+    def _render_toggle_art(self, surface):
+        """HD EXTENSION toggle_art: the picture fills the switches' panel,
+        clipped to its outline, the panel's edge drawn over it, its parts
+        lit or dim by the switches (`toggleart`). False — no picture, the
+        plain panel is drawn instead."""
+        cfg = self._cfg.get("toggle_art")
+        if not cfg:
+            return False
+        cat, _, name = cfg.get("file", "toggles/switches.png").partition("/")
+        self._art.set_source(
+            self._get_setting_image(cat, name.rsplit(".", 1)[0]))
+        rect = self._shell_panel("toggles")
+        img = self._art.surface(rect.size, self._toggle_states, cfg,
+                                self.ref_layout.scale)
+        if img is None:
+            return False
+        surface.blit(img, rect)
+        hud.panel(surface, rect, self.ref_layout.scale, filled=False)
+        return True
 
     def _wash(self, surface, rect):
         """HD EXTENSION ui_system: the hover wash, a few per cent of white

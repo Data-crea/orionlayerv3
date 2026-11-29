@@ -189,6 +189,8 @@ STYLE = "style.json"
 COLOUR = "colour.json"
 #: The rotating planets' values (work order 331), merged like style.json.
 PLANETS = "planets.json"
+#: HD EXTENSION `graphics_mods`: a partial skin palette, merged key by key.
+PALETTE = "colors.json"
 #: What the template lists and MODDING.md explains, in this order.
 NAMES = ("background.png", "backgrounds/<screen>.png", "hud/<piece>.png",
          "frames/<screen>.png", STYLE, COLOUR, PLANETS, "files/<path in the tree>",
@@ -249,6 +251,38 @@ def mod_dir():
     return os.path.join(user_dir(), FOLDER)
 
 
+def _cache_parent(root):
+    """Where `cache/` sits for `root`: beside the folder, except for a
+    library mod (`core.graphicsmods`, HD EXTENSION `graphics_mods`): its
+    folder's neighbours are the other mods (and, shipped, the program's
+    tree), so each gets its own place in the player's directory."""
+    parent = os.path.dirname(root)
+    if os.path.basename(root).startswith("layered-"):
+        # a scratch combination (`derive_prewarm`, `graphicsmods.layered`
+        # with a tag): its caches stand apart, or its tree of links would
+        # replace the running game's and dangle when the scratch is removed
+        return os.path.join(parent, os.path.basename(root) + "_cache")
+    if os.path.basename(parent) != "graphics_mods":
+        return parent
+    return os.path.join(user_dir(), "graphics_mods_cache",
+                        os.path.basename(root))
+
+
+def meta():
+    """The active root's mod.json as a dict ({} when none or unusable;
+    the shape is checked by `_read_json`). Read ONCE per `init`, so the same
+    object comes back each time (`core.artfilter` tells a changed rule list
+    from an unchanged one by identity, and reading the file per call cost a
+    `roots()` 3 ms) — a caller must not change it."""
+    root = _state["root"]
+    if not root:
+        return {}
+    kept = _state.get("meta")
+    if kept is None or kept[0] != root:
+        kept = _state["meta"] = (root, dict(_read_json(MOD_JSON) or {}))
+    return kept[1]
+
+
 #: F8's pictures (work order 219): in the player's own folder beside the mod
 #: folder and the settings — never the working directory, which put a
 #: screenshot of the game into the program's folder (and once into git).
@@ -286,7 +320,7 @@ def init(enabled=True, root=None):
     """Index the folder once. Returns the number of files that will be
     used; every file that will not says why, once."""
     _state.update(root=None, index={}, checked={}, texts={}, mirror=None,
-                  enabled=bool(enabled),
+                  meta=None, enabled=bool(enabled),
                   # a number, not an address: a freed index's id can be
                   # reused by the next one (work order 326 review)
                   generation=_state.get("generation", 0) + 1)
@@ -309,7 +343,7 @@ def init(enabled=True, root=None):
         for f in sorted(files):
             full = os.path.join(dirpath, f)
             name = os.path.relpath(full, root).replace(os.sep, "/")
-            if (name in (STYLE, COLOUR, PLANETS, MOD_JSON) or name in GUIDE
+            if (name in (STYLE, COLOUR, PLANETS, PALETTE, MOD_JSON) or name in GUIDE
                     or name.startswith((ORIGINALS + "/", TEMPLATES + "/")
                                        + READ_BY_THE_SCREEN)
                     or _is_notice(name)):
@@ -378,7 +412,7 @@ def _build_mirror(root):
     nothing changed writes nothing — the full copy at every start was the
     cost of a platform without links. UNVERIFIED on Windows."""
     import shutil
-    base = os.path.join(os.path.dirname(root), CACHE, FOLDER, "tree")
+    base = os.path.join(_cache_parent(root), CACHE, FOLDER, "tree")
     # what the loaders always saw: every file under `files/`, indexed or
     # not (a loader may name a file the index has no slot for) ...
     links = {}
@@ -587,7 +621,7 @@ def in_use():
     for _dir, _sub, files in os.walk(os.path.join(root, TEXTS)):
         texts += sum(f.endswith(".txt") for f in files)
     return len(_state["index"]) + texts + sum(
-        os.path.exists(os.path.join(root, n)) for n in (STYLE, COLOUR, PLANETS))
+        os.path.exists(os.path.join(root, n)) for n in (STYLE, COLOUR, PLANETS, PALETTE))
 
 
 def read_text(name, max_bytes):
@@ -624,7 +658,7 @@ def read_text(name, max_bytes):
 def shutdown():
     """Back to never-initialised: the smoke suite, after a check."""
     _state.update(root=None, index={}, checked={}, texts={}, enabled=None,
-                  mirror=None)
+                  mirror=None, meta=None)
 
 
 def override(relpath, default_path):
@@ -662,7 +696,7 @@ def _ship_cut(key):
         imagecap.header_size(master)
         with open(master, "rb") as handle:
             digest = hashlib.sha1(handle.read()).hexdigest()[:16]
-        folder = os.path.join(os.path.dirname(_state["root"]), CACHE, FOLDER,
+        folder = os.path.join(_cache_parent(_state["root"]), CACHE, FOLDER,
                               f"ships_{digest}", kind)
         if not all(os.path.isfile(os.path.join(folder, f))
                    for f in shipcut.files(kind)):
@@ -717,7 +751,7 @@ def _resized(name, src, img, want):
         digest = hashlib.sha1(handle.read()).hexdigest()[:16]
     # BESIDE THE FOLDER IN USE, never a fixed place: the smoke suite's
     # temporary folder must not write into the player's own directory.
-    out = os.path.join(os.path.dirname(_state["root"]), CACHE, FOLDER,
+    out = os.path.join(_cache_parent(_state["root"]), CACHE, FOLDER,
                        f"{digest}_{want[0]}x{want[1]}.png")
     if not os.path.exists(out):
         rgba = pygame.Surface(img.get_size(), pygame.SRCALPHA, 32)
@@ -790,6 +824,14 @@ def style_overrides(default):
     """The HUD style with the player's partial style.json over it."""
     partial = _read_json(STYLE)
     return merge(default, partial) if partial else default
+
+
+def palette_overrides(default):
+    """The skin's colours with the mod's partial `colors.json` over them,
+    section by section and key by key (the skin's own file is replaced as a
+    whole by `Resources.load_json`; a mod only names what it changes)."""
+    partial = _read_json(PALETTE)
+    return merge(default, partial, name=PALETTE) if partial else default
 
 
 def planet_overrides(default):

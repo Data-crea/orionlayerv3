@@ -23,7 +23,7 @@ of its native rectangle (`infogeom`, through the Leaders screen's
 """
 import pygame
 
-from core import fontscale, modtexts, textfit
+from core import colourstate, fontscale, modtexts, textfit
 from core.hud import blocks as hud
 from core.hud import shell
 from core.hud import system
@@ -394,6 +394,18 @@ def _art_size(picture, room_w, box_h, share=None):
             max(1, round(picture.get_height() * k)))
 
 
+def tone(screen, key, picture):
+    """HD EXTENSION `graphics_mods`: the picture of the CHOSEN entry `key`
+    of this screen at its colour degree (the group 'info:<id>'). The choice
+    is told to `colourstate` here, every pass (cheap when unchanged); a
+    mod that does not ask for it gets `picture` back untouched."""
+    if picture is None or not colourstate.enabled():
+        return picture
+    scope = getattr(screen, "SCREEN_NAME", "info")
+    colourstate.select(scope, key)
+    return colourstate.mix(picture, scope, key)
+
+
 def art_below(surface, screen, key, picture):
     """HD EXTENSION `reference_pictures`: `picture` at the foot of the list
     `key`, centred, at a size that follows the box and never the text
@@ -410,7 +422,7 @@ def art_below(surface, screen, key, picture):
                  (box.inner.centerx - size[0] // 2, top))
 
 
-def art_in(surface, screen, native, picture, share=None):
+def art_in(surface, screen, native, picture, share=None, key=None):
     """HD EXTENSION `reference_pictures`: `picture` at the foot of a text
     box, at the same share of the box as under the lists (`ART_H`); a box
     under 300 px high gets none."""
@@ -419,6 +431,8 @@ def art_in(surface, screen, native, picture, share=None):
     box = R(screen, native)
     if box.h < 300:
         return
+    if key is not None:
+        picture = tone(screen, key, picture)
     room = box.inflate(-24, -16)
     size = _art_size(picture, room.w, room.h, share)
     surface.blit(pygame.transform.smoothscale(picture, size),

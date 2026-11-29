@@ -203,8 +203,10 @@ def _ship(surface, screen, view, names):
     pic = art.ship(d["picture"], view.colour) \
         if view.colour is not None else None
     box = nd.rect(screen.layout, geom.PICTURE_BOX)
+    sdmockup.choose(d.get("size"))
     if pic is not None:
-        big = nd.magnified(pic, screen.layout)
+        # HD EXTENSION `graphics_mods`: the chosen hull's detail picture
+        big = nd.magnified(sdmockup.tone(pic, d.get("size")), screen.layout)
         at = (box.centerx - big.get_width() // 2,
               box.centery - big.get_height() // 2)
         # HD EXTENSION `painted_lists` (work order 239, `core/shippicture`):
@@ -216,6 +218,8 @@ def _ship(surface, screen, view, names):
             shippicture.footprint(pic, at, big.get_width() // max(
                 1, pic.get_width())),
             own=view.colour, size=d.get("size"))
+        if hd is not None:
+            hd = (sdmockup.tone(hd[0], d.get("size")), hd[1])
         surface.blit(*(hd if hd is not None else (big, at)))
     for ident, word in ((geom.PICTURE_LEFT, "<"), (geom.PICTURE_RIGHT, ">")):
         f = sdwire.live_field(view.fields, ident)

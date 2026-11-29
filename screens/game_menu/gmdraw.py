@@ -169,7 +169,7 @@ def button(screen, surface, name, word, size=None, primary=False):
     r = b.screen_rect
     # The button's glyph beside the word when both fit (work order 179).
     cx = hud.icon_beside(surface, r, glyphs.for_button("game_menu", name),
-                         img.get_width())
+                         img.get_width(), state=state)
     surface.blit(img, (cx - img.get_width() // 2,
                        r.y + (r.h - img.get_height()) // 2))
 

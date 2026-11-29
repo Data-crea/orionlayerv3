@@ -223,6 +223,8 @@ FIX_NUMBERS = {
     "doc/ext_port_env.patch": (133,),
     # work order 444
     "doc/ext_inject_right_click_direct.patch": (134,),
+    # 29 November 2026 (crash guard)
+    "doc/ext_design_speed_hull_zero.patch": (135,),
 }
 
 

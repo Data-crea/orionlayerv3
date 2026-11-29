@@ -617,9 +617,14 @@
       "orionlayer_band": "text_size"
     },
     {
-      "help_id": "orionlayer.mods",
+      "help_id": "orionlayer.mod_choice",
       "node": "orionlayer",
-      "orionlayer_band": "mods"
+      "orionlayer_band": "mod_choice"
+    },
+    {
+      "help_id": "orionlayer.mod_info",
+      "node": "orionlayer",
+      "orionlayer_band": "mod_info"
     },
     {
       "help_id": "orionlayer.language",

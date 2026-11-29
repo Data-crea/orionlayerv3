@@ -19,7 +19,7 @@ Designs, Androids) are ours; the original has gaps there and no word.
 # HD EXTENSION `build_lists_mockup`: see the docstring.
 import pygame
 
-from core import buildingart, prodname
+from core import buildingart, colourstate, prodname
 from core.hud import art as hudart
 from core.hud import blocks as hud
 from core.hud import shell
@@ -240,6 +240,12 @@ def _product_icon(spec, ctx, h):
     return got
 
 
+def _is_building_art(product):
+    """True where `_icon` returns a building's painting (not a ship's)."""
+    return product in (prod.TRADE_GOODS, prod.HOUSING) or \
+        prodname.kind(product) == prodname.KIND_BUILDING
+
+
 def _icon(product, pitch, ctx, compact=False):
     """The picture in front of a row, or None."""
     special = {prod.TRADE_GOODS: buildingart.TRADE_GOODS,
@@ -302,6 +308,7 @@ def draw(surface, screen, view, state, names, hover, geoms, row_bright,
     dim = hudtext.colour("sub")
     chosen = hover if hover is not None else view.items[0]
     pb, po, head, _gap = pitches(height)
+    colourstate.select("build_queue", chosen)
     # HD EXTENSION `ui_fit`: ONE size for every row of both lists (role
     # `table`) and one for the group heads (role `section`), chosen from the
     # longest name; nativedraw.blit_text had shrunk each row to its own.
@@ -343,6 +350,12 @@ def draw(surface, screen, view, state, names, hover, geoms, row_bright,
             icon = _icon(e["id"], pitch, ctx, compact=not building)
             x = rect.x + max(6, pitch // 3)
             if icon is not None:
+                if colourstate.enabled() and _is_building_art(e["id"]):
+                    # HD EXTENSION `graphics_mods`: a building's drawing is
+                    # grey unless its row is the chosen one (the pointer
+                    # chooses); a ship's carries its owner's colour and
+                    # stays as it is
+                    icon = colourstate.mix(icon, "build_queue", e["id"])
                 surface.blit(icon, (x, rect.centery - icon.get_height() // 2))
             x += int(pitch * (1.9 if building else 2.1)) + 6
             ink = col.SELECTED if e["id"] == chosen else col.ROW

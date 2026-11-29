@@ -140,6 +140,14 @@ def row_box(i):
     return (x1, y1, x2, y2 - 1)
 
 
+def detail_key(screen):
+    """The group of the chosen leader (the wire's `selected`, not the
+    pointer): the view and galaxy boxes are its detail; none = grey."""
+    block = screen._view.block if screen._view else None
+    sel = int(block.get("selected", -1)) if block is not None else -1
+    return ldrpics.leader_key(sel) if sel >= 0 else "detail"
+
+
 def draw_frame_boxes(surface, screen, slots=None, art=None):
     """The boxes behind everything, each a glass HUD panel (work order
     174's blocks): four rows, the view box, the galaxy box, two strips.
@@ -156,13 +164,15 @@ def draw_frame_boxes(surface, screen, slots=None, art=None):
                 surface, r, layout.scale,
                 ldrpics.slot_place(i, row is not None),
                 word_zones(screen, i, row, art),
-                words=slot_of(screen, row).text_area if row else None):
+                words=slot_of(screen, row).text_area if row else None,
+                key=ldrpics.leader_key(row.index) if row else "empty"):
             nativedraw.draw_box(surface, screen, row_box(i))
     from . import ldrsystem
     if not ldrsystem.draw_box(surface, screen, art):
         nativedraw.draw_box(surface, screen, geom.VIEW_BOX)
     if not ldrpics.draw_box(surface, nativedraw.rect(layout, geom.GALAXY_BOX),
-                            layout.scale, "minimap", map_zones(screen)):
+                            layout.scale, "minimap", map_zones(screen),
+                            key=detail_key(screen)):
         nativedraw.draw_box(surface, screen, geom.GALAXY_BOX)
     draw_strip_box(surface, screen, geom.VIEW_STRIP)
     draw_strip_box(surface, screen, geom.MAP_STRIP)
@@ -427,7 +437,7 @@ def slot_of(screen, row):
     return ldrslot.Slot(box, inner, len(row.skills), right)
 
 
-def portrait_picture(screen, row, art, slot):
+def portrait_picture(screen, row, art, slot, key=None):
     """What stands in the slot's portrait column: the HD picture fitted to
     the column (`core.leaderportraits`, work order 255), else the
     original's drawing at the largest integer step that fits (HD EXTENSION
@@ -435,11 +445,12 @@ def portrait_picture(screen, row, art, slot):
     col = slot.portrait_column
     hd = leaderportraits.picture(row.rec, col.size, dark=row.dark)
     if hd is not None:
-        return hd
+        return ldrpics.tone(hd, key)
     sprite = art.portrait(row.rec.pict_num, dark=row.dark) \
         if art is not None and art.available else None
     if sprite is None:
         return None
+    sprite = ldrpics.tone(sprite, key)      # before the step: a stable source
     w, h = sprite.get_size()
     step = max(1, min(col.w // max(1, w), col.h // max(1, h)))
     return pygame.transform.scale_by(sprite, step) if step > 1 else sprite
@@ -474,7 +485,8 @@ def _draw_row(surface, screen, row, art, lit):
     slot = slot_of(screen, row)
     # The portrait standing on the column's floor, in front of the slot's
     # picture: the HD cut-out (work order 255), else the original's drawing.
-    pic = portrait_picture(screen, row, art, slot)
+    pic = portrait_picture(screen, row, art, slot,
+                           ldrpics.leader_key(row.index))
     if pic is not None:
         at = slot.portrait_rect(pic.get_size())
         surface.blit(pic, at)
@@ -668,6 +680,7 @@ def _draw_skills(surface, screen, row, art, inks, slot):
         icon = art.skill_icon(sid) if art is not None and art.available \
             else None
         if icon is not None:
+            icon = ldrpics.tone(icon, ldrpics.leader_key(row.index))
             pic = nativedraw.skill_icon(icon, icon_r.h)
             surface.blit(pic, pic.get_rect(center=icon_r.center))
         top = cy - cap_px // 2

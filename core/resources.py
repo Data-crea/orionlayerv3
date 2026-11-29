@@ -30,7 +30,7 @@ use the module-level helpers or the `res` singleton.
 import os
 import json
 import logging
-from core import basepack, safejson, usermod
+from core import artfilter, basepack, safejson, usermod
 from core.config import BASE_DIR, MODS_DIR
 
 log = logging.getLogger("resources")
@@ -83,6 +83,16 @@ class Resources:
         Returns None if the file exists nowhere.
         """
         default = self._resolve_tree(relpath)
+        path = usermod.override(relpath, default) or default
+        # HD EXTENSION `graphics_mods`: a graphics mod's `derive.greyscale` rule (core/
+        # artfilter.py); without a rule this is one dict lookup.
+        return artfilter.apply(relpath, path) if artfilter.active() else path
+
+    def original(self, relpath):
+        """HD EXTENSION `graphics_mods`: the file `resolve` would answer
+        WITHOUT a derive rule (the picture as painted), or None. For the
+        pieces a graphics mod shows grey and gives colour back on hover."""
+        default = self._resolve_tree(relpath)
         return usermod.override(relpath, default) or default
 
     def _resolve_tree(self, relpath):
@@ -116,8 +126,15 @@ class Resources:
         player, then mods, then the base; work order 199 D).
         """
         player = usermod.files_root()
-        return ([player] if player else []) + list(self.mod_dirs) + \
+        real = ([player] if player else []) + list(self.mod_dirs) + \
             [BASE_DIR, basepack.base_dir()]
+        if artfilter.active():
+            # derived grey pictures come from the file that would have won,
+            # so the mirror answers first (HD EXTENSION, artfilter.py)
+            mirror = artfilter.mirror_root(real)
+            if mirror:
+                return [mirror] + real
+        return real
 
     def resolve_dir(self, relpath):
         """Return the first existing DIRECTORY for relpath, mods first.
@@ -128,11 +145,11 @@ class Resources:
         for mod_dir in self.mod_dirs:
             p = os.path.join(mod_dir, relpath)
             if os.path.isdir(p):
-                return p
+                return artfilter.derived_dir(relpath, p)
         for base in (BASE_DIR, basepack.base_dir()):
             p = os.path.join(base, relpath)
             if os.path.isdir(p):
-                return p
+                return artfilter.derived_dir(relpath, p)
         return None
 
     # ── Convenience helpers ──────────────────────────────
@@ -158,7 +175,8 @@ class Resources:
         `resolve` returns first, then the rest of the tree): a damaged
         mod file must leave the base file to fall back on (work order
         324 c)."""
-        first = self.resolve(relpath)
+        default = self._resolve_tree(relpath)
+        first = usermod.override(relpath, default) or default
         found = [first] if first else []
         for mod_dir in self.mod_dirs:
             p = os.path.join(mod_dir, relpath)
@@ -168,6 +186,9 @@ class Resources:
             p = os.path.join(base, relpath)
             if os.path.exists(p) and p not in found:
                 found.append(p)
+        if artfilter.active() and artfilter.matches(relpath):
+            keep = artfilter.keep_for(relpath)
+            found = [artfilter.derive_path(p, keep) for p in found]
         return found
 
     def load_json(self, relpath, default=None, shape=None):

@@ -32,6 +32,9 @@ WHAT "THE SAME PICTURE" MEANS, and why each part:
     second): a planet on screen keeps a STILL screen drawing at that pace
     and no faster, a screen that shows none (or is covered) is gated as
     before;
+  * no selective-colour change is running (`colourstate.animating`, HD
+    EXTENSION monochrome): a fade or hover glow is drawn while it moves,
+    and once more when it has come to rest;
   * and the last drawn frame is younger than `REDRAW_EVERY`: a change
     nothing above sees (a file loaded in the background) is drawn within
     a second.
@@ -41,7 +44,7 @@ WHAT "THE SAME PICTURE" MEANS, and why each part:
 import os
 import time
 
-from core import framerate, planetspin
+from core import colourstate, framerate, planetspin
 
 REDRAW_EVERY = 1.0
 ENV = "ORIONLAYER_DRAW_ALWAYS"
@@ -89,6 +92,7 @@ class DrawGate:
                 or last_input is None
                 or now - last_input < framerate.IDLE_AFTER
                 or key != self._key
+                or colourstate.animating()
                 or now - self._at >= REDRAW_EVERY
                 or (self._turning is not None
                     and now - self._at >= self._turning))

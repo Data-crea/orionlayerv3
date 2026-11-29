@@ -138,6 +138,107 @@ STRIPE_SHADE = 0.85
 STRIPE_ALPHA = 0.75
 
 
+#: HD EXTENSION `territory_holes` (Data, 29 November 2026: "warum gibt es
+#: hier innerhalb der Reichsgrenzen so kleine leere Inseln?"). The field rule
+#: leaves a small ring of cells below the threshold where a loose group of
+#: stars is further than about a radius from every one of them; the border
+#: drew a little loop round that nothing. A hole that no other empire's field
+#: reaches and that is no larger than HOLE_CELLS grid cells is closed. A
+#: bigger one, a lagoon the empire really does not hold, or one with a
+#: foreign colony in it, stays.
+HOLE_CELLS = 1200
+#: How far (cells) the closed hole's depth is blended into the territory
+#: round it, so the border band the edge shading puts at every threshold
+#: crossing does not stand as a glow ring where the hole was.
+HOLE_BLEND = 6
+#: The field value a closed hole is raised to: deep inside the territory.
+HOLE_DEPTH = 0.30
+
+
+def _outside(low):
+    """The cells of the boolean grid `low` joined to its border through
+    `low` cells (4-neighbours): flood from the border by whole runs, row
+    passes and column passes in turn until nothing changes."""
+    h, w = low.shape
+    seen = np.zeros_like(low)
+    seen[0, :] = seen[-1, :] = low[0, :] | low[-1, :]
+    seen[:, 0] |= low[:, 0]
+    seen[:, -1] |= low[:, -1]
+    for _ in range(4 * (h + w)):
+        before = int(seen.sum())
+        for flip in (False, True):
+            lo = low.T if flip else low
+            sn = seen.T if flip else seen
+            start = lo.copy()
+            start[:, 1:] &= ~lo[:, :-1]
+            ident = np.cumsum(start.ravel()) * lo.ravel()
+            hit = np.bincount(ident[(sn & lo).ravel()],
+                              minlength=int(ident.max()) + 1) > 0
+            hit[0] = False
+            grown = hit[ident].reshape(lo.shape)
+            seen = (grown.T if flip else grown) | seen
+        if int(seen.sum()) == before:
+            break
+    return seen
+
+
+def _boxblur(a, r):
+    """`a` (float grid) averaged over a (2r+1) square, edges as zeros."""
+    out = a
+    for axis in (0, 1):
+        c = np.cumsum(np.pad(out, [(r + 1, r) if k == axis else (0, 0)
+                                   for k in (0, 1)]), axis=axis)
+        n = out.shape[axis]
+        hi = np.take(c, np.arange(2 * r + 1, 2 * r + 1 + n), axis=axis)
+        lo = np.take(c, np.arange(0, n), axis=axis)
+        out = (hi - lo) / (2 * r + 1)
+    return out
+
+
+def close_holes(f, other=None):
+    """`f` with its small holes closed (see HOLE_CELLS); `other` the
+    strongest field of the other empires, a hole it reaches is kept. The
+    same array when there is nothing to close."""
+    inside = f >= THRESHOLD
+    if not inside.any():
+        return f
+    pad = HOLE_BLEND + 2
+    jj, ii = np.nonzero(inside)
+    j0, j1 = max(0, jj.min() - pad), min(f.shape[0], jj.max() + pad + 1)
+    i0, i1 = max(0, ii.min() - pad), min(f.shape[1], ii.max() + pad + 1)
+    sub = f[j0:j1, i0:i1]
+    low = sub < THRESHOLD
+    outer = _outside(low)
+    hole = low & ~outer
+    if not hole.any():
+        return f
+    foreign = None if other is None else other[j0:j1, i0:i1] >= THRESHOLD
+    todo = np.zeros_like(hole)
+    rest = set(zip(*np.nonzero(hole)))
+    while rest:
+        seed = rest.pop()
+        comp, stack = [seed], [seed]
+        while stack:
+            j, i = stack.pop()
+            for nb in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                if nb in rest:
+                    rest.discard(nb)
+                    comp.append(nb)
+                    stack.append(nb)
+        if len(comp) <= HOLE_CELLS:
+            cj, ci = zip(*comp)
+            if foreign is None or not foreign[cj, ci].any():
+                todo[cj, ci] = True
+    if not todo.any():
+        return f
+    near = _boxblur(todo.astype(np.float64), HOLE_BLEND) > 0
+    m = _boxblur(near.astype(np.float64), HOLE_BLEND)
+    lift = np.maximum(THRESHOLD + HOLE_DEPTH - sub, 0.0) * m * (~outer)
+    out = f.copy()
+    out[j0:j1, i0:i1] = sub + lift.astype(f.dtype)
+    return out
+
+
 def smoothstep(lo, hi, v):
     t = np.clip((v - lo) / (hi - lo), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -213,6 +314,12 @@ def build(emps, colours, cell=CELL, hard=False):
     cover_rest = np.ones((h, w), np.float64)
     loops = {}
     fields = [field(e.points, x0, y0, w, h, cell, radius) for e in emps]
+    # HD EXTENSION `territory_holes`: small holes in an empire's own field
+    raw = fields
+    fields = []
+    for n, g in enumerate(raw):
+        rest = [x for m, x in enumerate(raw) if m != n]
+        fields.append(close_holes(g, np.max(rest, axis=0) if rest else None))
     hard = bool(hard) and len(emps) > 1
     for n, e in enumerate(emps):
         f = fields[n]

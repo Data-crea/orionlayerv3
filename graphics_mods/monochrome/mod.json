@@ -1,0 +1,54 @@
+{
+  "name": "Monochrome",
+  "version": "1.0",
+  "author": "OrionLayer",
+  "description": "A neutral interface: black and silver frames, white and grey type, grey decorative pictures. The universe stays in colour (star classes, borders, player and race colours, warnings); pictures in a box turn to colour when the box is chosen.",
+  "api": 1,
+  "derive": {
+    "greyscale": [
+      "assets/shared/backgrounds/*.png",
+      "assets/shared/background_cockpit.png",
+      "assets/shared/hud/cut/title_plate.png",
+      "assets/shared/hud/galaxy_frame.png",
+      "screens/galaxy_map/assets/nebula/*.png",
+      "screens/leaders/assets/pictures/screen_background.png",
+      "screens/leaders/assets/pictures/minimap_background.png",
+      "screens/fleets/assets/pictures/minimap_background.png",
+      "screens/hall_of_fame/assets/frame.png"
+    ],
+    "keep_colour": {
+      "assets/shared/backgrounds/main_menu.png": [
+        {
+          "hue": [
+            198,
+            236
+          ],
+          "sat": 0.62,
+          "val": 0.5
+        },
+        {
+          "tint": [
+            255,
+            196,
+            120
+          ],
+          "region": [
+            0.33,
+            0.38,
+            0.67,
+            0.78
+          ],
+          "bright": 0.82,
+          "strength": 0.85
+        },
+        {
+          "gamma": 0.72
+        }
+      ]
+    }
+  },
+  "selective_colour": {
+    "enabled": true,
+    "duration_ms": 250
+  }
+}

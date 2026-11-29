@@ -53,7 +53,7 @@ import os
 import numpy as np
 import pygame
 
-from core import usermod
+from core import colourstate, usermod
 from core.hud import blocks as hud
 from core.hud import tint
 
@@ -449,8 +449,34 @@ def boxed(place, size, scale, zones=(), muted=False, words=None):
     return out
 
 
+# HD EXTENSION `graphics_mods`: the chosen leader is ONE colour group — the
+# row's picture, the portrait, the skill icons and (as the detail) the view
+# and galaxy boxes turn to colour together; every other leader stays grey.
+# The original lights a leader under the pointer like a chosen one
+# (officer.cpp:3608-3622, `_officer_scanned`), so `lit` does the same here.
+SCOPE = "leaders"
+
+
+def leader_key(index):
+    return "leader:%s" % index
+
+
+def choose(lit):
+    """The leaders in colour (ids; cheap to repeat every pass)."""
+    if colourstate.enabled():
+        colourstate.select(SCOPE, None, [leader_key(i) for i in lit])
+
+
+def tone(picture, key):
+    """`picture` (a stable surface) at the degree of group `key`; the
+    source itself when the mod does not ask for it or `key` is None."""
+    if picture is None or key is None:
+        return picture
+    return colourstate.mix(picture, SCOPE, key)
+
+
 def draw_box(surface, rect, scale, place, zones=(), muted=False,
-             words=None):
+             words=None, key=None):
     """The box with its picture and the panel's edge, or False (nothing
     drawn: the caller draws the box as before). `zones` and `words` in
     window px."""
@@ -460,10 +486,13 @@ def draw_box(surface, rect, scale, place, zones=(), muted=False,
     local = [(pygame.Rect(z).move(-r.x, -r.y), c) for z, c in zones]
     if words is not None:
         words = pygame.Rect(words).move(-r.x, -r.y)
-    pic = boxed(place, r.size, scale, local, muted, words)
+    # `mute` already holds the picture back; with the mod's grey it would be
+    # held back twice, so the grey does it alone (the words' zones remain)
+    pic = boxed(place, r.size, scale, local,
+                muted and not colourstate.enabled(), words)
     if pic is None:
         return False
-    surface.blit(pic, r.topleft)
+    surface.blit(tone(pic, key), r.topleft)
     hud.panel(surface, r, scale, filled=False)
     return True
 

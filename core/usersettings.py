@@ -110,6 +110,10 @@ DEFAULTS = {
     # 195's Q5 (a)): the file stores a key only once the player changed
     # it, so a player who switched the folder on keeps it on.
     "user_mod": "off",
+    # The graphics-mod library (`core.graphicsmods`): the id (folder
+    # name) of the library mod in use; "" = none (the default, or the
+    # own folder while `user_mod` is on). An unknown id is the default.
+    "user_mod_name": "",
     # The Panel glass slider (work order 174), 0 see-through .. 1 solid;
     # None is the default (the measured 0.5, or a mod's).
     "hud_glass": None,

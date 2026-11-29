@@ -26,6 +26,7 @@ from core import entrytiming
 from core import handover
 from core import helppopup
 from core import f12notice
+from core import colourstate, graphicsmods
 from core import overlays
 from core import pointergate
 from core.pointergate import coalesce_motion
@@ -72,7 +73,13 @@ class App:
         # The player's mod folder (HD EXTENSION, decision 72), before
         # anything is loaded through the resolver: skin colours, the HUD
         # style, the frame colour and every picture below come through it.
-        usermod.init(self.user_settings.get("user_mod") != "off")
+        # HD EXTENSION `graphics_mods`: a chosen library mod is the root
+        # (`core.graphicsmods`); "" is the player's own folder as before
+        _gm = graphicsmods.resolve_at_start(self.user_settings)
+        usermod.init(_gm[1], root=_gm[2])
+        # selective colour is the active mod's own wish (mod.json), off for
+        # the default design (HD EXTENSION `graphics_mods`)
+        colourstate.configure(usermod.meta().get("selective_colour"))
         # the colony's painted buildings, read while the menu is up
         # (HD EXTENSION `building_pictures`: no wait at the first opening)
         from core import buildingart
@@ -86,6 +93,7 @@ class App:
         skin = self.settings.get("skin", "default")
         self.colors = self.res.load_json(
             f"assets/shared/skins/{skin}/colors.json", {})
+        self.colors = usermod.palette_overrides(self.colors)
         palette.init(self.colors,
                      preset=self.user_settings.get("player_colors"),
                      base=self.user_settings.get("player_color_base"))

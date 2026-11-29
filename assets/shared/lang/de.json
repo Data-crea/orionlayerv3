@@ -917,6 +917,16 @@
     "{n} rebels": "{n} Rebellen",
     "{n} hit": "{n} Treffer",
     "{n} hits": "{n} Treffer",
-    "{n} combat": "{n} Kampf"
+    "{n} combat": "{n} Kampf",
+    "Graphics mod": "Grafik-Mod",
+    "Mod details": "Mod-Einzelheiten",
+    "OrionLayer default": "OrionLayer-Standard",
+    "Own mod folder": "Eigener Mod-Ordner",
+    "Restart now": "Jetzt neu starten",
+    "Click again": "Nochmal klicken",
+    "GRAPHICS MOD": "GRAFIK-MOD",
+    "MOD DETAILS": "MOD-EINZELHEITEN",
+    "Which set of pictures and colours OrionLayer uses: its own default, your own mod folder (MODDING.md), or one of the graphics mods in the graphics_mods folders (shipped with OrionLayer or installed by you). Only one is used at a time. Applied at the next start.": "Welchen Satz an Bildern und Farben OrionLayer benutzt: den eigenen Standard, deinen eigenen Mod-Ordner (MODDING.md) oder einen der Grafik-Mods in den graphics_mods-Ordnern (mit OrionLayer geliefert oder von dir installiert). Es ist immer nur einer aktiv. Wirkt nach dem nächsten Start.",
+    "The chosen mod's name, version, author and description, and how many of its files are in use. After you change the choice, Restart now (click twice) restarts OrionLayer in place; the game keeps running.": "Name, Version, Autor und Beschreibung des gewählten Mods und wie viele seiner Dateien benutzt werden. Nach einer Änderung startet \"Jetzt neu starten\" (zweimal klicken) OrionLayer an Ort und Stelle neu; das Spiel läuft weiter."
   }
 }

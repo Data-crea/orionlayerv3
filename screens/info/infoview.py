@@ -154,6 +154,10 @@ def tech(screen, surface, me):
     # extracted by the player (`infoart`); none drawn while it is absent.
     art = getattr(screen, "_art", None)
     pic = art.picture(screen.tech_app) if art is not None else None
+    # HD EXTENSION `graphics_mods`: the picture is the chosen row's detail;
+    # it turns to colour with the choice (the source itself when the mod is
+    # off; `pic` is the art cache's stable surface, scaled after the mix)
+    pic = infodraw.tone(screen, "info:%s" % screen.tech_app, pic)
     field = infodraw.R(screen, geom.TECH_PICTURE)
     inside = field.inflate(-6, -6)
     back = art.background_covering(inside.size) if art is not None else None
@@ -339,7 +343,8 @@ def reference(screen, surface, me):
                 picture=inforef.art("technology"), anchor=(1.0, 1.0),
                 inset=0.7)
             infodraw.art_in(surface, screen, geom.CATEGORY_TEXT,
-                            inforef.art("technology"), infodraw.HOWTO_ART_H)
+                            inforef.art("technology"), infodraw.HOWTO_ART_H,
+                            key="ref:cat")   # one picture for every topic: no fade per topic
     elif screen.ref_ix == infochart.CHART:
         infodraw.text(surface, screen, "ref.howto.head", geom.HOWTO_HEAD,
                       (T("info.reference.howto_prefix", "") or "")
@@ -357,5 +362,6 @@ def reference(screen, surface, me):
                                  geom.HOWTO_TEXT, body, struct,
                                  picture=inforef.art("guide"))
             infodraw.art_in(surface, screen, geom.HOWTO_TEXT,
-                            inforef.art("guide"), infodraw.HOWTO_ART_H)
+                            inforef.art("guide"), infodraw.HOWTO_ART_H,
+                            key="ref:howto")
     infodraw.button(surface, screen, back, T("info.reference.back", "BACK"))

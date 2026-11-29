@@ -152,6 +152,7 @@ class ResearchSelectScreen(ResearchPanelScreen):
     STILL = True
     GAME_SCREEN_ID = 53         # synthetic, open fix 24, wire only
     MODE = "select"
+    COLOUR_POINTER = True
     LAYOUT_PATH = "screens/research_select/layout.json"
     HAS_EXIT = False
     SHELL_WORN = True
@@ -182,7 +183,10 @@ class ResearchSelectScreen(ResearchPanelScreen):
         rect = self.box_screen_rect("science_room")
         if rect is not None and getattr(self, "_race", None) is not None:
             from . import srroom
-            srroom.draw(surface, rect.inflate(-4, -4), self._race)
+            from core import mouse
+            hot = rect.collidepoint(mouse.pos()) \
+                and not self._techlist.visible
+            srroom.draw(surface, rect.inflate(-4, -4), self._race, hot)
 
     def build_native_map(self):
         """The two regions' panels are the shell's split of the content

@@ -238,7 +238,13 @@ def lamp_mask(rgb):
     """The title plate's two orange LAMPS, the one exemption inside a
     component (170: they never turn): warm (hue under 70 or over 330
     degrees), saturated (s >= 0.35) pixels of the UNTINTED piece."""
-    x = np.asarray(rgb, np.uint8).astype(np.float64) / 255.0
+    raw = np.asarray(rgb, np.uint8)
+    if not (raw.max(axis=-1) != raw.min(axis=-1)).any():
+        # a piece with no colour at all (a graphics mod's grey copy) has no
+        # lamp: saturation is 0 everywhere. Exact, and it spares the float64
+        # copy of a whole-screen picture (+830 MB at 4K, measured).
+        return np.zeros(raw.shape[:-1], bool)
+    x = raw.astype(np.float64) / 255.0
     h, l, s = _hls(x)
     warm = ((h < 70.0) | (h > 330.0)) & (s >= 0.35)
     pale = (s < 0.35) & (l > 0.5)

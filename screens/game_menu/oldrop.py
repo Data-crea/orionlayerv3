@@ -16,10 +16,12 @@ The list is drawn with the HUD's own blocks (a panel, a field per value,
 the chosen one "selected", decision 92), so it follows the global colour
 control as every window does.
 """
+import os
+
 import pygame
 
-from core import (framerate, lang, langsetup, modsetup, paintdetail,
-                  playercolors)
+from core import (framerate, graphicsmods, lang, langsetup, modsetup,
+                  paintdetail, playercolors, usersettings)
 from core import mouse as mouse_input
 from core.hud import blocks as hud
 from core.hud import fill
@@ -36,6 +38,8 @@ CHOICES = {
     "idle_rate": ("idle_frame_rate", "idle_rate_steps"),
     "painted": ("painted_detail", "painted_steps"),
     "mods": ("user_mod", "mod_steps"),
+    # HD EXTENSION `graphics_mods`: the library's mods (`core.graphicsmods`)
+    "mod_choice": ("user_mod_name", "mod_choice_steps"),
     "language": ("language", "language_steps"),
 }
 
@@ -56,6 +60,7 @@ def values(screen, name):
         "idle_rate": lambda: tuple(framerate.IDLE_STEPS),
         "painted": lambda: tuple(paintdetail.STEPS),
         "mods": lambda: gmorion.MOD_STEPS,
+        "mod_choice": lambda: tuple(graphicsmods.choices()),
         "language": lambda: tuple(lang.LANGUAGES),
     }[name]()
 
@@ -68,6 +73,9 @@ def current(screen, name):
         return "on" if fill.glass_on() else "off"
     if name == "language":
         return gmorion.selected(screen, "language") or lang.current()
+    if name == "mod_choice":
+        return graphicsmods.current(gmorion._settings(screen)
+                                    or usersettings.UserSettings(path=os.devnull))
     steps = values(screen, name)
     now = gmorion.selected(screen, CHOICES[name][0])
     if now in steps:
@@ -82,6 +90,9 @@ def word(screen, name, value, surface_w=None):
     filled in as the rows did."""
     words = screen.words.get("words", {}).get("orionlayer", {})
     out = words.get(CHOICES[name][1], {}).get(value, value)
+    if name == "mod_choice":
+        # a mod's name is the modder's, never translated (olwin.notes)
+        return graphicsmods.label(value) or out
     if name == "frame_rate" and value == "monitor":
         out = out.format(hz=getattr(screen.app, "_hz", None)
                          or framerate.monitor_hz())
@@ -99,6 +110,17 @@ def pick(screen, name, value):
         gmfill.set_glass(screen, value == "on")
         return
     if settings is None:
+        return
+    if name == "mod_choice":
+        # the stored value is checked against the list (HD EXTENSION
+        # `graphics_mods`); the own folder is the old switch, so it starts
+        # the extraction as switching "on" always did
+        if graphicsmods.pick(settings, value) and value == graphicsmods.OWN:
+            modsetup.start()
+        elif value and value != graphicsmods.OWN:
+            # the mod's grey pictures are made now, in another process, so
+            # the restart has no pause (HD EXTENSION `graphics_mods`)
+            graphicsmods.prewarm(value, graphicsmods.own_on(settings))
         return
     settings.set(CHOICES[name][0], value)
     if name == "colours":

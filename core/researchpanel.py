@@ -30,6 +30,7 @@ from core.hud import blocks as hud
 from core.hud import glyphs
 from core.hud import style as hudstyle
 
+from core import colourstate
 from core import lang
 from core import palette
 from core import researchart
@@ -342,9 +343,8 @@ def draw_exit(surface, layout, style, native_rect, label, pressed=False):
     # lit under the pointer, as the GAME menu's buttons are (Data, 15
     # November 2026): the original has no hover, HD gives the click's target
     from core.hud import hover as hud_hover
-    hud.small_button(surface, box, layout.scale,
-                     hud_hover.pointer_state(
-                         box, "active" if pressed else "normal"))
+    state = hud_hover.pointer_state(box, "active" if pressed else "normal")
+    hud.small_button(surface, box, layout.scale, state)
     if not label:
         return box
     size = _fit(style, label, int(box.width * 0.8),
@@ -354,7 +354,7 @@ def draw_exit(surface, layout, style, native_rect, label, pressed=False):
     text = style.render_text(label, size, _system.colour("text_primary"))
     # The button's glyph beside the word when both fit (work order 179).
     cx = hud.icon_beside(surface, box, glyphs.for_button("research", "exit"),
-                         text.get_width())
+                         text.get_width(), state=state)
     surface.blit(text, (cx - text.get_width() // 2,
                         box.centery - text.get_height() // 2))
     return box
@@ -434,14 +434,33 @@ def row_text(entry, row, words, names):
 
 
 def draw(surface, layout, style, entries, hover, words, names, wording,
-         current=(0, 0), creative=False):
+         current=(0, 0), creative=False, choice=False, pointer=False,
+         over_box=None):
     """Draw the eight entries. `hover` is (entry index, row) or None.
 
     `current` is `(current_research_field, current_research_application)`
     off the wire — see `CURRENT` above for what it colours and why
     select mode passes zeros. `creative` is the player's
-    TRAIT_CREATIVE; see `marks_every_row`.
+    TRAIT_CREATIVE; see `marks_every_row`. `choice` (HD EXTENSION
+    `graphics_mods`): the current research is the panel's choice, so only
+    its box's picture is in colour (change mode); select mode has none.
+    `pointer` (select mode): the box under the pointer (`hover`) is the
+    choice, the other seven are grey, none when there is no pointer on a row.
+    `over_box` (HD EXTENSION `graphics_mods`): the group of the box the
+    pointer is on, rows or not; change mode shows that box in colour besides
+    the current research, select mode follows it as it follows a row.
     """
+    over = None
+    if (pointer and not choice) or (choice and colourstate.enabled()):
+        if hover is not None:
+            over = next((e.group for e in entries if e.index == hover[0]),
+                        None)
+        over = over_box if over is None else over
+    if pointer and not choice:
+        if colourstate.enabled():
+            colourstate.select(researchart.POINTER_SCOPE,
+                               None if over is None
+                               else researchart.cat_key(over))
     for entry in entries:
         # ALL EIGHT BOXES, offered or not: `Init_Entry_Data_` adds a
         # block field for every category and the original draws an
@@ -458,7 +477,11 @@ def draw(surface, layout, style, entries, hover, words, names, wording,
                 entry.group,
                 word_rects(layout, style, entry, words, names)
                 if entry.offered else (), _inks(), _box_fill(),
-                col("hover", (70, 104, 168, 90))):
+                col("hover", (70, 104, 168, 90)),
+                ((entry.field == current[0] and entry.field != 0)
+                 or entry.group == over) if choice else (entry.group == over) if pointer else None,
+                researchart.POINTER_SCOPE if pointer and not choice
+                else None):
             draw_box(surface, layout, style, native)
     for entry in entries:
         if entry.offered:

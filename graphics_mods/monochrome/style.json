@@ -1,0 +1,46 @@
+{
+  "chosen": {
+    "system": {
+      "colour": {
+        "text_primary": [
+          236,
+          236,
+          238
+        ],
+        "text_secondary": [
+          182,
+          182,
+          186
+        ],
+        "text_tertiary": [
+          142,
+          142,
+          146
+        ],
+        "gold": [
+          232,
+          232,
+          236
+        ],
+        "panel": [
+          14,
+          14,
+          15
+        ],
+        "inset": [
+          8,
+          8,
+          9
+        ],
+        "highlight": [
+          86,
+          224,
+          240
+        ]
+      }
+    },
+    "button": {
+      "hover_edge_from": "system.colour.highlight"
+    }
+  }
+}

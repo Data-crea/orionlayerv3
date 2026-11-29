@@ -58,7 +58,9 @@ def draw_small(surface, rect, layout, style, label, size, state="normal",
     hud.small_button(surface, rect, layout.scale, state, "")
     word = hudtext.colour("button")
     surf = style.render_text(label.upper(), size, word) if label else None
-    ic = art.icon(icon, int(rect.h * 0.6)) if icon else None
+    hot = ("btn", icon, rect.x, rect.y, rect.w) if icon else None
+    art.aim(hot, state in ("hover", "pressed"))      # graphics_mods colour
+    ic = art.icon(icon, int(rect.h * 0.6), hot) if icon else None
     left = rect.x
     if ic is not None:
         ix = rect.x + int(rect.h * 0.35)

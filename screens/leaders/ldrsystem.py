@@ -98,7 +98,7 @@ def draw_box(surface, screen, art):
     ceil = ldrpics.ceiling(ldrdraw.text_colour(art, "normal"),
                            fill.member("panel"))
     return ldrpics.draw_box(surface, r, layout.scale, PLACE, [(band, ceil)],
-                            muted=True)
+                            muted=True, key=ldrdraw.detail_key(screen))
 
 
 def frame_at(screen):

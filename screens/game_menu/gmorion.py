@@ -39,8 +39,8 @@ which writes nothing when nothing changed.
 """
 import pygame
 
-from core import (fontscale, groupfit, lang, modsetup, playercolors,
-                  usermod, usersettings)
+from core import (fontscale, graphicsmods, groupfit, lang, modsetup,
+                  playercolors, usermod, usersettings)
 from core import mouse as mouse_input
 from core.hud import blocks as hud
 from core.hud import glass
@@ -55,8 +55,8 @@ from . import gmfill, gmlang
 BANDS = ("colours", "frame", "tone", "glass", "fill", "fill_tone",
          "text_size", "floor",
          "map_black", "monsters", "ship_look", "frame_rate", "idle_rate",
-         "painted", "livery", "mods", "mod_files", "mod_open", "hotkeys",
-         "language")
+         "painted", "livery", "mod_choice", "mod_info", "mod_files",
+         "mod_open", "hotkeys", "language")
 
 #: the heading colour of the rows until work order 251, the livery
 #: window's labels since 220
@@ -214,8 +214,8 @@ def set_text_size(screen, value):
     fontscale.set_factor(value)
     settings = _settings(screen)
     if settings is not None:
-        settings.set("font_scale", None if fontscale.factor() == 1.0
-                     else fontscale.factor())
+        settings.set("font_scale", None if fontscale.user_factor() == 1.0
+                     else fontscale.user_factor())
 
 
 def row_font(screen):
@@ -300,11 +300,16 @@ def restart_pending(screen):
     while a saved choice differs from the one in force. The colour preset
     is not among them: picking it applies it (`oldrop.pick`, work order
     312)."""
-    started = usermod.started_enabled()
     chosen = selected(screen, "language")
-    return ((started is not None
-             and (selected(screen, "user_mod") != "off") != started)
-            or (chosen is not None and chosen != lang.current()))
+    settings = _settings(screen)
+    # the mod: the own folder's switch as before, and, HD EXTENSION
+    # `graphics_mods`, the library's choice (`core.graphicsmods`)
+    started = usermod.started_enabled()
+    mod = ((started is not None
+            and (selected(screen, "user_mod") != "off") != started
+            and not selected(screen, "user_mod_name"))
+           or (settings is not None and graphicsmods.pending(settings)))
+    return mod or (chosen is not None and chosen != lang.current())
 
 
 def handle_click(screen, x, y):
@@ -322,6 +327,11 @@ def handle_click(screen, x, y):
         if field is not None and field.collidepoint(x, y):
             screen.orionlayer.drop = name
             return True
+    if "mod_restart_button" in geo and \
+            geo["mod_restart_button"].collidepoint(x, y):
+        from . import olmod
+        olmod.restart(screen)
+        return True
     if "livery_button" in geo and geo["livery_button"].collidepoint(x, y):
         from . import gmlivery
         gmlivery.open_window(screen)
@@ -432,7 +442,9 @@ def tab_size(screen, geo, words, labels):
                                ("mod_open_button", "mod_open_button",
                                 "Open mod folder"),
                                ("hotkeys_button", "hotkeys_button",
-                                "Show and change")):
+                                "Show and change"),
+                               ("mod_restart_button", "mod_restart",
+                                "Restart now")):
         if name in geo:
             cells.append((words.get(key, default), int(geo[name].w * 0.9)))
     base = row_font(screen)
@@ -456,7 +468,8 @@ def render(screen, surface):
               "idle_rate": ("idle_rate", "When idle"),
               "painted": ("painted", "Painted detail"),
               "livery": ("livery", "Livery"),
-              "mods": ("mods", "Mod folder"),
+              "mod_choice": ("mod_choice", "Graphics mod"),
+              "mod_info": ("mod_info", "Mod details"),
               "mod_files": ("mod_files_label", "Mod files"),
               "mod_open": ("mod_open", "Location"),
               "hotkeys": ("hotkeys", "Hotkeys"),
@@ -483,6 +496,9 @@ def render(screen, surface):
         _render_text_size_row(screen, surface, geo, words, size, lx)
     if "livery_button" in geo:
         _render_livery_button(screen, surface, geo, words, size)
+    if "mod_info" in geo:
+        from . import olmod
+        olmod.render(screen, surface, geo, words, size)
     if "mod_files" in geo:
         _render_mod_files(screen, surface, geo, words, size)
     if "mod_open_button" in geo:
@@ -520,14 +536,14 @@ def _render_text_size_row(screen, surface, geo, words, size, lx):
                 lambda v: (tuple(int(60 + 150 * (v - fontscale.RANGE[0]) /
                                     (fontscale.RANGE[1] - fontscale.RANGE[0]))
                                  for _ in range(3))),
-                fontscale.factor(), *fontscale.RANGE,
+                fontscale.user_factor(), *fontscale.RANGE,
                 key=("text_size", gmfill._look()))
     pct = geo["text_size_pct"]
-    _text(screen, surface, "%d %%" % round(fontscale.factor() * 100), size,
-          col_state() if fontscale.factor() != 1.0 else col_option(), pct.x,
+    _text(screen, surface, "%d %%" % round(fontscale.user_factor() * 100), size,
+          col_state() if fontscale.user_factor() != 1.0 else col_option(), pct.x,
           pct, pct.w, fit=True)
     reset_button(screen, surface, geo["text_size_reset"],
-                 words.get("reset", "Reset"), size, fontscale.factor() != 1.0)
+                 words.get("reset", "Reset"), size, fontscale.user_factor() != 1.0)
 
 
 def _render_livery_button(screen, surface, geo, words, size):
@@ -570,7 +586,9 @@ def _render_mod_files(screen, surface, geo, words, size):
         note = words.get("mod_error", "Failed — see the log")
     elif job["phase"] == "done":
         note = words.get("mod_done", "Ready — restart to use it")
-    elif selected(screen, "user_mod") == "on" and usermod.started_enabled():
+    elif usermod.started_enabled() and (
+            selected(screen, "user_mod") == "on"
+            or graphicsmods.started_id()):
         note = (words.get("mod_files", "{n} files").format(n=usermod.in_use())
                 if usermod.active() else words.get("mod_none", "no folder"))
     else:

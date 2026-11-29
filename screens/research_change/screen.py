@@ -157,6 +157,7 @@ class ResearchChangeScreen(ResearchPanelScreen):
     STILL = True
     GAME_SCREEN_ID = 36         # SCREEN_TECH_CHANGE, the engine's own
     MODE = "change"
+    COLOUR_CHOICE = True
     LAYOUT_PATH = "screens/research_change/layout.json"
     HAS_EXIT = True
     #: A PANEL OVER THE HD GALAXY MAP — the GAME menu's pattern

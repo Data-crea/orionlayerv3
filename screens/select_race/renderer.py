@@ -11,6 +11,7 @@ from core.hud import system
 from core.hud import blocks as hud
 from core import gridlayout
 from core import imagebox
+from core import colourstate
 
 # Colors — every value can be overridden in the skin's
 # colors.json under the "select_race" section.
@@ -29,8 +30,17 @@ COL_BAD       = _c("bad",        system.colour("negative"))
 COL_NEUTRAL   = _c("neutral",    system.colour("text_secondary"))
 COL_DESC      = _c("description", system.colour("text_primary"))
 COL_RACE_TEXT = _c("race_text",   system.colour("text_primary"))
-COL_HIGHLIGHT = _c("highlight",  system.colour("gold"))
-COL_KEYWORD   = _c("keyword",    system.colour("gold"))
+def _role(name):
+    """The `highlight` role, which a style file written before graphics mods
+    does not have: the gold it replaced."""
+    try:
+        return system.colour(name)
+    except KeyError:
+        return system.colour("gold")
+
+
+COL_HIGHLIGHT = _c("highlight",  _role("highlight"))
+COL_KEYWORD   = _c("keyword",    _role("highlight"))
 COL_SUBTITLE  = _c("subtitle",   system.colour("text_secondary"))
 COL_SEPARATOR = _c("separator",  (60, 80, 120))
 COL_NAME_SEL  = _c("name_selected", system.colour("selected"))
@@ -123,7 +133,11 @@ def render_race_grid(surface, L, style, races, selected_id, rect,
                 # this was its names-only copy)
                 thumb_cache[cache_key] = imagebox.cover(
                     img, sw, port_h, crop, zoom)
-            surface.blit(thumb_cache[cache_key], (sx, sy))
+            # HD EXTENSION `graphics_mods`: grey unless chosen, when the
+            # active mod asks for selective colour (else the same picture)
+            surface.blit(colourstate.mix(thumb_cache[cache_key],
+                                         "select_race", race["id"]),
+                         (sx, sy))
         else:
             render_portrait_placeholder(surface, sx, sy, sw, port_h,
                                         (100, 120, 180), style)

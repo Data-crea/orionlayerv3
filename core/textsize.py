@@ -25,7 +25,7 @@ class Toast:
         if not self.live(now):
             return
         w, h = surface.get_size()
-        text = f"Text size {round(fontscale.factor() * 100)} %"
+        text = f"Text size {round(fontscale.user_factor() * 100)} %"
         img = style.render_text(text, max(14, h // 45), (235, 240, 250))
         pad = img.get_height() // 2
         box = pygame.Surface((img.get_width() + 2 * pad,
@@ -59,10 +59,10 @@ def wheel(app, event):
     if not (pygame.key.get_mods() & pygame.KMOD_CTRL and event.y):
         return False
     step = fontscale.STEP if event.y > 0 else -fontscale.STEP
-    if fontscale.set_factor(fontscale.factor() + step):
+    if fontscale.set_factor(fontscale.user_factor() + step):
         app.user_settings.set(
-            "font_scale", None if fontscale.factor() == fontscale.DEFAULT
-            else fontscale.factor())
+            "font_scale", None if fontscale.user_factor() == fontscale.DEFAULT
+            else fontscale.user_factor())
         usersettings.try_save(app.user_settings)   # a refused write is said
     _toast(app).show()
     return True

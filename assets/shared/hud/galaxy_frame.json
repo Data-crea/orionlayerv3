@@ -136,5 +136,56 @@
     2066,
     1440
   ],
-  "_territory_window_note": "Where a territory's fill and borders may be drawn (picture px): the whole picture height, left of the info panel - the frame is the limit (Data, 18 November 2026: Nazin was cut flat at y 1230 where the picture's hole reaches y 1286 at x 1580; the top bar and bottom contour are not straight, so no fixed y fits them). The picture's art is opaque (alpha ~250 outside its hole, measured) and is drawn after the map, so it covers whatever lies under it. Right 2066 stays clear of the info panel (x 2074); left 0, the picture is open there. OURS (decision 53); 090zzzzzzzzn holds it around the star box."
+  "_territory_window_note": "Where a territory's fill and borders may be drawn (picture px): the whole picture height, left of the info panel - the frame is the limit (Data, 18 November 2026: Nazin was cut flat at y 1230 where the picture's hole reaches y 1286 at x 1580; the top bar and bottom contour are not straight, so no fixed y fits them). The picture's art is opaque (alpha ~250 outside its hole, measured) and is drawn after the map, so it covers whatever lies under it. Right 2066 stays clear of the info panel (x 2074); left 0, the picture is open there. OURS (decision 53); 090zzzzzzzzn holds it around the star box.",
+  "colour_pieces": {
+    "nav:colonies": [
+      221,
+      1329,
+      75,
+      53
+    ],
+    "nav:planets": [
+      575,
+      1327,
+      56,
+      56
+    ],
+    "nav:fleets": [
+      890,
+      1326,
+      89,
+      55
+    ],
+    "nav:leaders": [
+      1213,
+      1329,
+      71,
+      49
+    ],
+    "nav:races": [
+      1544,
+      1328,
+      45,
+      54
+    ],
+    "nav:info": [
+      1836,
+      1327,
+      54,
+      56
+    ],
+    "nav:turn": [
+      2135,
+      1305,
+      65,
+      65
+    ],
+    "sb:stardate": [
+      2340,
+      172,
+      160,
+      112
+    ]
+  },
+  "_colour_pieces_note": "HD EXTENSION `graphics_mods`: the part of the picture (its own pixels) that holds one icon: a nav button's icon, the TURN triangle, the stardate's galaxy. A graphics mod shows the picture grey; `core.hud.art.frame_crop` cuts these from the picture AS PAINTED and the box under the pointer shows them in colour (screens/galaxy_map/hudcolour.py). Measured by luminance against the dark bar, padded 4 px; OURS."
 }

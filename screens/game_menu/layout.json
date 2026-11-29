@@ -293,6 +293,14 @@
       "fill": "Box fill",
       "fill_tone": "Box fill tone",
       "mod_files_label": "Mod files",
+      "mod_choice": "Graphics mod",
+      "mod_info": "Mod details",
+      "mod_choice_steps": {
+        "": "OrionLayer default",
+        "@own": "Own mod folder"
+      },
+      "mod_restart": "Restart now",
+      "mod_restart_again": "Click again",
       "mod_off": "\u2014",
       "livery_open": "Open",
       "mod_open": "Location",
@@ -570,6 +578,14 @@
     "orionlayer.preview": {
       "title": "PREVIEW",
       "body": "A window onto space with a panel, a field, a chosen field and a button over it, drawn as every screen draws them: the frame colour, the glass and the box fill show here as you set them."
+    },
+    "orionlayer.mod_choice": {
+      "title": "GRAPHICS MOD",
+      "body": "Which set of pictures and colours OrionLayer uses: its own default, your own mod folder (MODDING.md), or one of the graphics mods in the graphics_mods folders (shipped with OrionLayer or installed by you). Only one is used at a time. Applied at the next start."
+    },
+    "orionlayer.mod_info": {
+      "title": "MOD DETAILS",
+      "body": "The chosen mod's name, version, author and description, and how many of its files are in use. After you change the choice, Restart now (click twice) restarts OrionLayer in place; the game keeps running."
     },
     "orionlayer.mod_files": {
       "title": "MOD FILES",

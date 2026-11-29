@@ -48,6 +48,7 @@ import os
 import numpy as np
 import pygame
 
+from core import colourstate
 from core.hud import blocks as hud
 from screens.leaders import ldrpics
 
@@ -195,12 +196,30 @@ def ceiling(inks, box_fill, over=None):
     return best
 
 
+#: HD EXTENSION `graphics_mods`: the colour scope of a research panel whose
+#: current field is its choice (change mode); select mode has no choice.
+SCOPE = "research_change"
+#: Select mode: no choice is kept there, the box under the pointer is the
+#: one the information area follows, so it counts as the choice (decision of
+#: the monochrome work: the hover IS the selection here, as in colony_summary).
+POINTER_SCOPE = "research_select"
+
+
+def cat_key(group):
+    return "cat:%s" % group
+
+
 def draw_box(surface, rect, scale, group, words=(), inks=(), box_fill=None,
-             over=None):
+             over=None, chosen=None, scope=None):
     """The box with its group's picture and the panel's edge; False when
     there is no picture (the caller draws the box as before). `words`:
     the window rectangles the words will be drawn in; `over`: the band a
-    word may stand on (`ceiling`)."""
+    word may stand on (`ceiling`). `chosen`: None = the picture keeps its
+    colour (select mode, the default design); True / False = the box is /
+    is not the current research, its picture at that colour degree (the
+    grey is made from the finished picture, so the words keep their floor).
+    `scope`: the caller has already aimed the keys with `colourstate.select`
+    (select mode, `POINTER_SCOPE`); the picture is only mixed here."""
     r = pygame.Rect(rect)
     if r.w < 4 or r.h < 4 or source(group) is None:
         return False
@@ -212,9 +231,21 @@ def draw_box(surface, rect, scale, group, words=(), inks=(), box_fill=None,
     pic = picture(group, r.size, scale, zones)
     if pic is None:
         return False
+    if chosen is not None:
+        pic = tone(pic, group, chosen, scope)
     surface.blit(pic, r.topleft)
     hud.panel(surface, r, scale, filled=False)
     return True
+
+
+def tone(pic, group, chosen, scope=None):
+    """`pic` (a stable `picture` result) at the colour degree of its box."""
+    if not colourstate.enabled():
+        return pic
+    if scope is not None:                   # aimed by the caller's `select`
+        return colourstate.mix(pic, scope, cat_key(group))
+    colourstate.set_target(SCOPE, cat_key(group), bool(chosen))
+    return colourstate.mix(pic, SCOPE, cat_key(group))
 
 
 def clear():

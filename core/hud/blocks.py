@@ -458,7 +458,9 @@ def _label(surface, style_renderer, rect, label, role, state, icon, scale,
         # 92): the GAME menu's orange word, for the span of the click.
         from core import pressfeedback
         col = tuple(pressfeedback.pressed_colour()[:3])
-    ic = art.icon(icon, int(r.h * 0.6)) if icon else None
+    hot = ("btn", icon, r.x, r.y, r.w) if icon else None
+    art.aim(hot, state in ("hover", "pressed"))      # graphics_mods colour
+    ic = art.icon(icon, int(r.h * 0.6), hot) if icon else None
     s = (hudtext.render(style_renderer, label.upper(), role,
                         text_h or r.h, col)
          if label else None)

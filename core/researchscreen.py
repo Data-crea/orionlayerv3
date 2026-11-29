@@ -91,6 +91,12 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
 
     #: "select" or "change" — everything else follows from it.
     MODE = "select"
+    #: HD EXTENSION `graphics_mods`: the current research is the choice whose
+    #: box picture is in colour (change mode sets it; select has no choice)
+    COLOUR_CHOICE = False
+    #: HD EXTENSION `graphics_mods`: the box under the pointer is the choice
+    #: (select mode: the information follows the pointer, nothing is kept)
+    COLOUR_POINTER = False
     #: Where the screen's own wording lives.
     LAYOUT_PATH = ""
     #: Whether leaving is possible at all. Select mode has no ESC field
@@ -179,6 +185,7 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
         self._names = technames.TechNames(language)
         self._wording = billtext.BillText(language)
         self._hover = None
+        self._over_box = None    # HD EXTENSION graphics_mods: group under the pointer
         self._sent = False
         self._left = False
         self._empty_frames = 0
@@ -446,7 +453,10 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
         researchpanel.draw(surface, self.layout, self.style,
                            self._entries, self._hover, words, self._names,
                            self._wording, current=self.current_pair(),
-                           creative=self._creative)
+                           creative=self._creative,
+                           choice=self.COLOUR_CHOICE,
+                           pointer=self.COLOUR_POINTER,
+                           over_box=self._over_box)
         # THE EXIT BUTTON, where the wire says it is. Drawn after the
         # entries and before the list popup, which covers the whole
         # screen in the original too (`Save_Field_Stats_`, tech.cpp:889).
@@ -511,6 +521,18 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
         return nativeview.from_hd_point(
             self.layout.to_ref(screen_x, screen_y), self.layout)
 
+    def box_at(self, screen_x, screen_y):
+        """HD EXTENSION `graphics_mods`: the group of the category box
+        under a WINDOW point (the card as drawn, `researchpanel.panel_box`),
+        or None; the box whose picture turns to colour under the pointer."""
+        point = self.native_point(screen_x, screen_y) \
+            if self._state == READY else None
+        for entry in self._entries if point else ():
+            x1, y1, x2, y2 = researchpanel.panel_box(entry)
+            if x1 <= point[0] <= x2 and y1 <= point[1] <= y2:
+                return entry.group
+        return None
+
     def row_at(self, screen_x, screen_y):
         """(entry index, row) under a WINDOW point, or None.
 
@@ -533,6 +555,8 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
 
     def handle_mouse_motion(self, screen_x, screen_y):
         super().handle_mouse_motion(screen_x, screen_y)
+        self._over_box = None if self._techlist.visible else \
+            self.box_at(screen_x, screen_y)
         if self._techlist.visible:
             self._hover = None
             point = self.native_point(screen_x, screen_y)

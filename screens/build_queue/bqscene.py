@@ -18,6 +18,7 @@ Without a picture (no player's file and the original's art not extracted)
 """
 import pygame
 
+from core import colourstate
 from screens.colony import colart, colgeom, colsurface
 from screens.colony.coldraw import cover
 
@@ -69,5 +70,8 @@ def draw(surface, screen, view):
         ready.fill((KEEP, KEEP, KEEP, 255),
                    special_flags=pygame.BLEND_RGBA_MULT)
         _made[key] = ready
-    surface.blit(ready, (0, 0))
+    # HD EXTENSION `graphics_mods`: a mod with selective colour shows the
+    # landscape behind the lists grey (nothing here is ever chosen); off, the
+    # picture itself
+    surface.blit(colourstate.mix(ready, "build_queue", "scene"), (0, 0))
     return True

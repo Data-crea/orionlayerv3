@@ -20,14 +20,17 @@ def _drawn(icon):
         RECORD.append(icon)
 
 
-def icon_beside(surface, rect, icon, text_w, dim=False):
+def icon_beside(surface, rect, icon, text_w, dim=False, state="normal"):
     """For a screen that draws its button's word itself (work order 179):
     the glyph `icon` left of a word `text_w` wide, the two centred as ONE
-    group in `rect`. Returns the x the word's CENTRE goes to — the rect's
+    group in `rect`. `state` "hover"/"pressed": the icon shows its colour
+    with a graphics mod (HD EXTENSION `graphics_mods`). Returns the x the word's CENTRE goes to — the rect's
     own centre when there is no icon or the two do not fit, so a narrow
     button keeps its word whole and simply shows no icon."""
     r = pygame.Rect(rect)
-    ic = art.icon(icon, int(r.h * 0.6)) if icon else None
+    hot = ("btn", icon, r.x, r.y, r.w) if icon else None
+    art.aim(hot, state in ("hover", "pressed"))      # graphics_mods colour
+    ic = art.icon(icon, int(r.h * 0.6), hot) if icon else None
     if ic is None:
         return r.centerx
     gap = int(r.h * 0.12)

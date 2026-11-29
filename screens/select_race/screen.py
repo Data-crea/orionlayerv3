@@ -23,6 +23,7 @@ from core.screen_base import ScreenBase
 
 log = logging.getLogger("select_race")
 TYPE_RADIO = 1          # FIELD_TYPE_RADIO, orion2_consts.h:206
+from core import colourstate
 from screens.select_race import racepanel, traittip
 from screens.select_race.renderer import render_race_grid, grid_cell_rect
 from screens.select_race.info_panel import (
@@ -213,6 +214,10 @@ class SelectRaceScreen(ScreenBase):
         L = self.layout
         race = self._race_by_id(self._selected_id)
         pic = self.is_picture_mode
+        # HD EXTENSION `graphics_mods`: the chosen race and its information
+        # (picture, icons) are ONE group; idempotent, a no-op without the mod
+        colourstate.select("select_race", self._selected_id,
+                           (racepanel.info_key({"id": self._selected_id}),))
 
         # Panel skins. Picture mode hides the info panel and its three
         # content boxes; the grid stays and keeps its own frame.

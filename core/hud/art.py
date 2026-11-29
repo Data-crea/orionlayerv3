@@ -16,7 +16,7 @@ import logging
 import numpy as np
 import pygame
 
-from core import resources
+from core import colourstate, resources
 from core.hud import glyphs
 from core.hud import lru
 from core.hud import style as hudstyle
@@ -89,11 +89,11 @@ def raw(name):
     return _load(name)
 
 
-def icon(key, height):
+def icon(key, height, hot=None):
     """Icon `key` (a cut icon or a glyph) smoothscaled to `height` device
-    px, aspect kept."""
+    px, aspect kept. `hot`: the box's colour key (see `fit`)."""
     assert key in ICONS or key in GLYPHS, f"no HUD icon named {key!r}"
-    return fit("icon_" + key, height)
+    return fit("icon_" + key, height, key=hot)
 
 
 for_button = glyphs.for_button
@@ -111,7 +111,7 @@ def mask(key, height, colour):
     piece's alpha kept, its white turned to the colour. None when the
     piece is not built (absent is a state, decision 38)."""
     assert key in MASKS, f"no settings mask named {key!r}"
-    img = fit("icon_" + key, height)
+    img = _fit("icon_" + key, height)
     if img is None:
         return None
     ck = ("mask", key, img.get_size(), tuple(colour[:3]))
@@ -123,11 +123,68 @@ def mask(key, height, colour):
     return out
 
 
-def fit(name, height, width=None):
+#: HD EXTENSION `graphics_mods` (selective colour): the scope of every HUD
+#: icon's colour state. A graphics mod leaves the icons as painted and this
+#: one door shows them: grey, and in colour while their box is `aim`ed at.
+#: Without the mod `colourstate.mix` hands the source back.
+COLOUR_SCOPE = "hud"
+
+
+def aim(key, hot):
+    """The pointer is (`hot`) or is not on the box `key`: its icons fade to
+    colour or back to grey. Nothing happens without the mod."""
+    if key is not None and colourstate.enabled():
+        colourstate.set_target(COLOUR_SCOPE, key, bool(hot))
+
+
+def fit(name, height, width=None, key=None):
     """A piece scaled to `height` (and `width`, when given) device px.
 
     Scaled ONCE per size and kept: a piece is never resampled per frame,
-    and never upscaled twice from something already scaled."""
+    and never upscaled twice from something already scaled.
+
+    HD EXTENSION `graphics_mods`: an ICON (not a mask) goes through
+    `colourstate.mix`: with a graphics mod it is grey unless its box `key`
+    was `aim`ed at (the scaled pieces are cached, so the colour cache sees
+    stable surfaces); without the mod it is the piece itself."""
+    out = _fit(name, height, width)
+    if out is not None and name.startswith("icon_") \
+            and name[5:] not in MASKS:
+        return colourstate.mix(out, COLOUR_SCOPE,
+                               ("g", name) if key is None else key)
+    return out
+
+
+def frame_crop(rect, size):
+    """HD EXTENSION `graphics_mods`: the part `rect` (x, y, w, h in the
+    2560 x 1440 picture) of the galaxy map's frame AS PAINTED, smoothscaled
+    to `size` and in the player's frame colour; None when the pack lacks the
+    picture. The mod shows the frame grey (`derive.greyscale`); this is the
+    colour of its nav icons and the stardate's galaxy, for the box under the
+    pointer. Kept per size like every scaled piece (a stable surface)."""
+    key = ("crop",) + tuple(int(v) for v in rect) + tuple(size)
+    out = _scaled.get(key)
+    if out is None:
+        src = _raw.get("frame_colour", 0)
+        if src == 0:
+            path = resources.res.original("assets/shared/hud/galaxy_frame.png")
+            try:
+                src = pygame.image.load(path).convert_alpha() if path \
+                    else None
+            except pygame.error:
+                src = None
+            _raw["frame_colour"] = src
+        if src is None or size[0] < 1 or size[1] < 1:
+            return None
+        k = src.get_width() / 2560
+        part = src.subsurface(pygame.Rect(*(round(v * k) for v in rect))
+                              .clip(src.get_rect()))
+        out = _scaled.put(key, _tinted(GALAXY_FRAME, pygame.transform.
+                                       smoothscale(part, tuple(size))))
+    return out
+
+
+def _fit(name, height, width=None):
     img = _load(name)
     if img is None or height < 1:
         return None

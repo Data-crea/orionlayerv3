@@ -22,6 +22,7 @@ Everything at the HD image of its native rectangle (`refgeom`, through
 """
 import pygame
 
+from core import colourstate
 from core.hud import blocks as hud
 from core.hud import style as hudstyle
 from core.hud import hover as hud_hover
@@ -111,11 +112,33 @@ def _painted(screen, view, sprite, at, step):
         size=getattr(view, "size", None))
 
 
+#: HD EXTENSION `graphics_mods`: the colour scope of the ship list. The
+#: paragraph in the info box follows the HOVERED cell, so the hovered ship
+#: is the selection here (the original's own semantics: one `hover` value
+#: drives both, colrefit.cpp:435-462); the other cells are grey.
+SCOPE = "refit"
+
+
+def ship_key(i):
+    return "ship:%d" % i
+
+
+def tone(pic, i):
+    """`pic` (a stable surface: the art's cached sprite or the painted
+    picture) at the colour degree of cell `i`; `pic` itself when the mod's
+    selective colour is off."""
+    return colourstate.mix(pic, SCOPE, ship_key(i))
+
+
 def draw_ships(surface, screen, cells, hover, first, total):
     """`cells`: [(index in cell order, ship view or None, picture,
     refusal word)] for the cells on show."""
     layout = screen.layout
     hud.field(surface, nd.rect(layout, geom.GRID), layout.scale)
+    # the hovered ship is the choice; no pointer on a ship, none is
+    colourstate.select(SCOPE, ship_key(hover) if hover is not None and
+                       0 <= hover < geom.CELLS and
+                       cells[hover][1] is not None else None)
     for i in range(geom.CELLS):
         r = nd.rect(layout, geom.cell(i))
         hud.field(surface, r, layout.scale, on=(i == hover and
@@ -125,12 +148,12 @@ def draw_ships(surface, screen, cells, hover, first, total):
             _dashed(surface, r, layout.scale)
             continue
         if pic is not None:
-            big = nd.magnified(pic, layout)
+            big = nd.magnified(tone(pic, i), layout)
             at = big.get_rect(center=r.center)
             hd = _painted(screen, view, pic, at.topleft,
                           big.get_width() // max(1, pic.get_width()))
             if hd is not None:
-                surface.blit(hd[0], hd[1])
+                surface.blit(tone(hd[0], i), hd[1])
             else:
                 surface.blit(big, at)
         if refusal:

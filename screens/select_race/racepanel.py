@@ -25,7 +25,7 @@ import math
 
 import pygame
 
-from core import fontscale, imagebox
+from core import colourstate, fontscale, imagebox
 from core.hud import art as hud_art
 from core.hud import blocks as hud
 from core.hud import system
@@ -94,8 +94,25 @@ def _icon(find, cache, folder, key, px):
     return img
 
 
+#: The race whose information is drawn in this pass; its icons and picture
+#: share ONE colour key, so they turn to colour together (HD EXTENSION
+#: `graphics_mods`, the group "info" of the chosen race).
+_subject = [None]
+
+
+def info_key(race):
+    return "info:%s" % race.get("id")
+
+
+def _tone(img):
+    race = _subject[0]
+    if race is None or img is None:
+        return img
+    return colourstate.mix(img, "select_race", info_key(race))
+
+
 def _draw_icon(surface, find, cache, folder, key, x, y, px):
-    img = _icon(find, cache, folder, key, px)
+    img = _tone(_icon(find, cache, folder, key, px))
     if img is None:                       # keeps the row's place
         pygame.draw.circle(surface, rnd.COL_SEPARATOR,
                            (x + px // 2, y + px // 2), px // 2 - 2, 2)
@@ -109,6 +126,7 @@ def render_banner(surface, L, race, img, rect, cache, banner_y=None,
     under the name on its left."""
     x, y = L.pos(rect[0], rect[1])
     w, h = L.size(rect[2], rect[3])
+    _subject[0] = race
     if img is None or w < 2 or h < 2:
         return
     # a city view is cut round its middle; a portrait from its top, where
@@ -132,7 +150,7 @@ def render_banner(surface, L, race, img, rect, cache, banner_y=None,
                     ramp.set_at((cx, cy2), (6, 8, 14, v))
         pic.blit(ramp, (0, 0))
         cache[key] = pic
-    surface.blit(pic, (x, y))
+    surface.blit(_tone(pic), (x, y))
 
 
 def _section_heading(surface, font, word, x, y, width, scale):
@@ -217,6 +235,7 @@ def render_traits(surface, L, style, race, rect, cache, find=None,
     high, so it follows the cards, and the whole block follows the
     description (the screen sets both)."""
     rx, ry, rw, rh = rect
+    _subject[0] = race
     if not race.get("traits"):            # the Custom Race has none
         return None
     hfont = style.get_font(L.font_size(int(rnd.HEADING_FONT * fs_scale)))

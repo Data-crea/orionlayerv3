@@ -1,0 +1,7 @@
+{
+  "name": "Example, minimal",
+  "version": "1.0",
+  "author": "OrionLayer",
+  "description": "The smallest complete graphics mod: a blue badge replaces the Leaders icon of the HUD. Copy this folder, rename it, change the picture.",
+  "api": 1
+}

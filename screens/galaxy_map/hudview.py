@@ -44,6 +44,7 @@ from core.hud import art as hudart
 from core.hud import blocks as hud
 from core.hud import text as hudtext
 from screens.galaxy_map import boxdraw
+from screens.galaxy_map import hudcolour
 from screens.galaxy_map import sidebar as sb
 from screens.galaxy_map import terrpanel
 
@@ -200,8 +201,14 @@ def render_sidebar(screen, surface):
     rows = screen._data.get("sidebar_rows") or sb.DEFAULT_ROWS
     geometry = screen._sidebar_geometry(rows, set(hudart.ICONS))
     for key, (_text, icon) in geometry.items():
-        if icon is not None and key in hudart.ICONS:
-            _blit_icon(surface, key, pygame.Rect(*L.rect(icon)))
+        # HD EXTENSION `graphics_mods`: the row under the pointer shows its
+        # picture in colour (hudcolour); the stardate's is in the frame
+        hot = hudcolour.hot(screen, _row_rect(screen, key))
+        if key == "stardate":
+            hudcolour.piece(screen, surface, "sb:stardate", "sb:" + key, hot)
+        elif icon is not None and key in hudart.ICONS:
+            hudart.aim("sb:" + key, hot)
+            _blit_icon(surface, key, pygame.Rect(*L.rect(icon)), "sb:" + key)
     sb.render(surface, L, screen.style, geometry,
               screen._local, screen._data.get("labels", {}), rows,
               font_scales=screen._sidebar_font_scales(rows),
@@ -218,14 +225,27 @@ def render_sidebar(screen, surface):
               hstrings=boxdraw._texts(screen))
 
 
-def _blit_icon(surface, key, r):
-    """The HUD's icon for `key`, fitted into `r`, aspect kept."""
-    img = hudart.icon(key, r.h)
+def _row_rect(screen, key):
+    """A readout row's whole band as a window rect: the picture's own
+    compartment (the head's for the stardate), the panel's width."""
+    geo = geometry()
+    x, y, w, h = geo["head"]
+    if key != "stardate":
+        y0, y1 = geo["compartments"].get(key, (0, 0))
+        y, h = y0, y1 - y0
+    return picture_rect(screen, (x, y, w, h))
+
+
+def _blit_icon(surface, key, r, hot=None):
+    """The HUD's icon for `key`, fitted into `r`, aspect kept. `hot`: the
+    row's colour key (HD EXTENSION `graphics_mods`)."""
+    img = hudart.icon(key, r.h, hot)
     if img is None:
         return
     if img.get_width() > r.w:
         img = hudart.fit("icon_" + key,
-                         max(1, int(r.h * r.w / img.get_width())), r.w)
+                         max(1, int(r.h * r.w / img.get_width())), r.w,
+                         key=hot)
     surface.blit(img, (r.x + (r.w - img.get_width()) // 2,
                        r.y + (r.h - img.get_height()) // 2))
 
@@ -249,6 +269,10 @@ def render_nav(screen, surface):
             state = "hover"
         else:
             state = "normal"
+        # HD EXTENSION `graphics_mods`: the icon the picture holds turns to
+        # colour under the pointer, and back to grey when it leaves
+        hudcolour.piece(screen, surface, "nav:" + key, "nav:" + key,
+                        state != "normal")
         hud.picture_button(surface, rect, screen.layout.scale, state)
         _nav_word(screen, surface, spec, rect, state)
 

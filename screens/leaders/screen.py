@@ -234,6 +234,7 @@ class LeadersScreen(ScreenBase):
             if r is not None:
                 hud.panel(surface, r, self.app.layout.scale)
         slots = self._slots()
+        ldrpics.choose(self._lit())      # HD EXTENSION `graphics_mods`
         ldrdraw.draw_frame_boxes(surface, self, slots, art)
         ldrdraw.draw_empty(surface, self, slots)
         if view is not None and view.draws:

@@ -52,7 +52,10 @@ TABS = (("appearance", ("colours", "frame", "tone", "glass", "fill",
         ("gameplay", ("floor", "map_black", "monsters",
                       "ship_look")),
         ("graphics", ("frame_rate", "idle_rate", "painted", "livery")),
-        ("system", ("mods", "mod_files", "mod_open", "hotkeys", "language")),
+        # HD EXTENSION `graphics_mods`: the mod list (with the player's own
+        # folder in it, which the old "mods" On/Off row was) and its info
+        ("system", ("mod_choice", "mod_info", "mod_files", "mod_open",
+                    "hotkeys", "language")),
         # HD EXTENSION `turn_message_settings` (work order 384): no rows of
         # gmorion, its own list (`olmsg`)
         ("messages", ()))
@@ -84,6 +87,10 @@ PLATE_ASPECT = 4780 / 240
 PLATE_TEXT = (1600, 27, 3160, 190)
 
 
+#: Rows taller than one (the mod info: name line, description, count).
+ROW_WEIGHT = {"mod_info": 3}
+
+
 class Window:
     """What the window shows: the chosen tab and an open drop-down."""
 
@@ -101,6 +108,8 @@ def open_window(screen):
     from core import openfolder
     openfolder.forget()
     screen.orionlayer = Window()
+    from core import graphicsmods
+    graphicsmods.rescan()       # a folder put there meanwhile shows now
     log.info("game menu: OrionLayer settings opened")
 
 
@@ -184,10 +193,18 @@ def geometry(screen):
         out["preview"] = pygame.Rect(content.x, y, content.w, ph)
         y += ph + gap * 2
     names = rows_of(tab)
-    rh = min(int(row * 1.05), (content.bottom - y) // max(1, len(names)))
-    for i, name in enumerate(names):
-        out[name] = pygame.Rect(content.x, y + i * rh, content.w, rh - 1)
+    # HD EXTENSION `graphics_mods`: the info row is ROW_WEIGHT rows high
+    units = sum(ROW_WEIGHT.get(n, 1) for n in names)
+    rh = min(int(row * 1.05), (content.bottom - y) // max(1, units))
+    at = y
+    for name in names:
+        hh = rh * ROW_WEIGHT.get(name, 1)
+        out[name] = pygame.Rect(content.x, at, content.w, hh - 1)
+        at += hh
     _row_parts(out, names)
+    if "mod_info" in out:
+        from . import olmod
+        olmod.parts(screen, out)
     if tab == "messages":
         from . import olmsg
         olmsg.geometry(screen, out, y, row, gap)

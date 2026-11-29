@@ -1,5 +1,8 @@
 # Modding OrionLayer
 
+A whole set of pictures and colours that you pick in the settings window (a
+graphics mod) is described in `GRAPHICS_MODS.md`.
+
 ## The easy way: your mod folder (no programming)
 
 To change how OrionLayer

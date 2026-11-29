@@ -1,0 +1,331 @@
+{
+  "select_race": {
+    "heading": [
+      236,
+      236,
+      238
+    ],
+    "label": [
+      150,
+      150,
+      154
+    ],
+    "neutral": [
+      214,
+      214,
+      218
+    ],
+    "value": [
+      226,
+      226,
+      228
+    ],
+    "separator": [
+      96,
+      96,
+      100
+    ],
+    "border": [
+      96,
+      96,
+      100
+    ],
+    "subtitle": [
+      190,
+      190,
+      194
+    ],
+    "name_selected": [
+      255,
+      255,
+      255
+    ],
+    "gold": [
+      232,
+      232,
+      236
+    ]
+  },
+  "button": {
+    "text": [
+      214,
+      214,
+      218,
+      255
+    ],
+    "pressed_text": [
+      255,
+      255,
+      255
+    ]
+  },
+  "text": {
+    "primary": [
+      214,
+      214,
+      218,
+      255
+    ],
+    "title": [
+      236,
+      236,
+      238,
+      255
+    ]
+  },
+  "main_menu": {
+    "credit_role": [
+      232,
+      232,
+      236
+    ],
+    "credit_name": [
+      200,
+      200,
+      204
+    ],
+    "version": [
+      120,
+      120,
+      124
+    ],
+    "egg_glow": [
+      80,
+      160,
+      255
+    ]
+  },
+  "new_game": {
+    "category_title": [
+      190,
+      190,
+      194
+    ],
+    "value_label": [
+      236,
+      236,
+      238
+    ],
+    "toggle_label": [
+      190,
+      190,
+      194
+    ]
+  },
+  "custom_race": {
+    "panel_header": [
+      236,
+      236,
+      238
+    ],
+    "heading": [
+      236,
+      236,
+      238
+    ],
+    "label": [
+      150,
+      150,
+      154
+    ],
+    "neutral": [
+      214,
+      214,
+      218
+    ],
+    "cat_header": [
+      200,
+      200,
+      204
+    ],
+    "option_label": [
+      214,
+      214,
+      218
+    ],
+    "option_selected": [
+      255,
+      255,
+      255
+    ],
+    "box_border": [
+      96,
+      96,
+      100
+    ],
+    "scroll_thumb": [
+      120,
+      120,
+      124
+    ],
+    "desc_heading": [
+      236,
+      236,
+      238
+    ],
+    "desc_body": [
+      214,
+      214,
+      218
+    ],
+    "keyword": [
+      86,
+      224,
+      240
+    ],
+    "icon_outline": [
+      190,
+      190,
+      194
+    ]
+  },
+  "widgets": {
+    "input_border": [
+      96,
+      96,
+      100
+    ],
+    "input_text": [
+      236,
+      236,
+      238
+    ],
+    "input_caret": [
+      214,
+      214,
+      218
+    ]
+  },
+  "colony_summary": {
+    "nav_text": [
+      214,
+      214,
+      218
+    ],
+    "label": [
+      160,
+      160,
+      164
+    ],
+    "value": [
+      226,
+      226,
+      228
+    ],
+    "row_name": [
+      226,
+      226,
+      228
+    ],
+    "header_text": [
+      214,
+      214,
+      218
+    ],
+    "output_separator": [
+      70,
+      70,
+      74
+    ]
+  },
+  "planets": {
+    "control_text": [
+      214,
+      214,
+      218
+    ],
+    "heading_text": [
+      226,
+      226,
+      228
+    ]
+  },
+  "game_menu": {
+    "button_text": [
+      214,
+      214,
+      218
+    ],
+    "title": [
+      236,
+      236,
+      238
+    ],
+    "row_text": [
+      214,
+      214,
+      218
+    ],
+    "row_active": [
+      255,
+      255,
+      255
+    ],
+    "row_detail": [
+      170,
+      170,
+      174
+    ],
+    "option_text": [
+      214,
+      214,
+      218
+    ],
+    "message": [
+      214,
+      214,
+      218
+    ],
+    "orionlayer_divider": [
+      96,
+      96,
+      100
+    ],
+    "orionlayer_heading": [
+      200,
+      200,
+      204
+    ]
+  },
+  "fleets": {
+    "panel_heading": [
+      236,
+      236,
+      238
+    ]
+  },
+  "empire_identity": {
+    "header": [
+      236,
+      236,
+      238
+    ],
+    "empire_title": [
+      236,
+      236,
+      238
+    ],
+    "preview_label": [
+      190,
+      190,
+      194
+    ]
+  },
+  "galaxy_map": {
+    "nav_text": [
+      214,
+      214,
+      218
+    ],
+    "status": [
+      170,
+      170,
+      174
+    ],
+    "system_info_text": [
+      190,
+      190,
+      194
+    ]
+  }
+}
