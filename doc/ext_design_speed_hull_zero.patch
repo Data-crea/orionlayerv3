@@ -1,0 +1,124 @@
+OrionLayer open fix 135 — a design with hull_space 0 gets the minimum combat speed, not a division by zero
+=========================================================================================================
+
+orion2re on the branch `orionlayer`, after open fix 134. In src/game/design.cpp
+(`DESIGN::Current_Design_Base_Combat_Speed`) and a test in
+tests/unit/refit_cost_test.cpp. Not inside `#ifdef ORION2RE_EXT`: the division is
+the game's own, the Extension API only reached it.
+
+A native crash of 29 November 2026 (SIGFPE, FPE_INTDIV; stack
+Current_Design_Base_Combat_Speed <- Current_Design_Combat_Speed <-
+SerializeState <- ext::Tick <- MOX2::Screen_Control): `space_utilization =
+-space_product / design->hull_space` with hull_space 0. SerializeState writes the
+DSGN block whenever current_screen == SCREEN_DESIGN and MOX::design is not null.
+The build-queue screen's custom-design path (colbldg.cpp, return_to_build_popup_
+from_custom_design) sets current_screen = SCREEN_DESIGN with
+first_design_screen_call = 1 BEFORE Design_Screen has run
+Build_Initial_Design_Template, so a Tick in between sees a design that is not
+built (zeroed / stale: hull_space 0).
+
+The change: when hull_space is 0, return the minimum speed (the value the function
+has already computed, as uint8_t). Every other design is untouched. The other
+divisions on the DSGN path (Armor_Absorption, structure, weapon damage strings,
+Refit_Cost) divide by constants only.
+
+Unit test (test_refit_cost): the hull_space 0 case SIGFPEs without the change and
+passes with it; a table of ten hull/space pairs gives the same speeds before and
+after.
+
+Live proof: none (see doc/orion2re_open_fixes.md entry 135); the unit test only.
+
+diff --git a/src/game/design.cpp b/src/game/design.cpp
+index 3c623ae1..1e380e86 100755
+--- a/src/game/design.cpp
++++ b/src/game/design.cpp
+@@ -235,6 +235,10 @@ namespace DESIGN {
+         if (clamp_negative_space_product && space_product < 0) {
+             space_product = 0;
+         }
++        // OrionLayer, open fix 135. A current design whose hull_space is 0 (the design screen entered, its design not built yet; a cleared design) divided by zero (SIGFPE); it gets the minimum speed.
++        if (design->hull_space == 0) {
++            return (uint8_t)minimum_speed;
++        }
+         int64_t space_utilization = -space_product / design->hull_space;
+ 
+         int16_t speed_diff = (int16_t)speed_mod - (int16_t)Current_Design_Min_Combat_Speed(design);
+diff --git a/tests/unit/refit_cost_test.cpp b/tests/unit/refit_cost_test.cpp
+index 626a3d00..891318e8 100755
+--- a/tests/unit/refit_cost_test.cpp
++++ b/tests/unit/refit_cost_test.cpp
+@@ -285,4 +285,72 @@ DOCTEST_TEST_CASE_FIXTURE(s_refit_runtime, "refit minimum reduction is limited t
+     MOX::player[0].traits[TRAIT_CURRENT_GOVERNMENT] = saved_government;
+     COLCALC::government_bonuses[GOVERNMENT_DEMOCRACY].cost_reduction =
+         saved_reduction;
+-}
+\ No newline at end of file
++}
++
++// OrionLayer, open fix 135.
++// A current design whose hull_space is still 0 (the design screen is entered
++// but the design is not built yet, or a cleared design) must not divide by
++// zero in the combat speed; it gets the minimum speed.
++
++namespace {
++    struct s_speed_drive_scope {
++        s_tech_drive_data saved_drive = TECHDATA::drives[DRIVE_NUCLEAR_DRIVE];
++        s_tech_specials_data saved_pods = TECHDATA::specials[SPECIAL_BATTLE_PODS];
++        bool saved_bonus = DESIGN::battle_pods_speed_bonus;
++        uint8_t saved_min = DESIGN::minimum_combat_speed;
++
++        s_speed_drive_scope() {
++            TECHDATA::drives[DRIVE_NUCLEAR_DRIVE].combat_speed_min[SHIP_SIZE_SMALL] = 10;
++            TECHDATA::drives[DRIVE_NUCLEAR_DRIVE].combat_speed_max[SHIP_SIZE_SMALL] = 20;
++            DESIGN::battle_pods_speed_bonus = true;
++        }
++
++        ~s_speed_drive_scope() {
++            TECHDATA::drives[DRIVE_NUCLEAR_DRIVE] = saved_drive;
++            TECHDATA::specials[SPECIAL_BATTLE_PODS] = saved_pods;
++            DESIGN::battle_pods_speed_bonus = saved_bonus;
++            DESIGN::minimum_combat_speed = saved_min;
++        }
++    };
++}
++
++DOCTEST_TEST_CASE("combat speed of a design with hull_space 0 is the minimum speed, not a division by zero") {
++    s_speed_drive_scope scope;
++
++    s_current_design design = {};
++    design.ftl_type = DRIVE_NUCLEAR_DRIVE;
++    design.ship_size = SHIP_SIZE_SMALL;
++    design.hull_space = 0;
++
++    design.space_used = 0;
++    DOCTEST_CHECK(DESIGN::Current_Design_Base_Combat_Speed(&design) == 10);
++    design.space_used = 40;
++    DOCTEST_CHECK(DESIGN::Current_Design_Base_Combat_Speed(&design) == 10);
++    DOCTEST_CHECK(DESIGN::Current_Design_Combat_Speed(&design) == 10);
++
++    // the battle pods branch clamps the minimum the same way as before
++    DESIGN::battle_pods_speed_bonus = false;
++    DESIGN::minimum_combat_speed = 7;
++    DOCTEST_CHECK(DESIGN::Current_Design_Base_Combat_Speed(&design) == 7);
++}
++
++DOCTEST_TEST_CASE("combat speed table for a normal hull_space is unchanged") {
++    s_speed_drive_scope scope;
++
++    s_current_design design = {};
++    design.ftl_type = DRIVE_NUCLEAR_DRIVE;
++    design.ship_size = SHIP_SIZE_SMALL;
++
++    // {hull_space, space_used, expected}: 20 - (used * 100 / hull) * 10 / 100, floor 10
++    struct s_row { int32_t hull; int32_t used; uint8_t speed; };
++    const s_row rows[] = {
++        {100, 0, 20}, {100, 10, 19}, {100, 40, 16}, {100, 50, 15}, {100, 100, 10},
++        {100, 150, 10}, {37, 11, 18}, {250, 1, 20}, {1, 1, 10}, {1500, 700, 16}};
++    for (const s_row& r : rows) {
++        design.hull_space = r.hull;
++        design.space_used = r.used;
++        DOCTEST_CAPTURE(r.hull);
++        DOCTEST_CAPTURE(r.used);
++        DOCTEST_CHECK(DESIGN::Current_Design_Base_Combat_Speed(&design) == r.speed);
++    }
++}
