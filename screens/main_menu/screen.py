@@ -44,6 +44,12 @@ def parse_credits(text):
 # Skin-overridable colors (colors.json section "main_menu")
 COLOR_ROLE = palette.col("main_menu", "credit_role", (220, 180, 60))
 COLOR_NAME = palette.col("main_menu", "credit_name", (180, 210, 240))
+#: HD EXTENSION graphics_mods: a shadow under the credit lines, RGBA. Alpha 0
+#: (the default, in the default skin too) draws none; the monochrome mod sets
+#: one so the words read over the grey picture and the engine glow.
+COLOR_SHADOW = palette.col("main_menu", "credit_shadow", (0, 0, 0, 0))
+#: its offset in reference pixels, down and right, no blur
+SHADOW_OFFSET = 2
 
 # The original draws the version dimmer than the credits, and that
 # difference is deliberate: measured off a native screenshot, the
@@ -389,8 +395,12 @@ class MainMenuScreen(ScreenBase):
             # DEVIATION `credits_fade` (Data, 31 October 2026: "remove the
             # black background of the credits"): a line fades by its alpha,
             # not by darkening its colour toward black, and stands on no
-            # shadow (the work order 335 `credits_shadow` is gone): over the
-            # HD picture a darkened line was a black smear.
+            # shadow by default (the work order 335 `credits_shadow` is gone):
+            # over the HD picture a darkened line was a black smear. HD
+            # EXTENSION graphics_mods: a skin may set `credit_shadow` (RGBA,
+            # alpha 0 = none, the default); it is a hard copy of the line,
+            # offset SHADOW_OFFSET, with the line's fade multiplied into it
+            # the same way, so it is no bar behind the words.
             # The fade is multiplied into the line's own pixels, not set
             # as a surface alpha: on Data's window (1 Nov 2026) a surface
             # alpha left the faded lines as solid colour bars.
@@ -402,6 +412,15 @@ class MainMenuScreen(ScreenBase):
             if typ == "name":
                 x += self.CREDIT_INDENT
 
+            if len(COLOR_SHADOW) > 3 and COLOR_SHADOW[3] > 0:
+                sh = self.style.render_text(text, L.font_size(fs),
+                                            tuple(COLOR_SHADOW[:3]))
+                sh = sh.convert_alpha()
+                sh.fill((255, 255, 255,
+                         int(COLOR_SHADOW[3] * fade)),
+                        special_flags=pygame.BLEND_RGBA_MULT)
+                surface.blit(sh, L.pos(x + SHADOW_OFFSET,
+                                       ref_y + SHADOW_OFFSET))
             # Reference to window, in the content area as the logo
             surface.blit(text_surf, L.pos(x, ref_y))
 

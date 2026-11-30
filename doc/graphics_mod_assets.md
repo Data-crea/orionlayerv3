@@ -137,7 +137,7 @@ The number decides; the rest of the name is yours.
 - `button`: `text`, `pressed_text`
 - `text`: `primary`, `secondary`, `title`
 - `background`: one list of 4 numbers
-- `main_menu`: `egg_glow`, `credit_role`, `credit_name`, `version`
+- `main_menu`: `egg_glow`, `credit_role`, `credit_name`, `credit_shadow`, `version`
 - `new_game`: `category_title`, `value_label`, `toggle_label`
 - `select_race`: `heading`, `label`, `value`, `good`, `bad`, `neutral`, `flavor`, `highlight`, `keyword`, `description`, `subtitle`, `separator`, `border`, `name_selected`, `gold`
 - `custom_race`: `panel_header`, `heading`, `label`, `value`, `selected`, `unselected`, `pick_pos`, `pick_neg`, `neutral`, `dim`, `cat_header`, `option_label`, `option_selected`, `box_border`, `row_selected_bg`, `row_selected_border`, `check_mark`, `scroll_bg`, `scroll_thumb`, `desc_heading`, `desc_body`, `desc_hint`, `highlight`, `keyword`, `icon_outline`, `popup_text`
