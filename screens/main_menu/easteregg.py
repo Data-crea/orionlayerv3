@@ -28,7 +28,7 @@ import math
 import numpy as np
 import pygame
 
-from core import backgrounds, lang, palette
+from core import backgrounds, lang, palette, resources
 from core.hud import blocks as hud
 from core.hud.hover import pointer_state
 
@@ -306,9 +306,14 @@ class EasterEgg:
         """The star is a point of the menu's own picture: on the universal
         one, which stands in when that picture is missing or unreadable,
         there is no star to find, so there is no egg either."""
-        path = backgrounds.source_path("main_menu")
-        return bool(path) and path.replace("\\", "/").endswith(
-            backgrounds.DIR + "/main_menu.png")
+        # Asked of the resolver, not of the path's tail: a graphics mod
+        # that greys the picture serves it from the cache folder
+        # (core/artfilter.py), whose name says nothing, and the egg was
+        # switched off for the whole mod. The picture is the menu's own
+        # when the chain stopped at its own file, however that file is
+        # named on disk.
+        own = resources.res.resolve(f"{backgrounds.DIR}/main_menu.png")
+        return bool(own) and backgrounds.source_path("main_menu") == own
 
     def star_hit(self, mx, my, w, h):
         s = self.star_at(w, h)
