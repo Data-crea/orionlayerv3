@@ -121,6 +121,14 @@ def pick(screen, name, value):
             # the mod's grey pictures are made now, in another process, so
             # the restart has no pause (HD EXTENSION `graphics_mods`)
             graphicsmods.prewarm(value, graphicsmods.own_on(settings))
+        # HD EXTENSION `soft_reload`: the choice takes effect at once, in
+        # place (core.softreload); the loop ends after this frame, when the
+        # pictures are ready
+        if graphicsmods.pending(settings):
+            from . import gmorion as _gm
+            _gm.save(screen)
+            from core import softreload
+            softreload.request(screen.app)
         return
     settings.set(CHOICES[name][0], value)
     if name == "colours":

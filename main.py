@@ -26,7 +26,7 @@ from core import entrytiming
 from core import handover
 from core import helppopup
 from core import f12notice
-from core import colourstate, graphicsmods
+from core import colourstate, graphicsmods, softreload
 from core import overlays
 from core import pointergate
 from core.pointergate import coalesce_motion
@@ -140,6 +140,7 @@ class App:
         self._register_screens()
         self.dispatcher.switch_to("main_menu")
         self.editor = Editor(self)
+        self._come_back_after_reload()
 
         self.clock = pygame.time.Clock()
         self.running = True
@@ -239,6 +240,22 @@ class App:
             log.warning(f"Could not connect to orion2re at {host}:{port}")
             log.info("Running in standalone mode (no game data)")
 
+    def _come_back_after_reload(self):
+        """After a graphics-mod reload in place: the window size and the
+        screen the player was on (`core.softreload`). A start finds nothing."""
+        carry = softreload.take_carry()
+        if not carry:
+            return
+        try:
+            w, h = carry["size"]
+            if w and h and (w, h) != (self.win_w, self.win_h):
+                self._apply_resolution(w, h)
+            name = carry["screen"]
+            if name and name != "main_menu" and name in self.dispatcher.screens:
+                self.dispatcher.switch_to(name)
+        except Exception:
+            log.exception("graphics mod: could not return to the screen")
+
     def _register_screens(self):
         """Auto-discover screens in screens/ and active mods."""
         from core.screens_loader import register_all
@@ -252,12 +269,19 @@ class App:
             while self.running:
                 self._guard.frame(self)
                 self.clock.tick(self.frame_cap())
+                if softreload.due():        # HD EXTENSION `soft_reload`
+                    break
         finally:
             usersettings.save_at_exit(self.user_settings)
 
         if self._debug_input is not None:
             self._debug_input.close()
         self.client.disconnect()
+        if softreload.due():
+            # the window stays; the modules are dropped and the program
+            # starts again from them (`core.softreload.run_forever`)
+            softreload.finish()
+            return "reload"
         pygame.quit()
         sys.exit()
 
@@ -774,5 +798,6 @@ if __name__ == "__main__":
     if basepack.explain_missing():
         lastword.ended("no base pack")
         sys.exit(2)
-    app = App()
-    app.run()
+    # HD EXTENSION `soft_reload`: the program loop lives in core.softreload,
+    # which builds the App from fresh modules after a graphics-mod change
+    softreload.run_forever()

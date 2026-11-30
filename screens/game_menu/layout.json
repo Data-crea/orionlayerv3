@@ -299,8 +299,8 @@
         "": "OrionLayer default",
         "@own": "Own mod folder"
       },
-      "mod_restart": "Restart now",
-      "mod_restart_again": "Click again",
+      "mod_restart": "Apply now",
+      "mod_restart_again": "Applying ...",
       "mod_off": "\u2014",
       "livery_open": "Open",
       "mod_open": "Location",
@@ -585,7 +585,7 @@
     },
     "orionlayer.mod_info": {
       "title": "MOD DETAILS",
-      "body": "The chosen mod's name, version, author and description, and how many of its files are in use. After you change the choice, Restart now (click twice) restarts OrionLayer in place; the game keeps running."
+      "body": "The chosen mod's name, version, author and description, and how many of its files are in use. Changing the choice applies it at once: the pictures are made ready, then OrionLayer loads the mod in place, on the same screen; the game keeps running."
     },
     "orionlayer.mod_files": {
       "title": "MOD FILES",

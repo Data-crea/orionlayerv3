@@ -19,7 +19,7 @@ import time
 
 import pygame
 
-from core import graphicsmods, groupfit, modreload, textfit
+from core import graphicsmods, groupfit, textfit
 
 log = logging.getLogger("game_menu")
 
@@ -119,22 +119,14 @@ _state = {"armed": -10.0}
 
 
 def restart(screen, execv=None, quit_=None):
-    """The button: the first click arms, the second (within `CONFIRM_S`)
-    saves the settings and restarts in place. Returns True when it
-    restarted (only a stand-in `execv` ever returns)."""
+    """The button: applies the stored choice in place (`core.softreload`) —
+    one click, the window stays. It exists for a choice that waits, e.g. one
+    stored by hand; the drop-down applies at once. `execv`/`quit_` are the
+    old restart's parameters, kept so no caller changes."""
     from . import gmorion
-    now = time.monotonic()
-    if now - _state["armed"] > CONFIRM_S:
-        _state["armed"] = now
-        return False
-    _state["armed"] = -10.0
+    from core import softreload
     gmorion.save(screen)
-    log.info("game menu: graphics mod %r chosen — restarting in place",
+    log.info("game menu: graphics mod %r chosen — reloading in place",
              graphicsmods.resolve(gmorion._settings(screen))[0])
-    kwargs = {}
-    if execv is not None:
-        kwargs["execv"] = execv
-    if quit_ is not None:
-        kwargs["quit_"] = quit_
-    modreload.restart(screen.app, **kwargs)
+    softreload.request(screen.app)
     return True

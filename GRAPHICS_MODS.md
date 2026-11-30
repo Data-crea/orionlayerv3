@@ -29,7 +29,7 @@ example_minimal/
 The picture is circles and a polygon; no game artwork. To make your own:
 copy the folder **into your user directory's `graphics_mods` folder** (see
 "Where a mod lives"; not into the program's folder), rename the copy (the
-folder name is the mod's id), edit `mod.json`, replace the picture, restart
+folder name is the mod's id), edit `mod.json`, replace the picture, start
 OrionLayer, choose the mod (see "Switching a mod on and off").
 `icon_leaders` is the id of that HUD piece; every other piece is named the
 same way (`hud/<piece>.png`, the pieces are in the generated list).
@@ -136,11 +136,12 @@ Game Settings has the button **ORIONLAYER SETTINGS**; in its window, tab
 **SYSTEM**, the row **Graphics mod** lists "OrionLayer default", "Own mod
 folder" and every usable mod by its `name`; the details row shows name,
 version, author, description and, for the mod that was active at the start, how many files are in use. When you pick a mod, the program starts `tools/derive_prewarm.py` in
-another process that makes the mod's grey pictures at once (Monochrome: about
-seven seconds), so the restart has no pause; without it they are made when
-first needed. A change
-needs a restart: the window says "Restart to apply" and offers **Restart
-now** (click twice); the game keeps running. Only one mod is active. "OrionLayer
+another process that makes the mod's grey pictures (Monochrome: about
+seven seconds), then loads the mod **at once, without a restart**: the
+window stays, the program drops its modules and starts again from fresh ones in the same process
+(`core/softreload.py`), comes back to the same screen and window size, and the
+game keeps running. What is lost is what a start does not read from the
+settings files (an unsaved F3 layout). Only one mod is active. "OrionLayer
 default" is the program as shipped. The choice is stored as `user_mod_name`
 in `user_settings.json` (empty means the default). A stored id that is
 unknown or whose `mod.json` is broken gives the default and one log line.
@@ -296,4 +297,5 @@ Honestly, a graphics mod cannot change:
 - the pictures decoded from the game's own files (`.bin`): each picture can
   be replaced only by painting a PNG for every entry and frame;
 - the original game window (F12);
-- a switch while the game runs: every change waits for a restart.
+- the colours and pictures of a *running* module: a switch is a reload in
+  place, not a patch of the old modules (see "Switching a mod").
