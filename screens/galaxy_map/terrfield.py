@@ -50,6 +50,8 @@ Pure numpy and no pygame; `terrdraw` puts it on the screen.
 """
 import numpy as np
 
+from core.structs import star as star_struct
+
 #: The world's parsec: `GEO::Parsecs_Between_Stars_` divides the squared
 #: distance by 900 (geo.cpp:73-100; `distance.py`).
 PARSEC = 30.0
@@ -97,6 +99,10 @@ def empires(stars, players, player_num, omniscient, label_of,
     not enough: a visited star of an unmet owner has a name in the neutral
     colour and no known owner."""
     by_player = {}
+    # INVENTION `no_black_hole_territory`: a black hole cannot be settled,
+    # so it adds no reach; a border drawn round one says nothing true.
+    stars = [s for s in stars
+             if getattr(s, "spectral_class", None) != star_struct.CLASS_BLACK_HOLE]
     for s in stars:
         owner = s.owner
         if not (0 <= owner < len(players)):

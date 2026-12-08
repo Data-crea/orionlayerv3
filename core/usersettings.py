@@ -168,6 +168,9 @@ DEFAULTS = {
     # One hard border between two empires, no blended zone (a viewer's
     # wish, 20 November 2026, `terrfield`): on or off; off is the blend.
     "territory_hard": "off",
+    # Where the gas lies against the glass (`terrview.render_gas`): "off"
+    # behind the territory's colour, "on" in front of it.
+    "territory_nebula_front": "off",
     # The panel itself: shown or hidden (a key on the map), and where the
     # player dragged it, [x, y] in reference px; None is its box's place.
     "territory_panel_shown": "on",

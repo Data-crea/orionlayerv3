@@ -45,9 +45,11 @@ POS, SHOWN = "territory_panel_pos", "territory_panel_shown"
 DEFAULT_KEY = "h"
 KEYS = (("Show Territories", terrdraw.SHOW), ("Show Borders", terrdraw.BORDERS),
         ("Show Nebulae", terrdraw.NEBULAE),
-        ("Hard Borders", terrdraw.HARD))
+        ("Hard Borders", terrdraw.HARD),
+        ("Nebulae in Front", terrdraw.NEBULA_FRONT))
 _DEFAULT = {terrdraw.SHOW: "on", terrdraw.BORDERS: "on",
-            terrdraw.NEBULAE: "on", terrdraw.HARD: "off"}
+            terrdraw.NEBULAE: "on", terrdraw.HARD: "off",
+            terrdraw.NEBULA_FRONT: "off"}
 
 
 def _origin(screen):

@@ -60,6 +60,9 @@ def legend(screen):
 def render_gas(screen, surface, ctx):
     """The nebulas (switchable, tinted by their territory), then the
     glass and the borders over them — what `_render_map` draws first."""
+    front = terrdraw.is_on(screen.app, terrdraw.NEBULA_FRONT, "off")
+    if front:
+        render_under(screen, surface, ctx)
     if terrdraw.is_on(screen.app, terrdraw.NEBULAE):
         # HD EXTENSION `nebula_paint_area` (Data, 24 November 2026: the
         # nebula near Zin cut flat at the map's foot while the territory
@@ -73,7 +76,8 @@ def render_gas(screen, surface, ctx):
                            screen._data.get("nebula_forms", []),
                            tint=nebula_tint(screen, ctx))
         surface.set_clip(keep)
-    render_under(screen, surface, ctx)
+    if not front:
+        render_under(screen, surface, ctx)
 
 
 def area(view, scale):

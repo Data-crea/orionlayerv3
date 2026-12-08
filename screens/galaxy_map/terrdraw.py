@@ -34,6 +34,8 @@ SHOW, BORDERS, NEBULAE, OPACITY = ("territory_show", "territory_borders",
 #: One hard border between two empires instead of the blended zone (off:
 #: blended, the default; `terrfield` says what it changes).
 HARD = "territory_hard"
+#: HD EXTENSION `nebula_in_front`: the gas drawn over the glass, not under.
+NEBULA_FRONT = "territory_nebula_front"
 DEFAULT_OPACITY = 40
 
 #: How much of a nebula's own colour a full territory replaces.
@@ -52,7 +54,7 @@ PATTERNS = (None, (22, 9), (3, 8), (16, 7, 3, 7), (8, 8),
 def setting(app, key):
     us = getattr(app, "user_settings", None)
     if us is None:
-        return {SHOW: "on", BORDERS: "on", NEBULAE: "on", HARD: "off",
+        return {SHOW: "on", BORDERS: "on", NEBULAE: "on", HARD: "off", NEBULA_FRONT: "off",
                 OPACITY: DEFAULT_OPACITY}[key]
     return us.get(key)
 

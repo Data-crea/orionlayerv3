@@ -44,6 +44,7 @@ import pygame
 
 from core import frameslot
 from core import lang
+from core import palette
 from core.hud import blocks as hud
 from core.hud import shell
 from core.hud import system
@@ -66,6 +67,34 @@ FLASH_MS = 6 * 55
 #: The words' size and the columns' margin inside the panel, reference px
 #: (the shell's layout scales them).
 REF_FONT, REF_PAD = 30, 28
+
+
+def rank_colour(n):
+    """The skin's colour of rank `n` (1-3), or None: HD EXTENSION
+    `rank_colours` (Data's work order of 30 November 2026). A skin with
+    colors.json [hall_of_fame] `tinted` true (the monochrome mod) names
+    them `rank1`..`rank3`: gold, silver, bronze; otherwise nothing changes. Tied to
+    the PLACE, never to a name or an entry."""
+    if not 1 <= n <= 3:
+        return None
+    return skin_colour("rank%d" % n)
+
+
+def skin_colour(key):
+    """[hall_of_fame] `title` / `title_fill` of the skin, or None."""
+    sec = palette.section("hall_of_fame")
+    v = sec.get(key) if sec.get("tinted") else None
+    return tuple(int(c) for c in v[:3]) if v else None
+
+
+def row_outline(surface, rect, colour, scale):
+    """A thin line in the rank's colour round a whole row, softly
+    translucent: the place is marked, the row's dark ground stays."""
+    w = max(1, int(round(1.6 * scale)))
+    layer = pygame.Surface(rect.size, pygame.SRCALPHA)
+    pygame.draw.rect(layer, (*colour, 170), layer.get_rect(), w,
+                     border_radius=max(2, int(3 * scale)))
+    surface.blit(layer, rect.topleft)
 
 
 def exit_field(fields):
@@ -170,18 +199,19 @@ class HallOfFameScreen(ScreenBase):
                     flash_on:
                 hud.panel(surface, pygame.Rect(inner.x, y, inner.w, row_h),
                           s, lit=True, dense=True)
+            rank_col = rank_colour(n) or gold
             if top:
                 # HD EXTENSION ui_polish: ranks 1-3 wear a thin accent bar
                 # and the brighter value colour, and a size step larger.
                 # LOOK EXCEPTION marking: the top ranks' thin accent bar
-                pygame.draw.rect(surface, gold[:3], pygame.Rect(
+                pygame.draw.rect(surface, rank_col[:3], pygame.Rect(
                     inner.x - int(REF_PAD * s) // 2, y + 4, max(3, int(4 * s)),
                     row_h - 8))
             rsize = int(size * 1.1) if top else size
             rank = self.style.render_text(str(n), rsize, (
-                gold[:3] if top else label[:3]))
+                rank_col[:3] if top else label[:3]))
             hudtext.blit(surface, rank, column_rect(TABLE_X0, 157, y),
-                         align="right")
+                         align="right", ink=False)
             values = {"name": row["name"], "race": row["race"],
                       "difficulty": row["difficulty_word"],
                       "score": str(row["score"])}
@@ -194,7 +224,8 @@ class HallOfFameScreen(ScreenBase):
                     fs = msize if key == "score" else size
                     t = self.style.render_text(
                         values[key], int(fs * 1.08) if top else fs,
-                        gold[:3] if (top and key == "score")
+                        rank_col[:3] if (top and (key == "score"
+                                                  or rank_colour(n)))
                         else ink[:3])
                 if t.get_width() > r.w + int(40 * s) and align == "left":
                     # the original fits race and difficulty to their
@@ -202,7 +233,9 @@ class HallOfFameScreen(ScreenBase):
                     # into the gap and no further
                     t = t.subsurface(pygame.Rect(0, 0, r.w + int(40 * s),
                                                  t.get_height()))
-                hudtext.blit(surface, t, r, align=align)
+                # by the line box, not by the ink: a word with a descender
+                # ("Ripping_Fang", "Easy") sat higher than its neighbours
+                hudtext.blit(surface, t, r, align=align, ink=False)
             y += row_h
         self.render_shell(surface)
 
@@ -235,10 +268,18 @@ class HallOfFameScreen(ScreenBase):
         label = system.colour("text_secondary")
         tx0, ty0, tx1, ty1 = spec["title"]
         tr = at(tx0, tx1, ty0, ty1)
-        hud.panel(surface, tr, self.ref_layout.scale, dense=True)
+        # HD EXTENSION `rank_colours`: a skin may give the title box a flat,
+        # neutral ground (`title_fill`) and the title its own colour
+        # (`title`); the glass panel and the secondary text stay the default
+        fill = skin_colour("title_fill")
+        if fill:
+            # LOOK EXCEPTION marking: the skin's own flat, neutral ground of the title box
+            pygame.draw.rect(surface, fill, tr)
+        else:
+            hud.panel(surface, tr, self.ref_layout.scale, dense=True)
         hudtext.blit(surface, self.style.render_text(
-            self.words("title"), max(10, int(tr.h * 0.5)), label[:3]), tr,
-            align="center")
+            self.words("title"), max(10, int(tr.h * 0.5)),
+            (skin_colour("title") or label)[:3]), tr, align="center")
         flash_on = (int(time.monotonic() * 1000) // FLASH_MS) % 2 == 0
         pad = int(spec.get("pad", 12) * box.w / pw)
         for n, (row, (y0, y1)) in enumerate(zip(rows, spec["rows"]), 1):
@@ -251,9 +292,16 @@ class HallOfFameScreen(ScreenBase):
                     flash_on:
                 hud.panel(surface, field, self.ref_layout.scale, lit=True,
                           dense=True)
+            rank_col = rank_colour(n)
+            if rank_col:
+                whole = at(spec["rank"][0], spec["columns"][-1][2], y0, y1)
+                row_outline(surface, whole.inflate(-int(10 * box.w / pw),
+                                                   -int(12 * box.h / ph)),
+                            rank_col, self.ref_layout.scale)
             hudtext.blit(surface, self.style.render_text(
-                str(n), size, label[:3]),
-                at(spec["rank"][0], spec["rank"][1], y0, y1), align="center")
+                str(n), size, (rank_col or label)[:3]),
+                at(spec["rank"][0], spec["rank"][1], y0, y1), align="center",
+                ink=False)
             values = {"name": row["name"], "race": row["race"],
                       "difficulty": row["difficulty_word"],
                       "score": str(row["score"])}
@@ -265,10 +313,11 @@ class HallOfFameScreen(ScreenBase):
                 with lang.verbatim():
                     t = self.style.render_text(
                         values[key], msize if key == "score" else size,
-                        ink[:3])
+                        (rank_col or ink)[:3])
                 if t.get_width() > r.w and align == "left":
                     t = t.subsurface(pygame.Rect(0, 0, r.w, t.get_height()))
-                hudtext.blit(surface, t, r, align=align)
+                # by the line box (see the panel path): one baseline a row
+                hudtext.blit(surface, t, r, align=align, ink=False)
         return True
 
     # ── input: the one way out ─────────────────────────────────────────

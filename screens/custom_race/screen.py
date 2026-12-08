@@ -563,8 +563,45 @@ class CustomRaceScreen(ScreenBase):
         surface.blit(h_surf, (hx + (hw - h_surf.get_width()) // 2,
                                hy + (hh - h_surf.get_height()) // 2))
 
+    #: The original's help records for the trait texts (HELP.LBX order,
+    #: checked against help_en.json): the nine categories, the specials in
+    #: traits.json order, the four governments.
+    _HELP_CATEGORY0, _HELP_SPECIAL0, _HELP_GOVERNMENT0 = 443, 452, 474
+
+    def _help_id(self, entry):
+        """The original's help record of the shown entry, or None."""
+        for n, cat in enumerate(self._categories):
+            if entry is cat:
+                return self._HELP_CATEGORY0 + n if n < 9 else None
+            for m, opt in enumerate(cat.get("options", [])):
+                if opt.get("description") and \
+                        opt.get("label") == entry.get("name"):
+                    return self._HELP_GOVERNMENT0 + m
+        for n, spec in enumerate(self._specials):
+            if entry is spec:
+                return self._HELP_SPECIAL0 + n
+        return None
+
+    def _german_entry(self, entry):
+        """The entry with the German text of the player's own GER_HELP
+        (extracted `help_de.json`, nothing shipped): the English text in
+        traits.json stays the fallback when the install has no German."""
+        import re
+        from core import lang
+        if lang.current() != "de" or not entry:
+            return entry
+        help_id = self._help_id(entry)
+        got = self.helptext.entry(help_id) if help_id else None
+        if not got or not got[1]:
+            return entry
+        body = got[1].replace("\x08", "").replace("­", "")
+        body = re.sub(r"^Kosten \([^)]*\):\s*", "", body)
+        body = re.sub(r"\n\s*\^\s*\t?", "\n- ", body).replace("\t", "")
+        body = re.sub(r" {2,}", " ", body)
+        return {"name": lang.tr(entry.get("name", "")), "description": body}
+
     def _active_entry(self):
-        return self._active
+        return self._german_entry(self._active)
 
     # ── Input ─────────────────────────────────────────────
 

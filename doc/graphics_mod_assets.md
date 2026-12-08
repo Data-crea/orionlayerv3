@@ -151,6 +151,7 @@ The number decides; the rest of the name is yours.
 - `banner_hd`: `red`, `yellow`, `green`, `silver`, `blue`, `brown`, `purple`, `orange`
 - `player_presets`: `rule`, `deuteranopia_min_delta_e`, `okabe_ito`
 - `fleets`: `panel_text`, `panel_title`, `panel_heading`, `panel_rule`, `panel_divider`, `panel_tab_fill`, `slot_fill`, `slot_edge`, `scroll_track`, `scroll_thumb`, `scroll_arrow`, `panel_paragraph`, `label`, `label_dim`, `relocation_line`, `radio_on`, `cell_selected`, `cell_hover`, `box_panel`, `box_edge`
+- `hall_of_fame`: `tinted`, `rank1`, `rank2`, `rank3`, `title`, `title_fill`
 
 ### style.json: groups
 

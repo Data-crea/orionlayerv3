@@ -43,7 +43,7 @@ log = logging.getLogger("artfilter")
 
 #: Bump when the grey formula or the file format changes: it is part of
 #: every cache name, so old derived files are simply never asked for.
-RULE_VERSION = 1
+RULE_VERSION = 3   # 2: PNG text chunks carried over; 3: tint regions as written
 
 #: Integer Rec.709 weights (sum 10000: white stays 255 exactly).
 _WR, _WG, _WB = 2126, 7152, 722
@@ -119,7 +119,7 @@ def _parse_keep(raw):
                        "ignored", str(g)[:60])
             continue
         good = []
-        for b in bands[:8]:
+        for b in bands[:16]:
             try:
                 if isinstance(b, dict) and "gamma" in b:
                     # a tone entry, not a band: lifts the grey's shadows
@@ -302,7 +302,12 @@ def _write_grey(src, dst, keep=()):
     alpha = pygame.surfarray.array_alpha(rgba)
     out = pygame.Surface((w, h), pygame.SRCALPHA, 32)
     ra = pygame.surfarray.pixels3d(out)
-    ra[:] = derive_array(rgb, keep)
+    # surfarray is (x, y); `derive_array` takes image rows and columns, so
+    # a tint's region (shares of x and y) lands where it was written. Until
+    # work order 439 the two were read crosswise; the main menu's region in
+    # monochrome/mod.json was swapped with this fix, so its picture is the
+    # same pixel for pixel
+    ra[:] = derive_array(rgb.transpose(1, 0, 2), keep).transpose(1, 0, 2)
     del ra
     aa = pygame.surfarray.pixels_alpha(out)
     aa[:] = alpha
@@ -310,6 +315,7 @@ def _write_grey(src, dst, keep=()):
     tmp = dst + ".%d.%d.tmp.png" % (os.getpid(), threading.get_ident())
     try:
         pygame.image.save(out, tmp)
+        _carry_text(src, tmp)
         os.replace(tmp, dst)
     finally:
         if os.path.exists(tmp):             # a failed save leaves no half file
@@ -317,6 +323,30 @@ def _write_grey(src, dst, keep=()):
                 os.remove(tmp)
             except OSError:
                 pass
+
+
+def _carry_text(src, tmp):
+    """The source PNG's text chunks onto the grey copy. A painted frame
+    names its layout in one (`frameslot.CHUNK`); without it the grey frame
+    was refused as "no layout hash" and the screen drew no picture at all
+    (the Hall of Fame under the monochrome mod, 30 November 2026)."""
+    try:
+        from PIL import PngImagePlugin
+        # PngImageFile, not Image.open: only the text chunks are read, and
+        # the picture-load inventory (006d) counts the latter
+        with PngImagePlugin.PngImageFile(src) as im:
+            text = dict(getattr(im, "text", None) or {})
+        if not text:
+            return
+        info = PngImagePlugin.PngInfo()
+        for k, v in text.items():
+            info.add_text(k, v)
+        with PngImagePlugin.PngImageFile(tmp) as im:
+            im.load()
+            im.save(tmp, "PNG", pnginfo=info)
+    except Exception as e:                  # the grey picture stays as it is
+        _warn_once("text:" + str(src), "artfilter: text chunks of %s not "
+                   "carried (%s)", src, e)
 
 
 def cache_dir():
