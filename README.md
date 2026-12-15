@@ -24,11 +24,13 @@ so the game stays playable.
 > **OrionLayer runs on Linux only.** Windows (and macOS) are not supported:
 > OrionLayer does not start on Windows yet.
 
-> **News (27 November 2026).** OrionLayer now runs on orion2re v2.0.2, the
-> 30th-anniversary release. The move has passed automated live tests (new
-> game, turns, battles, Maximum galaxy) but has **not been play-tested yet**.
-> Until the end of February updates will come more slowly because of other
-> projects; development continues.
+> **News (15 December 2026).** OrionLayer now runs on orion2re v2.0.3. The
+> move has passed automated live tests (new game, turns, battles, every HD
+> screen against the new engine) but has **not been play-tested yet**. Known
+> engine problem in v2.0.3 itself: loading a save that carries damaged ship
+> builds from the main menu can crash the engine. Until the end of February
+> updates will come more slowly because of other projects; development
+> continues.
 
 You can start it, load or begin a game and play through the HD screens,
 but expect missing pieces, screens that still fall back to the original,
@@ -64,7 +66,7 @@ stops at start without one) and your own copy of Master of Orion 2.
   `libsdl2-dev`); on such a system use an older Python if you have one.
 - **The engine**: the orion2re fork
   [Data-crea/orion2re](https://github.com/Data-crea/orion2re), branch
-  `orionlayer`, based on orion2re v2.0.2. That branch carries every engine
+  `orionlayer`, based on orion2re v2.0.3. That branch carries every engine
   change OrionLayer needs, and setup checks that they are all there; how
   the two talk is described in the fork's
   [docs/extension-api.md](https://github.com/Data-crea/orion2re/blob/orionlayer/docs/extension-api.md).
