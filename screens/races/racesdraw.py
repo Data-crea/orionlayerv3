@@ -674,7 +674,7 @@ def draw_bonuses(surface, screen, bonuses, art):
         # `Squeeze_Centered_Print_(x, y, text, w)`: centred in [x, x + w].
         at = nd.point(layout, x + w // 2, y)
         with lang.verbatim():           # the engine's word (WO 408)
-            nd.blit_text(surface, screen.style, f"{label}{value}%", at[0],
+            nd.blit_text(surface, screen.style, f"{label}{'+' if value >= 0 else ''}{value}", at[0],
                          at[1], nd.rect(layout, (0, 0, w, 0)).w,
                          nd.font_px(layout, "status"), ink(art, "normal"),
                          "center")

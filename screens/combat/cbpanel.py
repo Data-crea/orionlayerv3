@@ -137,7 +137,9 @@ def row_field(fields, k):
 
 def row_mode(active, exhausted, computer=False, hover_bit=None):
     """The original's `display_color_mode` for one weapon row
-    (cmbtdrw1.cpp:2784-2835). `hover_bit` is None with no unit or missile
+    (cmbtdrw1.cpp:2784-2835). Since orion2re v2.0.3 the `exhausted` colour
+    belongs to the count alone; the label takes the mode without it
+    (cmbtdrw1_hud.cpp:307-343). `hover_bit` is None with no unit or missile
     under the pointer, else whether this slot can hit it."""
     if computer:
         mode = ON
@@ -591,8 +593,9 @@ class Panel:
             # original's hidden field has no picture); its state is the
             # colour of its words, `row_colours`
             hud.small_button(surface, r, scale, "normal")
-            mode = row_mode(state, exhausted, computer, None if hover
-                            is None else bool(hover >> k & 1))
+            bit = None if hover is None else bool(hover >> k & 1)
+            mode = row_mode(state, False, computer, bit)
+            count_mode = row_mode(state, exhausted, computer, bit)
             # TRANSCRIPTION `row_columns` (work order 210 B4): the count
             # right-aligned at x 127 and the name from x 131 of the list's
             # 114..263 (`Print_Integer_Right_(127, …)`, `Print_(131, …)`,
@@ -601,7 +604,7 @@ class Panel:
             col = r.x + int(r.w * COUNT_RIGHT)
             name_x = r.x + int(r.w * NAME_LEFT)
             hudtext.blit(surface, style.render_text(
-                str(count), row_px, row_ink(mode)),
+                str(count), row_px, row_ink(count_mode)),
                 pygame.Rect(r.x, r.y, col - r.x, r.h), align="right")
             hudtext.blit(surface, style.render_text(
                 label, row_px, row_ink(mode)),

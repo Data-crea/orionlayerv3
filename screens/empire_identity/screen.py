@@ -402,6 +402,10 @@ class EmpireIdentityScreen(ScreenBase):
     def handle_key(self, key):
         if key == pygame.K_ESCAPE:
             self._cancel()
+        elif pygame.K_1 <= key < pygame.K_1 + len(self._colors):
+            # TRANSCRIPTION (v2.0.3 racesel.cpp:848): "1".."8" pick the
+            # banner tile of that place
+            self._color = self._colors[key - pygame.K_1]
         # Nothing is forwarded to orion2re by a key: the engine's three
         # dialogs are fed by the injection chain on ACCEPT (work order 188).
 

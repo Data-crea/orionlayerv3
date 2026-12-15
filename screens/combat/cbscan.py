@@ -210,7 +210,10 @@ def ftl_speed(unit, traits_of):
     speed, and only for an owner 0-7 the galaxy's own rule, Get_FTL_Speed
     (the trans-dimensional bonus). A monster or Antaran with a drive keeps
     the warp speed — Get_FTL_Speed's 1 for a non-player is never asked
-    (audit 25, work order 305). `traits_of` (player) -> traits or None."""
+    (audit 25, work order 305). OMISSION `phase_shifter_speed` (work order
+    445): v2.0.3 multiplies the travel speed by a mod's Phase Shifter value
+    (`SHIPMOVE::Effective_FTL_Speed`, default 1/1); HD does not, state
+    `engine.v2_0_3`. `traits_of` (player) -> traits or None."""
     drive = int(unit["ftl_type"])
     if drive <= 0 or int(unit["ship_idx"]) < 0:
         return 0
@@ -526,7 +529,8 @@ def build(unit, words, ship_rec=None, leaders_raw=None, players=None,
         attack=int(unit["tac_val_attack"]),
         defense=int(unit["tac_val_defense"]),
         evasion=int(unit["tac_val_evade"]),
-        crew=crew_word(words, unit["crew_quality"]) if owner <= 9 else None,
+        # no rank for the Guardian (9), v2.0.3 cmbtdrw1.cpp:2916
+        crew=crew_word(words, unit["crew_quality"]) if 0 <= owner < 9 else None,
         crew_quality=int(unit["crew_quality"]),
         experience=int(ship_rec.crew_experience) if ship_rec is not None
         else None,

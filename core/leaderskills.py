@@ -20,7 +20,8 @@ from core.structs import leader as leader_struct
 #: `s_skill_data.skill_type` (mox.h:5-14): who can have the skill.
 GENERAL, SHIP_SPECIAL, COLONY_SPECIAL = 0, 1, 2
 
-#: `MOX::_skill_data[54]`, mox.cpp:667-722:
+#: `MOX::_skill_data[54]`, mox.cpp:667-722 (the formats: orion2re v2.0.3,
+#: `skill_data[54]` mox.cpp:669, which moved "%" from 44/45/48/49 to 34/35):
 #: (skill_id, skill_mask, skill_type, strength, level_up, cost, format).
 #: Skills come in pairs — even id the plain one, odd id the starred one
 #: — and the ICON is chosen by `id / 2` (officer.cpp:3776, :3812).
@@ -59,8 +60,8 @@ SKILLS = (
     (31, 0x200, 1, 10, 3, 2, "+%d"),
     (32, 0x400, 0, 20, 1, 2, "+%d"),
     (33, 0x800, 0, 30, 1, 4, "+%d"),
-    (34, 0x400, 1, 50, 1, 3, "+%d"),
-    (35, 0x800, 1, 75, 1, 6, "+%d"),
+    (34, 0x400, 1, 50, 1, 3, "+%d%%"),
+    (35, 0x800, 1, 75, 1, 6, "+%d%%"),
     (36, 0x1000, 0, 50, 1, 2, "+%d"),
     (37, 0x2000, 0, 75, 1, 4, "+%d"),
     (38, 0x1000, 2, 100, 1, 3, "+%d%%"),
@@ -69,12 +70,12 @@ SKILLS = (
     (41, 0x2000, 1, 30, 1, 2, "+%d"),
     (42, 0x4000, 2, 50, 1, 4, "+%d%%"),
     (43, 0x8000, 2, 75, 1, 8, "+%d%%"),
-    (44, 0x4000, 0, 20, 1, 3, "+%d%%"),
-    (45, 0x8000, 0, 30, 1, 6, "+%d%%"),
+    (44, 0x4000, 0, 20, 1, 3, "+%d"),
+    (45, 0x8000, 0, 30, 1, 6, "+%d"),
     (46, 0x10000, 2, 20, 1, 2, "+%d"),
     (47, 0x20000, 2, 30, 1, 4, "+%d"),
-    (48, 0x10000, 0, 20, 1, 2, "+%d%%"),
-    (49, 0x20000, 0, 30, 1, 4, "+%d%%"),
+    (48, 0x10000, 0, 20, 1, 2, "+%d"),
+    (49, 0x20000, 0, 30, 1, 4, "+%d"),
     (50, 0x40000, 0, 100, 1, 2, "+%d%%"),
     (51, 0x80000, 0, 150, 1, 4, "+%d%%"),
     (52, 0x4000, 1, 50, 1, 3, "+%d"),

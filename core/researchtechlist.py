@@ -215,8 +215,17 @@ def group_list(tech_fields, tech_applications, current_field, group,
                 status = 1
             if status >= 1:
                 apps, statuses = [], []
+                # TRANSCRIPTION (v2.0.3 tech.cpp:1058-1075): an unlocked
+                # hyper-advanced field offers its one application even when
+                # that application's own flag says unavailable
+                hyper = (field >= researchlist.FIELD_HYPER_FIRST
+                         and status in (2, STATUS_CURRENT))
+                if hyper:
+                    slots = (researchlist.hyper_application(field),)
                 for app in slots:
                     app_status = tech_applications[app]
+                    if hyper and app_status == 0:
+                        app_status = 1
                     if app_status < 1:
                         continue
                     if status == STATUS_CURRENT:
