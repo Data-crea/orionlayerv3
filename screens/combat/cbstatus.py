@@ -651,6 +651,14 @@ def draw(surface, rect, status, art, colour, unit, monster, picture, style,
     if big is None:
         big = status._scaled[("box", rings_b is not None, out.size)] = \
             cbart.display_format(pygame.transform.scale(box, out.size))
+    from core import frameslot          # ASTRA: black is see-through, so the
+    if frameslot.active("combat"):       # console's glass shows in the box
+        ck = status._scaled.get(("ck", id(big), out.size))
+        if ck is None:
+            ck = big.copy()
+            ck.set_colorkey((0, 0, 0))
+            status._scaled[("ck", id(big), out.size)] = ck
+        big = ck
     surface.blit(big, out)
     clip = surface.get_clip()
     x0, y0 = at(AT[0] - BOX.x, AT[1] - BOX.y)

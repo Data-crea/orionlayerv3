@@ -644,10 +644,13 @@ class CombatInput:
                 self._send("face", *cell)
 
     def handle_left_release(self, screen_x, screen_y):
+        if self._logwin.release():           # the log's scroll thumb let go
+            return
         if not self._tail:
             self._pops.release(self._state, self.app.client)
 
     def handle_left_cancel(self):
+        self._logwin.release()
         self._pops.cancel()
 
     def handle_right_cancel(self):
@@ -660,6 +663,8 @@ class CombatInput:
 
     def handle_mouse_motion(self, screen_x, screen_y):
         self._pointer = (screen_x, screen_y)    # the rows' hover (`_hover`)
+        if self._logwin.motion(screen_x, screen_y):   # the log's thumb held
+            return super().handle_mouse_motion(screen_x, screen_y)
         self._pops.motion(screen_x)
         if self._press is not None and self._cam is not None:
             (x0, y0), (lx, ly), moved, owner = self._press

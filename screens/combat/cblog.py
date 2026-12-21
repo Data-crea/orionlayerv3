@@ -60,6 +60,7 @@ class BattleLog:
 
     def reset(self, serial=None):
         self.serial, self.lines, self._seen = serial, [], set()
+        self._chance = {}
 
     def add(self, events, combat, weapon_name, special_name=None):
         """The snapshot's events not seen yet; `combat` names the units.
@@ -74,8 +75,16 @@ class BattleLog:
             if key in self._seen:
                 continue
             self._seen.add(key)
+            if ev.get("kind") == "hit_chance":      # open fix 96: the next shot's
+                self._chance[(ev.get("source"), ev.get("target"),    # chance
+                              ev.get("weapon"))] = ev.get("chance")
+                continue
             line = describe(ev, units, turn, weapon_name, special_name)
             if line is not None:
+                if line["kind"] == "beam_shot":
+                    line["chance"] = self._chance.pop(
+                        (ev.get("source"), ev.get("target"),
+                         ev.get("weapon")), None)
                 self.lines.append(line)
 
     def totals(self):
@@ -144,6 +153,14 @@ def describe(ev, units, turn, weapon_name, special_name=None):
             0x32: "captured", 0x31: "destroyed"}.get(
                 ev.get("result"), "repelled")
         return line
+    if k == "raid":
+        # the raid's own event (CEV_RAID): marines sent against the target;
+        # `damage` is what the raid did
+        line["src"], line["src_owner"] = _unit(units, ev.get("attacker"))
+        line["tgt"], line["tgt_owner"] = _unit(units, ev.get("target"))
+        line["what"] = "raid"
+        line["damage"] = max(0, int(ev.get("damage", 0) or 0))
+        return line
     if k in ("special", "bomb"):
         if k == "special" and (ev.get("weapon") == CONVERTER or
                                ev.get("at_missile")):
@@ -172,6 +189,15 @@ class LogWindow:
         self.open, self.first, self.rect = False, None, None
         self.close_rect = None
         self._rows = 1
+        #: ASTRA EXTENSION: the filter chips (`cblogastra`) and their state
+        self.filters = {"shots": True, "boarding": True, "losses": True,
+                        "special": True, "chance": True}
+        self.chips = {}
+        self.chance_col = False       # `cblogastra` turns it on while it draws
+        #: the scroll bar's track and arrows (set by the draw), the drag, and
+        #: the rows' count and last first row, which the track maps onto
+        self.bar, self.arrows, self.drag = None, (), False
+        self.total, self.last_first = 1, 0
         #: work order 324 (UNVERIFIED live): `body` and the cell pictures
         #: are kept; `draw` ran both for every visible cell every frame.
         self._body_key, self._body_rows = None, None
@@ -182,7 +208,8 @@ class LogWindow:
         colours changed — the lines are appended and never edited, and a
         new battle's log is a reset list with another length or serial."""
         key = (log, log.serial, len(log.lines), id(log.lines),
-               tuple(sorted((colours or {}).items())))
+               tuple(sorted((colours or {}).items())),
+               tuple(sorted(self.filters.items())), self.chance_col)
         seen = self._body_key
         if seen is None or seen[0] is not key[0] or seen[1:] != key[1:]:
             self._body_rows = self.body(log, colours)
@@ -223,24 +250,58 @@ class LogWindow:
             return False
         if self.close_rect is not None and self.close_rect.collidepoint(x, y):
             self.open = False
+        for key, chip in self.chips.items():
+            if chip.collidepoint(x, y):
+                self.filters[key] = not self.filters.get(key, True)
+                self.first = None
+        for rect, direction in zip(self.arrows, (1, -1)):
+            if rect.collidepoint(x, y):
+                self.wheel(direction)
+        if self.bar is not None and self.bar.collidepoint(x, y):
+            self.drag = True                    # the thumb follows the pointer
+            self._drag_to(y)
         return True
+
+    def _drag_to(self, y):
+        """The first row for a pointer at `y` on the track: the thumb's middle
+        under the pointer."""
+        if self.bar is None or self.bar.h <= 0:
+            return
+        shown = max(1, self._rows)
+        want = (y - self.bar.y) / float(self.bar.h) * self.total - shown / 2.0
+        self.first = max(0, min(int(round(want)), self.last_first))
+
+    def motion(self, x, y):
+        """True while the thumb is held."""
+        if not self.drag:
+            return False
+        self._drag_to(y)
+        return True
+
+    def release(self):
+        was, self.drag = self.drag, False
+        return was
 
     def body(self, log, colours):
         """[(cells, colour of each)] — the summary, then the lines."""
         rows = [([("SUMMARY", HEAD)], "head"),
-                ([("", DIM), ("Unit", DIM), ("", DIM), ("", DIM),
+                ([("", DIM), ("Unit", DIM), ("Status", DIM), ("", DIM),
                   ("Shields", DIM), ("Damage", DIM)], "cols")]
         for unit, owner, sh, dmg, lost in log.totals():
             rows.append(([("", TEXT), (unit, owner_rgb(owner, colours)),
                           ("destroyed" if lost else "", LOSS),
                           ("", TEXT), (str(sh) if sh else "-", SHIELDS),
-                          (str(dmg) if dmg else "-", DAMAGE)], "row"))
+                          (str(dmg) if dmg else "-", DAMAGE)],
+                         "row_loss" if lost else "row"))
         rows.append(([("EVENTS", HEAD)], "head"))
         rows.append(([("Turn", DIM), ("Attacker", DIM), ("Weapon", DIM),
-                      ("Target", DIM), ("Shields", DIM), ("Damage", DIM)],
-                     "cols"))
+                      ("Target", DIM),
+                      *([("Hit chance", DIM)] if self.chance_col else []),
+                      ("Shields", DIM), ("Damage", DIM)], "cols"))
         turn = object()
         for ln in log.lines:
+            if not self._wanted(ln):
+                continue
             shown_turn = str(ln["turn"]) if ln["turn"] != turn else ""
             turn = ln["turn"]
             note = ln["note"]
@@ -253,14 +314,40 @@ class LogWindow:
                 last = [(str(ln["shields"]) if ln["shields"] else "-",
                          SHIELDS),
                         (str(ln["damage"]) if ln["damage"] else "-", DAMAGE)]
+            chance = []
+            if self.chance_col:        # ASTRA EXTENSION: the "Hit chance" column
+                c = ln.get("chance")
+                chance = [(f"{c} %" if c is not None else "-",
+                           TEXT if c is not None else DIM)]
             rows.append(([(shown_turn, DIM),
                           (ln["src"] or "", owner_rgb(ln["src_owner"],
                                                       colours)),
                           (ln["what"], TEXT),
                           (ln["tgt"] or "", owner_rgb(ln["tgt_owner"],
                                                       colours)),
-                          *last], "row"))
+                          *chance, *last],
+                         "row_loss" if note in ("destroyed", "captured")
+                         else "row"))
         return rows
+
+    def _wanted(self, ln):
+        """ASTRA EXTENSION: the filter chips. A line is shown when one of
+        its kinds is on (a kind the chips do not know is always shown)."""
+        k, note = ln["kind"], ln["note"]
+        kinds = set()
+        if k in HITS:
+            kinds.add("shots")
+        elif k in ("capture", "raid"):
+            kinds.add("boarding")
+        elif k in ("special", "bomb"):
+            kinds.add("special")
+        elif k not in ("destroy", "retreat"):
+            return True
+        if k in ("destroy", "retreat") or (
+                note in ("destroyed", "captured") and k not in (
+                    "capture", "raid")):       # boarding lines: their chip only
+            kinds.add("losses")
+        return any(self.filters.get(x, True) for x in kinds)
 
     def draw(self, surface, style, scale, field, log, colours):
         """The window, centred in the field `field` (window px)."""
@@ -268,9 +355,17 @@ class LogWindow:
             return
         f = pygame.Rect(field)
         w, h = int(f.w * 0.72), int(f.h * 0.82)
+        from core import popupkit              # ASTRA EXTENSION: Astra's pieces
+        astra = popupkit.log_kit()
+        if astra:
+            from . import cblogastra
+            h = min(int(f.h * 0.9), cblogastra.height_for(w))
         self.rect = r = pygame.Rect(f.centerx - w // 2,
                                     f.centery - h // 2, w, h)
         hud.popup(surface, r, scale)
+        if astra and popupkit.armed():
+            return cblogastra.draw(self, surface, style, scale, r, log,
+                                   colours)
         pad = max(6, int(14 * scale))
         size = max(12, int(17 * scale))
         line_h = int(size * 1.55)
@@ -288,6 +383,8 @@ class LogWindow:
         rows = self._body(log, colours)
         self._rows = visible = max(1, lr.h // line_h)
         last_first = max(0, len(rows) - visible)
+        self.bar = pygame.Rect(lr.right + pad, lr.y, bar_w, lr.h)
+        self.arrows, self.total, self.last_first = (), len(rows), last_first
         if self.first is None:                  # opened: the newest lines
             self.first = last_first
         self.first = min(self.first, last_first)

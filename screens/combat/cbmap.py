@@ -210,7 +210,13 @@ def draw(surface, rect, combat, ordnance, cam, art, colours, planet,
     palette.update(ramps(art, combat, colours))
     # LOOK EXCEPTION picture: the overview map's space
     surface.fill((0, 0, 0), rect)
-    bg = background(art, rect.size)
+    from core import frameslot          # ASTRA: under the console, its glass
+    if frameslot.active("combat"):
+        from . import cbconsole
+        cbconsole.glass(surface, rect, "map")
+        bg = None
+    else:
+        bg = background(art, rect.size)
     if bg is not None:
         surface.blit(bg, rect.topleft)
     k = rect.w / NATIVE_W

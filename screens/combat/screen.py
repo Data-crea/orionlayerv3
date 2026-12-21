@@ -463,8 +463,10 @@ class CombatScreen(CombatInput, ScreenBase):
                        self._play.planet, clock, self.layout.scale)
         self._opts.draw(surface, self.style, self.layout.scale, self._state,
                         band, self._panel.buttons)
-        self._pops.draw(surface, self.style, self.layout.scale, self._state,
-                        c, self._scan)
+        self._astra_pops = (surface, self.style, self.layout.scale, c)
+        if not self._scan_over_frame():
+            self._pops.draw(surface, self.style, self.layout.scale,
+                            self._state, c, self._scan)
         self._logwin.draw(surface, self.style, self.layout.scale, area,
                           self._log, self._play.colours)
         self.render_help(surface)               # `cbhelp`, work order 200
@@ -473,6 +475,17 @@ class CombatScreen(CombatInput, ScreenBase):
         # reachable cell, the HD pointer elsewhere — each frame, as the
         # cells change with every move
         self._update_pointer(unit, win_h, clock)
+
+    def _scan_over_frame(self):
+        """ASTRA EXTENSION: the ship scan stands above Astra's battle frame
+        (the frame's steel bar would cover its lower boxes)."""
+        from core import popupkit
+        return bool(popupkit.log_kit() and self._pops.showing(self._state))
+
+    def render_over_frame(self, surface):
+        if self._scan_over_frame() and getattr(self, "_astra_pops", None):
+            _s, style, scale, c = self._astra_pops
+            self._pops.draw(surface, style, scale, self._state, c, self._scan)
 
     def exit(self):
         self._move_ptr.clear()          # the HD pointer back off the battle

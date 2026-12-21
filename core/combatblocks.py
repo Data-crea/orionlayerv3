@@ -288,6 +288,11 @@ EVENTS = {
     # its four hits — the numbers the original shows over the target
     # (cmbtspec.cpp:1060-1084), named as every other hit's pair
     25: ("converter_hit", ("source", "target", "past_shields", "absorbed")),
+    # open fix 96: the percent chance a beam volley's shots hit, from the
+    # engine's own hit chance and range modifier (cmbtfire.cpp), sent just
+    # before the shots' CEV_BEAM_SHOT events
+    26: ("hit_chance", ("source", "target", "weapon", "chance", "range",
+                        "shots", "at_missile")),
 }
 #: MSG_COMBAT_COMMAND's ops (ext_api.h, `CombatCommandOp`), open fix 58.
 COMMANDS = {"move": 1, "fire": 2, "fire_missile": 3, "face": 4,

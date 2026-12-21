@@ -75,7 +75,8 @@ from core.hud import style as hudstyle
 from core.hud import system
 from core.hud import text as hudtext
 from core import groupfit, textfit
-from . import cbart, cbmap, cbstatus, cbtarget, cbtext
+from core import frameslot
+from . import cbart, cbconsole, cbmap, cbstatus, cbtarget, cbtext
 
 TABS = (("weapons", "WEAPONS"), ("specials", "SPECIALS"))
 BUTTONS = (("auto", "AUTO", ord("A")), ("scan", "SCAN", ord("S")),
@@ -371,6 +372,8 @@ class Panel:
         left = wins["status"]
         head = pygame.Rect(left.x + ins, left.y + ins, left.w - 2 * ins,
                            size + ins // 2)
+        if frameslot.active("combat"):
+            cbconsole.head(surface, head)
         hudtext.blit(surface, style.render_text(
             unit["name"], cbtext.px("panel_title", scale),
             system.colour("text_primary")), head, align="center")
@@ -413,6 +416,10 @@ class Panel:
         # fill and glass (decisions 93, 94), the shell's gap and inset
         for key in ("status", "weapons", "buttons", "systems", "map"):
             hud.panel(surface, wins[key], scale, dense=True)
+        if frameslot.active("combat"):     # ASTRA: the console's glass
+            for key in ("status", "weapons", "buttons", "systems", "map"):
+                cbconsole.glass(surface, wins[key].inflate(-2 * ins, -2 * ins),
+                                "map" if key == "map" else "screen")
         # Data (work order 258): the weapons, buttons and systems windows
         # on the status box's own star picture (COMBAT.LBX 0x2D), tiled at
         # the box's scale inside the window's inset
@@ -421,7 +428,7 @@ class Panel:
         stars = cbstatus.stars_tile(getattr(self, "_art", None),
                                     cbstatus.fit(self.status_room(
                                         surface.get_size(), scale)))
-        if stars is not None:
+        if stars is not None and not frameslot.active("combat"):
             for key in ("weapons", "buttons", "systems"):
                 cbstatus.tile(surface, wins[key].inflate(-2 * ins, -2 * ins),
                               stars)
@@ -471,6 +478,8 @@ class Panel:
                  (75, word("remaining", "Remaining"), unit["movement_left"]))
         sysw = wins["systems"].inflate(-2 * ins, -2 * ins)
         title = pygame.Rect(sysw.x, sysw.y, sysw.w, size + ins // 2)
+        if frameslot.active("combat"):
+            cbconsole.head(surface, title)
         top = sysw.y + size + ins
         if target is not None and not specials:
             # the unit or missile under the pointer (`cbtarget`, work
@@ -534,6 +543,11 @@ class Panel:
         for n, (key, word) in enumerate(TABS):
             r = pygame.Rect(mid.x + n * (mid.w // 2), mid.y, mid.w // 2 - 4,
                             tab_h)
+            if frameslot.active("combat"):          # ASTRA: the console's tabs
+                cbconsole.tab(surface, r, word,
+                              (key == "specials") == bool(specials))
+                self.tabs[key] = r
+                continue
             hud.small_button(surface, r, scale, "active" if
                              (key == "specials") == bool(specials) else
                              "normal")
@@ -627,7 +641,9 @@ class Panel:
                                                "scan": "scan"}.get(key) or \
                 key == "log" and self.log_open else \
                 "normal" if key in live or hotkey is None else "disabled"
-            if key == "done" and state == "normal":
+            if frameslot.active("combat"):      # ASTRA: the console's caps
+                cbconsole.draw_cap(surface, r, state, word, key)
+            elif key == "done" and state == "normal":
                 # HD EXTENSION `ui_r3`: DONE ends the unit's turn — the
                 # battle's one main action — and wears the lit edge of the
                 # primary button (chamfered like its siblings); the other

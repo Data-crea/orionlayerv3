@@ -82,6 +82,9 @@ STRIP, SELECTED = (31, 37, 41), (47, 48, 38)
 #: round its title only: its column heads share the title's line (the
 #: mockup's tab; "#" stands at 176), reference px
 STRIP_H, WEAPONS_TAB = 38, 190
+#: ASTRA EXTENSION: a title strip of Astra's glass sits lower and has an
+#: ornament at each end — the words in its line move by these (ref px)
+HEAD_DY, HEAD_DX = [0], [0]
 #: The facing at which a unit's nose points up the screen, so the shield
 #: ring's Front stands at its nose: 0 is nose right, 4 nose up, 12 nose
 #: down (`cbart.stored_facing`; rendered, work order 296 — 12 had stood
@@ -286,6 +289,10 @@ class _Pen:
         (Data, work order 299, P8 of 298): the HUD sizes a button's word
         by its height (9-10 device px at 1280 x 720 against the floor's
         12); the word, its colour and its centring stay the HUD's."""
+        from core import popupkit          # ASTRA EXTENSION: Astra's cap + word
+        if popupkit.armed() and popupkit.small_cap(
+                self.surface, rect, "normal", word, None):
+            return
         hud.small_button(self.surface, rect, self.scale, "normal")
         size = max(hudtext.size_for(self.style, "button", rect.h),
                    self.px(FLOOR))
@@ -390,6 +397,14 @@ class View:
         hud.popup(surface, R(*WINDOW), scale, fill=GROUND)
         for key, box in BOXES.items():
             r = R(*box)
+            from core import popupkit      # ASTRA EXTENSION: Astra's glass + head
+            if popupkit.armed() and popupkit.glass(surface, r):
+                popupkit.head_strip(surface, pygame.Rect(
+                    r.x + int(10 * k * 2), r.y + int(6 * k),
+                    r.w - int(20 * k * 2), max(9, int(STRIP_H * k))))
+                self.astra_titles = True
+                HEAD_DY[0], HEAD_DX[0] = 5, 24
+                continue
             with (hud.blue() if key == "specials" else _NONE):
                 hud.panel(surface, r, scale, dense=True, fill=BODY)
                 title_strip(surface, r, scale, k, key == "weapons")
@@ -406,7 +421,9 @@ class View:
             # HD EXTENSION `ui_r3`: every box title the same role and
             # colour (SPECIAL SYSTEMS had its own blue, which read as a
             # hover highlight); its frame keeps the blue glow
-            text(TITLES[key], (r.x + px(14), r.y + px(9)),
+            text(TITLES[key], (r.x + px(40 if getattr(
+                self, "astra_titles", False) else 14), r.y + px(
+                14 if getattr(self, "astra_titles", False) else 9)),
                  F("panel_title"), head)
 
 
@@ -570,20 +587,20 @@ class View:
         r = R(*BOXES["shields"])
         # the generator and its state in the title's line, the upgrades
         # and a damper field under it (work order 297, ACGIFT)
-        hx = r.right - px(16)
+        hx = r.right - px(16 + HEAD_DX[0])
         if m.shield_system is not None:
             cur, most = m.shield_system
             st = cbscan.part_state(cur, most)
-            vr = text(f"{cur} / {most}", (hx, r.y + px(10)), F("table"), ink(st),
+            vr = text(f"{cur} / {most}", (hx, r.y + px(10 + HEAD_DY[0])), F("table"), ink(st),
                       "topright")
             mx = marker(vr.x - px(6), vr.centery, st)
-            text(m.shield_name or "Shield", (mx - px(10), r.y + px(10)),
+            text(m.shield_name or "Shield", (mx - px(10), r.y + px(10 + HEAD_DY[0])),
                  F("table"), label, "topright")
         elif m.damper is not None:
             name, st = m.damper
-            vr = text(st, (hx, r.y + px(10)), F("table"), STATE_RGB[st],
+            vr = text(st, (hx, r.y + px(10 + HEAD_DY[0])), F("table"), STATE_RGB[st],
                       "topright")
-            text(name, (vr.x - px(10), r.y + px(10)), F("table"), label,
+            text(name, (vr.x - px(10), r.y + px(10 + HEAD_DY[0])), F("table"), label,
                  "topright")
         elif m.shield_name:
             text(m.shield_name, (hx, r.y + px(10)), F("table"), label, "topright")
@@ -822,12 +839,13 @@ class View:
         r = R(*BOXES["weapons"])
         cols = WEAPON_COLUMNS
         for name, x, _w in cols:
-            text(name, (r.x + px(x), r.y + px(10)), F("table_header"), label)
+            text(name, (r.x + px(x), r.y + px(10 + HEAD_DY[0])), F("table_header"),
+                 label)
         rows = m.weapons
-        room = r.h - px(40)
+        room = r.h - px(40 + 3 * HEAD_DY[0])
         step = max(px(FLOOR + 2), min(px(ROW), room // max(1, len(rows))))
         size = max(FLOOR, min(F("table"), int(step / k * 0.85)))
-        y = r.y + px(38)
+        y = r.y + px(38 + 3 * HEAD_DY[0])
         for n, wr in enumerate(rows):
             rgb = STATE_RGB[wr["state"]] if wr["state"] != cbscan.OK \
                 else value
