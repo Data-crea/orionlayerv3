@@ -35,7 +35,50 @@ TREE = "screens/{screen}/assets/frame.png"
 
 #: screen -> why its frame is not drawn (the last refusal).
 REFUSED = {}
+#: screen -> whether its frame was drawn on the last frame (ASTRA: the
+#: battle's console buttons draw only under a frame).
+LIVE = {}
+
+
+def active(screen):
+    return bool(LIVE.get(screen))
+
+
+def mod_has_frames(res):
+    """Whether the active mod carries any painted frame (ASTRA EXTENSION:
+    then a window that is not 16:9 is letterboxed, `main`). Asked on a
+    resize only, never per frame."""
+    try:
+        from core.config import SCREENS_DIR
+        names = [n for n in os.listdir(SCREENS_DIR)
+                 if not n.startswith(("_", "."))]
+    except OSError:
+        return False
+    return any(res.resolve(TREE.format(screen=n)) for n in names)
 _cache = {}
+
+
+#: Screens whose geometry is code, not boxes.json (ASTRA EXTENSION, 20 Dec
+#: 2026: the battle). Their frame slot hashes the rectangles the code
+#: places at 3840x2160, so a moved window still retires a painted frame.
+CODE_SCREENS = ("combat",)
+
+
+def code_rects(screen):
+    """[[name, [x, y, w, h]], ...] of a code-laid screen at 3840x2160, or
+    None. The battle: the panel's band, its five windows and the field."""
+    if screen != "combat":
+        return None
+    from core.layout import Layout
+    from screens.combat.cbpanel import Panel as CombatPanel
+    scale = Layout(*SIZE).scale
+    band = CombatPanel.area(*SIZE)
+    rows = [["band", list(band)],
+            ["field", [0, 0, SIZE[0], band.y]]]
+    for key, r in CombatPanel.windows(SIZE, scale).items():
+        rows.append([key, list(r)])
+    rows.sort(key=lambda row: str(row[0]))
+    return rows
 
 
 def layout_hash(res, screen):
@@ -44,6 +87,12 @@ def layout_hash(res, screen):
     screen without boxes.json (its geometry is code — no frame slot)."""
     from core.box import load_boxes
     from core.layout import Layout
+    if screen in CODE_SCREENS:
+        rows = code_rects(screen)
+        if rows is None:
+            return None
+        blob = json.dumps(rows, separators=(",", ":")).encode()
+        return hashlib.sha1(blob).hexdigest()[:12]
     path = res.screen_file(screen, "boxes.json")
     if not path:
         return None
@@ -126,6 +175,7 @@ def frame_for(res, screen, win_w, win_h):
 def draw(surface, res, screen):
     """Lay the screen's frame over `surface` where it fits."""
     img = frame_for(res, screen, *surface.get_size())
+    LIVE[screen] = img is not None
     if img is not None:
         surface.blit(img, (0, 0))
     return img is not None

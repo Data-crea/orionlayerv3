@@ -654,8 +654,20 @@ class App:
             self.dispatcher.render(self.surface)
             # A mod's painted frame over the screen, where it fits (work
             # order 197 E; HD EXTENSION, `core.frameslot`).
-            frameslot.draw(self.surface, self.res,
-                           self.dispatcher.active_name)
+            framed = frameslot.draw(self.surface, self.res,
+                                    self.dispatcher.active_name)
+            ov = self.dispatcher.overlay      # ASTRA EXTENSION: an overlay (a picker,
+            if framed and ov is not None and \
+                    getattr(ov, "OVERLAY_DIM", 1) == 0:     # a box) stands above the
+                ov.render(self.surface)       # parent's frame, not under its bars
+            over = getattr(self.dispatcher.screens.get(
+                self.dispatcher.active_name), "render_over_frame", None)
+            if over is not None:            # (ASTRA EXTENSION: over the frame)
+                over(self.surface)
+            hover_help = getattr(self.dispatcher.screens.get(
+                self.dispatcher.active_name), "render_help_over_frame", None)
+            if hover_help is not None:
+                hover_help(self.surface)
             textsize.render(self)
             self._surface_hd = True
         else:
@@ -724,7 +736,35 @@ class App:
         """Window resized."""
         min_w = self.settings.get("window", {}).get("min_width", 1280)
         min_h = self.settings.get("window", {}).get("min_height", 720)
-        self._apply_resolution(max(new_w, min_w), max(new_h, min_h))
+        w, h = max(new_w, min_w), max(new_h, min_h)
+        if not self._fullscreen:
+            if abs(w / h - 16 / 9) > 16 / 9 * 0.01 and \
+                    frameslot.mod_has_frames(self.res):
+                self._apply_letterbox(w, h)
+                return
+            if self._fs_surface is not None:      # back to a 16:9 window
+                self._fs_surface = None
+                self._fs_offset = None
+                mouse_input.set_offset(None)
+        self._apply_resolution(w, h)
+
+    def _apply_letterbox(self, w, h):
+        """ASTRA EXTENSION: a mod with painted frames draws at 16:9 only. In a
+        window of another shape the screen is drawn on a 16:9 surface and
+        centred with black bars — the way fullscreen already does it (`_fs_*`,
+        `mouse_input.set_offset`) — instead of falling back to the frameless
+        look."""
+        disp = displaytools.set_mode(w, h, pygame.RESIZABLE)
+        gw, gh = disp.get_size()
+        cw = min(gw, gh * 16 // 9)
+        ch = cw * 9 // 16
+        self._fs_surface = disp
+        self.win_w, self.win_h = cw, ch
+        self.surface = fsurface.content_surface(cw, ch)
+        self._fs_offset = ((gw - cw) // 2, (gh - ch) // 2)
+        mouse_input.set_offset(self._fs_offset)
+        self._after_resolution_change()
+        self._resize.expect((w, h), (gw, gh))
 
     def _toggle_fullscreen(self):
         """F11: toggle fullscreen with black bars at current F7 resolution."""

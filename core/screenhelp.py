@@ -239,6 +239,17 @@ class HelpMixin:
         return holder.surface(self.app.res, self.app.win_w,
                               self.app.win_h)
 
+    def render_help_over_frame(self, surface):
+        """ASTRA EXTENSION: the help popup above the painted frame."""
+        if not getattr(self, "_help_deferred", False):
+            return
+        self._help_deferred = False
+        self._help_over = True
+        try:
+            self.render_help(surface)
+        finally:
+            self._help_over = False
+
     def render_help(self, surface):
         """Draw the popup, if open. Call LAST in a screen's render.
 
@@ -248,6 +259,11 @@ class HelpMixin:
         gives no clue whether a font scale fits, and this one sizes
         itself from its content.
         """
+        from core import frameslot          # ASTRA EXTENSION: the painted frame is
+        if not getattr(self, "_help_over", False) and frameslot.active(
+                getattr(self, "SCREEN_NAME", "")):     # drawn AFTER the screen and
+            self._help_deferred = True                 # would cover the box:
+            return                                     # `render_help_over_frame`
         was_open = self.help.visible
         if not was_open:
             editor = getattr(self.app, "editor", None)

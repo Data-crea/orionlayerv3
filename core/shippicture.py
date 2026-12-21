@@ -217,6 +217,8 @@ def _make(colour, n, size, liv, choice):
     if pic is None:
         pic = cbpulse.own(art, "cmbtshp", colour * 45 + n, 0, AT_REST,
                           False, False)
+    if pic is None:        # ASTRA EXTENSION: the colour's own painted frame, as painted
+        pic = art._painted("cmbtshp", colour * 45 + n, AT_REST)
     if pic is None:
         return None
     pic = pic.subsurface(pic.get_bounding_rect(min_alpha=8))

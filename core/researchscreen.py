@@ -483,9 +483,12 @@ class ResearchPanelScreen(ResearchPopupsMixin, ScreenBase):
         # lit EDGE — a panel with no fill, so the panel's own content
         # stays visible — and not the nine-slice cut from the Fleets
         # artwork (`researchframe`, removed by work order 190).
-        hud.panel(surface, pygame.Rect(*nativeview.window_rect(
-            self.geom.panel_rect, self.layout)), self.layout.scale,
-            lit=True, filled=False)
+        from core import popupkit          # ASTRA EXTENSION: Astra's frame
+        _rect = pygame.Rect(*nativeview.window_rect(
+            self.geom.panel_rect, self.layout))
+        if not (popupkit.active() and popupkit.frame(surface, _rect)):
+            hud.panel(surface, _rect, self.layout.scale,
+                      lit=True, filled=False)
 
     def cost_text(self, entry):
         """The "N RP" string for one entry, as the original builds it.

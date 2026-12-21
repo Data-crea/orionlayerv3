@@ -532,6 +532,9 @@ def draw(surface, style, c):
     bottom = panel.bottom - pad - bh - pad
     y = panel.y + pad
     if title:
+        from core import popupkit          # ASTRA EXTENSION: Astra's title bar
+        popupkit.title_bar(surface, panel,
+                           title.get_rect(midtop=(panel.centerx, y)))
         surface.blit(title, title.get_rect(midtop=(panel.centerx, y)))
         y += title.get_height() + pad // 2
     if art is not None:              # above the message, as the original

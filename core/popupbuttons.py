@@ -50,10 +50,15 @@ def draw(surface, style, items, s, size=None):
     size = size or row_size(style, [(lab, r) for r, lab, _st, _p in items],
                             s)
     for rect, label, state, primary in items:
-        hud.slant_button(surface, rect, s, state, "", style_renderer=None,
-                         primary=primary and state != "disabled")
-        colour = system.colour("disabled" if state == "disabled"
-                               else "text_primary")
-        groupfit.draw(surface, style, lang.tr(label.upper()), inner(rect, s),
+        from core import popupkit          # ASTRA EXTENSION: Astra's caps
+        ink = popupkit.cap(surface, rect, state, primary, len(items)) \
+            if popupkit.active() else None
+        if ink is None:
+            hud.slant_button(surface, rect, s, state, "", style_renderer=None,
+                             primary=primary and state != "disabled")
+        colour = ink or system.colour("disabled" if state == "disabled"
+                                      else "text_primary")
+        groupfit.draw(surface, style, lang.tr(label.upper()),
+                      rect.inflate(-int(rect.w * 0.16), 0) if ink else inner(rect, s),
                       size, colour)
     return size

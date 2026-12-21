@@ -317,6 +317,9 @@ def draw(surface, style, labels, box):
     hud.popup(surface, panel, s)
     y = panel.y + pad
     if title:
+        from core import popupkit          # ASTRA EXTENSION: Astra's title bar
+        popupkit.title_bar(surface, panel,
+                           title.get_rect(midtop=(panel.centerx, y)))
         surface.blit(title, title.get_rect(midtop=(panel.centerx, y)))
         y += title.get_height() + pad // 2
     col = pygame.Rect(0, 0, int(inner * 0.72), 1)

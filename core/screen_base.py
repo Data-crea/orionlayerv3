@@ -268,7 +268,13 @@ class ScreenBase(HelpMixin):
         if not self.draws_this_frame():
             return
         self._render_background(surface)
+        glassy = self.ASTRA_BOXES_GLASS and self.ASTRA_AUTO \
+            and self._astra_frame()
         for box in self.boxes:
+            if glassy and box.screen_rect is not None:
+                from core import shellconsole      # ASTRA EXTENSION: glass, the
+                shellconsole.glass(surface, pygame.Rect(box.screen_rect))
+                continue                           # frame has the edge
             box.render(surface, self.ref_layout, self.style)
         if self.USE_FRAME:
             self._render_frame(surface)
@@ -280,7 +286,28 @@ class ScreenBase(HelpMixin):
         """The screen's shell (title plate and buttons), when it wears one.
         A screen that draws its own `render` calls this before its help."""
         if self.shell is not None:
+            if self.ASTRA_AUTO and self._astra_frame():
+                return          # the painted frame has the plate and the buttons
             self.shell.render(surface, self.ref_layout, self.style)
+
+    #: ASTRA EXTENSION: a shell screen that simply lets Astra's frame replace
+    #: the shell's plate and buttons (title and caps drawn over the frame by
+    #: `core.shellconsole`); screens with their own drawing set it False.
+    ASTRA_AUTO = False
+    ASTRA_GLASS = True      # glass under every region (False: the picture shows)
+    ASTRA_BOXES_GLASS = False   # every box is glass under the frame (no old box art)
+
+    def _astra_frame(self):
+        from core import frameslot
+        return frameslot.active(self.SCREEN_NAME)
+
+    def render_over_frame(self, surface):
+        if self.ASTRA_AUTO and self._astra_frame():
+            from core import shellconsole
+            if self.shell is not None:
+                shellconsole.shell_over_frame(self, surface)
+            else:
+                shellconsole.over_frame(self, surface)
 
     def shell_click(self, screen_x, screen_y):
         """The key of the shell button under the click, or None; the shell
@@ -486,6 +513,13 @@ class ScreenBase(HelpMixin):
         """The background slot's picture, or the dark placeholder."""
         backgrounds.draw(surface, self.SCREEN_NAME,
                          first=self.background_first())
+        if self.ASTRA_AUTO and self.ASTRA_GLASS and self._astra_frame():
+            # ASTRA EXTENSION: the dark glass the frame's openings show
+            from core import shellconsole
+            for reg in self.REGIONS or ():
+                rect = self.box_screen_rect(reg[0])
+                if rect is not None:
+                    shellconsole.glass(surface, rect)
 
     # --- Box helpers ---
 

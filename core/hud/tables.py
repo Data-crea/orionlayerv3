@@ -82,6 +82,10 @@ def scrollbar(surface, rect, scale, first=0, visible=1, total=1):
     """A scroll track and its thumb; the thumb covers visible/total of
     the track, starting at first/total, and is `scrollbar.width_frac`
     of the column wide, centred."""
+    from core import popupkit              # ASTRA EXTENSION: Astra's bar
+    if popupkit.armed() and popupkit.scrollbar(
+            surface, pygame.Rect(rect), first, visible, total):
+        return
     st = hudstyle.get()
     r = pygame.Rect(rect)
     tw = max(2, int(r.w * st.get("scrollbar.width_frac")))

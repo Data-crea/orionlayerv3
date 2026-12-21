@@ -125,6 +125,21 @@ SLOTS = ("screens/*/assets/frame.png",
 #: are PLANET_CLIMATE's (`colonyplanets.NAMES`, orion2_consts.h:362-374) —
 #: so a misspelt one is said, not silently unused.
 PLANET_PICTURE_DIR = "screens/colony_summary/assets/planet_pictures/"
+# ASTRA EXTENSION: Astra's main-menu caps (screens/main_menu/menuconsole.py)
+SLOTS += tuple(f"assets/shared/menu_astra/menu_taste_{n}.png" for n in (
+    "normal", "zeiger", "gedrueckt", "gesperrt"))
+# ASTRA EXTENSION: Astra's popup contents (core/popupkit.py)
+SLOTS += tuple(f"assets/shared/popupinhalt_astra/{n}.png" for n in (
+    "feld", "feld_kopf", "zelle_normal", "zelle_zeiger", "zelle_gewaehlt", "zelle_leer", "scroll_spur", "scroll_schieber", "scroll_oben", "scroll_unten", "scroll_oben_zeiger", "scroll_unten_zeiger", "klein_taste_normal", "klein_taste_zeiger", "klein_taste_gedrueckt", "klein_taste_gesperrt", "klein_taste_hell", "symbole_close", "symbole_all", "symbole_cancel"))
+# ASTRA EXTENSION: Astra's battle log pieces (core/popupkit.py `log_piece`)
+SLOTS += tuple(f"assets/shared/logfenster_astra/{n}.png" for n in (
+    "abschnitt_kopf", "spalten_kopf", "spalten_trenner", "zeile_a", "zeile_b",
+    "zeile_zeiger", "zeile_verlust", "filter_leiste", "filter_aus",
+    "filter_an", "filter_zeiger", "filter_gesperrt"))
+# ASTRA EXTENSION: Astra's popup kit (core/popupkit.py)
+SLOTS += tuple(f"assets/shared/popups_astra/popup_{n}.png" for n in (
+    "fenster", "titel", "trenner", "taste_normal", "taste_zeiger",
+    "taste_gedrueckt", "taste_gesperrt", "taste_hell", "taste_gedaempft"))
 SLOTS += ("assets/shared/turnpopup/dragon_bribe.png",
           # HD EXTENSION `gnn_studio` (work order 383): the GNN popup's studio
           "assets/shared/turnpopup/gnn_studio.png",

@@ -266,6 +266,9 @@ def field(surface, rect, scale, on=False):
     rect = pygame.Rect(rect)
     if rect.w < 3 or rect.h < 3:
         return
+    from core import popupkit              # ASTRA EXTENSION: Astra's cell
+    if popupkit.armed() and popupkit.cell(surface, rect, on):
+        return
     st = hudstyle.get()
     if on:
         # "Selected" is one look (decision 92): a chosen field is drawn as
@@ -314,6 +317,9 @@ def glow_pad(scale):
 
 def popup(surface, rect, scale, fill=None):
     """A dialog body: opaque, lit (`chosen.popup`); `fill` as `panel`'s."""
+    from core import popupkit              # ASTRA EXTENSION: Astra's window
+    if popupkit.window(surface, pygame.Rect(rect), scale):
+        return
     if fill is None:
         # the one call every popup made before work order 315, so a
         # wrapper round `panel` (a check's spy) sees what it always saw
@@ -420,7 +426,7 @@ def picture_button(surface, rect, scale, state="normal"):
 
 
 def picture_label(surface, style_renderer, rect, label, role, state,
-                  text_h=None):
+                  text_h=None, align="left"):
     """A button's WORD over a picture that has the button but no text
     (work order 420): drawn left-aligned in `rect` — the room the picture
     leaves right of its icon — in the label colour of every state (the
@@ -440,7 +446,7 @@ def picture_label(surface, style_renderer, rect, label, role, state,
         s = pygame.transform.smoothscale(
             s, (max(1, int(s.get_width() * r.w / ink.w)),
                 max(1, int(s.get_height() * r.w / ink.w))))
-    hudtext.blit(surface, s, r, align="left")
+    hudtext.blit(surface, s, r, align=align)
 
 
 def _label(surface, style_renderer, rect, label, role, state, icon, scale,
@@ -594,6 +600,15 @@ def action_button(surface, rect, scale, state="normal", label="",
     rect = pygame.Rect(rect)
     if rect.w < 6 or rect.h < 6:
         return
+    from core import popupkit              # ASTRA EXTENSION: inside a steel
+    if popupkit.armed() and (not label or style_renderer is not None):
+        ink = popupkit.cap(surface, rect, state, True, 2)   # inside a steel window
+        if ink is not None:                                 # the lit button is the light cap
+            if label:
+                s = hudtext.render(style_renderer, label.upper(), "button",
+                                   int(rect.h * 0.6), tuple(ink[:3]))
+                hudtext.blit(surface, s, rect)
+            return
     st = hudstyle.get()
     key = ("action", rect.w, rect.h, round(scale, 4), state)
 
@@ -625,6 +640,10 @@ def small_button(surface, rect, scale, state="normal", label="",
     """A button inside a panel: the action button's shape, small."""
     rect = pygame.Rect(rect)
     if rect.w < 4 or rect.h < 4:
+        return
+    from core import popupkit              # ASTRA EXTENSION: Astra's small cap
+    if popupkit.armed() and popupkit.small_cap(
+            surface, rect, state, label, getattr(icon, "name", icon) if icon else None):
         return
     st = hudstyle.get()
     key = ("small", rect.w, rect.h, round(scale, 4), state)

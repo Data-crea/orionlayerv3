@@ -242,6 +242,9 @@ def draw_box(surface, layout, style, native_rect, popup=False):
     if popup:
         hud.popup(surface, rect, layout.scale)
     else:
+        from core import popupkit          # ASTRA EXTENSION: inside the steel
+        if popupkit.armed() and popupkit.glass(surface, rect):   # window: sunk glass
+            return rect
         # DENSE glass (work order 174): a research list's words dominate.
         hud.panel(surface, rect, layout.scale, dense=True)
     return rect
@@ -344,6 +347,10 @@ def draw_exit(surface, layout, style, native_rect, label, pressed=False):
     # November 2026): the original has no hover, HD gives the click's target
     from core.hud import hover as hud_hover
     state = hud_hover.pointer_state(box, "active" if pressed else "normal")
+    from core import popupkit              # ASTRA EXTENSION: the steel cap with its
+    if label and popupkit.armed() and popupkit.small_cap(   # symbol and word
+            surface, box, state, label.upper(), "cancel"):
+        return box
     hud.small_button(surface, box, layout.scale, state)
     if not label:
         return box

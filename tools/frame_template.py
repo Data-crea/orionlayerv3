@@ -58,6 +58,12 @@ def render(res, screen):
     surf.fill((0, 0, 0, 0))
     font = pygame.font.Font(None, 34)
     layout = Layout(*frameslot.SIZE)
+    if screen in frameslot.CODE_SCREENS:        # ASTRA: geometry is code
+        for name, rect in frameslot.code_rects(screen):
+            r = pygame.Rect(rect)
+            pygame.draw.rect(surf, OUTLINE, r, 3)
+            surf.blit(font.render(str(name), True, LABEL), (r.x + 6, r.y + 4))
+        return surf, frameslot.layout_hash(res, screen)
     for box in load_boxes(res.screen_file(screen, "boxes.json"),
                           *frameslot.SIZE):
         box.update_layout(layout)
@@ -92,7 +98,7 @@ def main(argv):
                  f"player's mod folder or elsewhere")
     pygame.init()
     res = resources.init(load_settings())
-    names = a.screens or screens_with_boxes()
+    names = a.screens or screens_with_boxes() + list(frameslot.CODE_SCREENS)
     for name in names:
         surf, digest = render(res, name)
         path = os.path.join(out, f"{name}.png")
