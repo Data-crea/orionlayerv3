@@ -746,20 +746,7 @@ class App:
         self._apply_resolution(w, h)
 
     def _apply_letterbox(self, w, h):
-        """ASTRA EXTENSION: painted frames fit 16:9 only; in another window
-        shape draw on a centred 16:9 surface with black bars, as fullscreen
-        does (`_fs_*`), instead of dropping the frames."""
-        disp = displaytools.set_mode(w, h, pygame.RESIZABLE)
-        gw, gh = disp.get_size()
-        cw = min(gw, gh * 16 // 9)
-        ch = cw * 9 // 16
-        self._fs_surface = disp
-        self.win_w, self.win_h = cw, ch
-        self.surface = fsurface.content_surface(cw, ch)
-        self._fs_offset = ((gw - cw) // 2, (gh - ch) // 2)
-        mouse_input.set_offset(self._fs_offset)
-        self._after_resolution_change()
-        self._resize.expect((w, h), (gw, gh))
+        frameslot.apply_letterbox(self, w, h)
 
     def _toggle_fullscreen(self):
         """F11: toggle fullscreen with black bars at current F7 resolution."""

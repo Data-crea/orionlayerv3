@@ -179,3 +179,22 @@ def draw(surface, res, screen):
     if img is not None:
         surface.blit(img, (0, 0))
     return img is not None
+
+
+def apply_letterbox(app, w, h):
+    """ASTRA EXTENSION: painted frames fit 16:9 only; in another window
+    shape draw on a centred 16:9 surface with black bars, as fullscreen
+    does (`_fs_*`), instead of dropping the frames."""
+    from core import displaytools, fsurface
+    from core import mouse as mouse_input
+    disp = displaytools.set_mode(w, h, pygame.RESIZABLE)
+    gw, gh = disp.get_size()
+    cw = min(gw, gh * 16 // 9)
+    ch = cw * 9 // 16
+    app._fs_surface = disp
+    app.win_w, app.win_h = cw, ch
+    app.surface = fsurface.content_surface(cw, ch)
+    app._fs_offset = ((gw - cw) // 2, (gh - ch) // 2)
+    mouse_input.set_offset(app._fs_offset)
+    app._after_resolution_change()
+    app._resize.expect((w, h), (gw, gh))
