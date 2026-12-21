@@ -25,7 +25,7 @@ shows it next to each shot (the "Hit Chance" part of the video tour).
 
 | What | Where |
 |---|---|
-| Patch (2 files: `src/ext/ext_api.h`, `src/game/cmbtfire.cpp`) | `doc/ext_hit_chance.patch` (this folder) |
+| Patch (2 files: `src/ext/ext_api.h`, `src/game/cmbtfire.cpp`) | `doc/astra/ext_hit_chance.patch` (this folder) |
 | Applies to | orion2re `orionlayer` at `823a4f09` (v2.0.3 merge); `git apply --check` passes |
 | Engine source it was built from | `~/claude/scratch/hitchance/orion2re/` (working copy, uncommitted, vendors copied from `~/orion2re`) |
 | Binary built from it | `~/claude/astra/MOO2-Astra/orion2re` (md5 `27dc212bf94a29d97cc9e87dc290b233`, built 20 Dec 2026 19:15, identical to `~/claude/scratch/hitchance/orion2re/out/build/Linux/linux-release/orion2re`) |
