@@ -38,7 +38,7 @@ same way (`hud/<piece>.png`, the pieces are in the generated list).
 
 | Place | Folder | For |
 |---|---|---|
-| The program | `<tree>/graphics_mods/<id>/` | mods shipped with OrionLayer (`monochrome`, `testmod_one_image`, `example_minimal`) |
+| The program | `<tree>/graphics_mods/<id>/` | mods shipped with OrionLayer (`monochrome`, `example_minimal`) |
 | The player | `<user dir>/graphics_mods/<id>/` | mods you install |
 
 `<id>` is the folder's name; a name that starts with `.`, `_` or `@`, or

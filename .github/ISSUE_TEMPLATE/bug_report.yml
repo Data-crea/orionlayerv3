@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for testing OrionLayer. OrionLayer runs on **Linux only**, and you need your own copy of Master of Orion 2.
+        Thank you for testing OrionLayer. OrionLayer is tested on Linux (Windows is experimental), and you need your own copy of Master of Orion 2.
         One problem per report, please. **Do not attach save games or any file taken from your Master of Orion 2 installation.**
   - type: dropdown
     id: kind
@@ -41,14 +41,14 @@ body:
       label: Build line
       description: |
         The line that starts with "build:" at the beginning of the console output, or in the first lines of `~/.config/orionlayer/logs/client.log`. It is also in every entry of `faults.log`.
-      placeholder: "build: OrionLayer abc1234 (clean), orion2re 2.0.0"
+      placeholder: "build: OrionLayer abc1234 (clean), orion2re 2.0.3"
     validations:
       required: true
   - type: input
     id: system
     attributes:
       label: System
-      description: Distribution, desktop (X11 or Wayland), screen resolution and OrionLayer's window size. The "environment:" line in the log has the rest (Python, pygame).
+      description: Operating system (on Linux: distribution and X11 or Wayland), screen resolution and OrionLayer's window size. The "environment:" line in the log has the rest (Python, pygame).
     validations:
       required: true
   - type: textarea
@@ -63,8 +63,6 @@ body:
     attributes:
       label: Before you send
       options:
-        - label: I run Linux.
-          required: true
         - label: I read my logs through and no user name or private path is left in them.
           required: true
         - label: I attach no save game and no file from my Master of Orion 2 installation.

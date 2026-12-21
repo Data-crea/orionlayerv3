@@ -21,36 +21,24 @@ so the game stays playable.
 > not ready to play or to rely on yet, and only some of its screens have
 > been accepted so far.
 >
-> **OrionLayer runs on Linux only.** Windows (and macOS) are not supported:
-> OrionLayer does not start on Windows yet.
+> Linux is the tested system. On Windows the code is in place but has only
+> run under Wine: treat it as experimental.
 
-> **News (15 December 2026).** OrionLayer now runs on orion2re v2.0.3. The
-> move has passed automated live tests (new game, turns, battles, every HD
-> screen against the new engine) but has **not been play-tested yet**. Known
-> engine problem in v2.0.3 itself: loading a save that carries damaged ship
-> builds from the main menu can crash the engine. Until the end of February
-> updates will come more slowly because of other projects; development
-> continues.
+What changed lately and which problems are known: [CHANGELOG.md](CHANGELOG.md).
 
 You can start it, load or begin a game and play through the HD screens,
 but expect missing pieces, screens that still fall back to the original,
 and bugs.
 
-> **The installation will get simpler soon.** orion2re's author is about to
-> build the interface OrionLayer needs into the engine itself (the "hooks").
-> Once that is done, building a patched engine yourself, most of the package
-> list below and part of the setup go away, and this page will change with
-> it. What is written here is the way that works **today**; if you read
-> this later, check that the steps still match the page on GitHub.
-
 ## Which systems this works on
 
 | System | State |
 |---|---|
-| **Ubuntu 24.04 LTS** (and, by the same packages, Debian) | **Tested from an empty machine**, start to finish, with the package line below. Ubuntu 24.04 is the reference. Debian uses the same package names but has not been tried. |
+| **Ubuntu 24.04 LTS** (and, by the same packages, Debian) | **Tested from an empty machine**, start to finish, with the package line below. Ubuntu 24.04 is the reference. Debian 13 uses the same package names but has not been tried (Debian 12's Python is too old). |
 | **Arch Linux / CachyOS** | Runs (tested on CachyOS with its build tools and SDL libraries already installed), but **not tested from an empty machine**. The package line below is Debian's; install the equivalents with `pacman` (build tools, cmake, ninja, git, python, xdotool and SDL3's build dependencies). |
 | Fedora, openSUSE, other Linux | **Not tested.** It should work with the equivalent packages, but nobody has tried. |
-| Windows, macOS | **Not supported.** |
+| Windows | **Experimental.** Built and started under Wine only, never on a real Windows. See [On Windows](#on-windows). |
+| macOS | **Not supported.** |
 
 You also need a desktop session (X11 or Wayland), a sound device (the engine
 stops at start without one) and your own copy of Master of Orion 2.
@@ -60,7 +48,7 @@ stops at start without one) and your own copy of Master of Orion 2.
 - **Master of Orion 2**, your own copy (GOG or Steam). OrionLayer is a
   modification, not a game: it includes none of the game's files and reads
   the texts and pictures it needs from your installation.
-- **Python 3.10 or newer**, with git. Python 3.10 to 3.13 install ready-made
+- **Python 3.12 or newer**, with git. Python 3.12 and 3.13 install ready-made
   packages. With **Python 3.14 or newer** pip has no ready-made pygame and
   compiles it, which needs the SDL2 development files (on Debian or Ubuntu
   `libsdl2-dev`); on such a system use an older Python if you have one.
@@ -88,8 +76,6 @@ sudo apt install build-essential cmake ninja-build pkg-config git \
     libudev-dev libthai-dev libusb-1.0-0-dev libpipewire-0.3-dev \
     libwayland-dev libdecor-0-dev liburing-dev
 ```
-
-Windows is not supported (see [On Windows](#on-windows)).
 
 ## Getting started
 
@@ -153,7 +139,7 @@ At its end setup reports the engine it found and whether every change
 OrionLayer needs is in it.
 
 **About the pictures.** The repository holds no pictures. OrionLayer's own
-pictures (the "base pack", about 160 MB) are a separate download from this
+pictures (the "base pack", about 250 MB) are a separate download from this
 project's GitHub releases, and the game's own pictures, texts and sounds
 are read from *your* Master of Orion 2 folder. Setup does both for you:
 it downloads the base pack, checks every file, and extracts what it needs
@@ -204,11 +190,10 @@ NEW GAME as in the original. Closing OrionLayer stops the game.
 
 ### On Windows
 
-**Windows is not supported, and OrionLayer does not start there
-today** (the client calls a Linux-only function while starting, and `play.py`
-uses Linux-only process calls to run the engine). The steps below are the
-Linux steps with Windows' commands, kept for later and not supported. You
-would need Python 3.10 or newer, git and Visual Studio 2022 with "Desktop
+**Experimental.** The start, the engine handling and the HD main menu have
+run under Wine, not on a real Windows; sound, display scaling, window focus
+and a whole game are untried. If you try it, please report what happens.
+You need Python 3.12 or newer, git and Visual Studio 2022 with "Desktop
 development with C++". In an "x64 Native Tools Command Prompt for VS
 2022", in one folder, with the game in `C:\GOG Games\Master of Orion 2`:
 
@@ -225,8 +210,6 @@ py -m venv .venv
 .venv\Scripts\python tools\setup.py --engine "C:\GOG Games\Master of Orion 2\orion2re.exe" --game "C:\GOG Games\Master of Orion 2" --extract
 .venv\Scripts\python play.py
 ```
-
-The game's intro cannot be skipped there (xdotool is Linux's).
 
 ### Where your game and engine are
 
@@ -286,8 +269,8 @@ part, [doc/modding_galaxy_map.md](doc/modding_galaxy_map.md).
 
 ## Licences and credits
 
-- **OrionLayer's code** is under the MIT licence: [LICENSE](LICENSE), which
-  also says what it does not cover.
+- **OrionLayer's code** is under the MIT licence: [LICENSE](LICENSE).
+  [NOTICE.md](NOTICE.md) says what it does not cover.
 - **orion2re** is by Joes and the orion2re team, under GPL-3.0-or-later.
   OrionLayer includes no part of it; the two talk over a local connection.
 - **The base pack**, OrionLayer's own pictures, is by Data (Daniel
@@ -301,5 +284,7 @@ part, [doc/modding_galaxy_map.md](doc/modding_galaxy_map.md).
   rightsholder, and they are not under the base pack's licence.
 - **The font** is Aldrich by Matthew Desmond (MADType), under the SIL Open
   Font License.
+- OrionLayer is a fan project. It is not affiliated with or endorsed by the
+  owners of Master of Orion.
 - **Master of Orion II** is by Simtex / MicroProse. Its makers and the
   MOO2 1.50 patch team are credited in [doc/CREDITS.md](doc/CREDITS.md).

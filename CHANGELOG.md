@@ -1,0 +1,21 @@
+# Changes
+
+OrionLayer has no numbered release yet; `main` is what there is.
+
+## December 2026
+
+- Runs on orion2re v2.0.3. The move passed automated live tests (new game,
+  turns, battles, every HD screen) but has not been play-tested as a whole.
+- Windows: the client and the start of the engine are in place, tried under
+  Wine only.
+- An optional second look, "Astra", is in the code; its pictures are not
+  published.
+
+## Known problems
+
+- Loading a save that carries damaged ship builds from the main menu can
+  crash the engine (orion2re v2.0.3 itself).
+- Saves written by this engine cannot be read by older engines or by the
+  original game.
+- A screen without an HD version shows the original's picture; F12 switches
+  to it.

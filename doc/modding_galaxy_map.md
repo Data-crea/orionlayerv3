@@ -310,8 +310,8 @@ galaxy_map/nebula/<form>.png
 Tree mod: `screens/galaxy_map/assets/nebula/<form>.png`.
 
 Shapes are listed in `layout.json` under `nebula_forms`. orion2re
-knows twelve shapes; four HD ones exist so far and the list wraps.
-Add more files and more names to the list together.
+knows twelve shapes and there is an HD one for each. A mod replaces a
+file under the same name.
 
 ### Sidebar readouts
 
