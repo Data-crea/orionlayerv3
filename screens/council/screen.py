@@ -51,6 +51,7 @@ class CouncilScreen(ScreenBase):
     STILL = True
     GAME_SCREEN_ID = GAME_SCREEN_ID
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title over it
     SHELL_WORN = True
 
     def __init__(self, app):
@@ -112,6 +113,11 @@ class CouncilScreen(ScreenBase):
                              self.ref_layout.scale)
                     box.screen_rect = clhall.message_rect(
                         pygame.Rect(r0.x, foot - hh, r0.w, hh))
+                if not hall and self.ASTRA_AUTO and self._astra_frame() \
+                        and box.screen_rect is not None:
+                    from core import shellconsole      # ASTRA EXTENSION:
+                    shellconsole.glass(surface, pygame.Rect(box.screen_rect))
+                    continue                           # glass, the frame has the edge
                 box.render(surface, self.ref_layout, self.style)
             self.render_content(surface)
         finally:

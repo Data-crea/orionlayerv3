@@ -51,6 +51,8 @@ class GroundCombatScreen(ScreenBase):
     SCREEN_NAME = "ground_combat"
     GAME_SCREEN_ID = GAME_SCREEN_ID
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title over it
+    ASTRA_BOXES_GLASS = True
     #: The player watches a battle without input: no idle rate here
     #: (`framerate.loop_cap`, work order 263).
     FULL_RATE = True

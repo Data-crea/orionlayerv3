@@ -104,6 +104,7 @@ from screens.colony_summary import (colonylist, colonymove, colonypick,
 from core import nativedraw as nd
 from core.hud import shell as hud_shell
 
+from . import colconsole
 from . import (colbuildings, colplanettip, coldemolish, coldraw,
                colgeom as geom, colright, colsettle, coltransfer, colwire,
                colwords)
@@ -342,13 +343,27 @@ class ColonyScreen(ScreenBase):
                 coldraw.text(surface, self, self.message,
                              *geom.HOVER_CENTRE, 600, "value", "negative",
                              align="center")
-        self.render_shell(surface)
+        if not colconsole.active():                 # (the frame has the plate)
+            self.render_shell(surface)
         if view is not None and view.draws:
             # HD EXTENSION `planet_hover` (colplanettip.py)
             colplanettip.draw(surface, self, view, self._state, self._words)
             coltransfer.render(self, surface, lambda: self.carry.draw(
                 surface, mouse_input.pos(), self._draw_hand))
         self.render_help(surface)
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: the title line's words over Astra's frame."""
+        view = self._view
+        if not colconsole.active() or view is None or not view.draws or \
+                view.state not in (colwire.READY, colwire.GAME_BOX):
+            return
+        names = Names(self._state, self._buildings, self._strings)
+        colconsole.title(
+            surface, self, coldraw.title_words(self, view, self._words, names),
+            self._words.status(view, getattr(self._state, "player_num", 0),
+                               self._state),
+            self._words.pop(view))
 
     def _reload_boxes(self):
         """The file's boxes, and the building list's own when the file (a
@@ -379,7 +394,8 @@ class ColonyScreen(ScreenBase):
         self._render_background(surface)
         coldraw.draw(surface, self, view, self._state, self._words,
                      Names(self._state, self._buildings, self._strings))
-        self.render_shell(surface)
+        if not colconsole.active():
+            self.render_shell(surface)
 
     # ── Sending ──────────────────────────────────────────────────────
 

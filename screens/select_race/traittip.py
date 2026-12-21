@@ -90,12 +90,16 @@ def draw(surface, L, style, hit):
                              rnd.COL_HEADING)
     line_h = int(fs * info_panel.DESC_LINE)
     gap = int(GAP * L.scale)
+    from core import popupkit
+    margin = gap
+    if popupkit.active():       # ASTRA EXTENSION: the steel window is drawn
+        margin = max(gap, int(56 * surface.get_height() / 2160.0))   # outside the box
     height = 2 * pad + head.get_height() + gap + len(lines) * line_h
     sw, sh = surface.get_size()
-    x = max(gap, min(rect.x, sw - width - gap))
-    y = rect.bottom + gap
-    if y + height > sh - gap:
-        y = max(gap, rect.top - gap - height)
+    x = max(margin, min(rect.x, sw - width - margin))
+    y = rect.bottom + gap + (margin - gap)
+    if y + height > sh - margin:
+        y = max(margin, rect.top - gap - (margin - gap) - height)
     box = pygame.Rect(x, y, width, height)
     hud.popup(surface, box, L.scale)
     surface.blit(head, (x + pad, y + pad))

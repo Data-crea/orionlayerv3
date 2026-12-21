@@ -11,6 +11,7 @@ from core.hud import shell, system
 from core.hud import text as hudtext
 from core.screen_base import ScreenBase
 from screens.main_menu.easteregg import EasterEgg
+from screens.main_menu import menuconsole
 
 log = logging.getLogger("main_menu")
 
@@ -329,9 +330,15 @@ class MainMenuScreen(ScreenBase):
         # no plate and takes only the rectangle (decision 89).
         if self._logo_scaled:
             x, y, _w, _h = shell.content_ref()
-            surface.blit(self._logo_scaled, self.layout.pos(x, y))
+            lx, ly = self.layout.pos(x, y)
+            if menuconsole.active():     # ASTRA EXTENSION: inside the tube frame
+                lx += int(190 * surface.get_width() / 3840.0)
+                ly += int(60 * surface.get_width() / 3840.0)
+            surface.blit(self._logo_scaled, (lx, ly))
 
         for box in self.boxes:
+            if menuconsole.active() and box.style.get("skin") == "button":
+                continue        # ASTRA EXTENSION: the caps stand over the frame
             if box.style.get("skin") == "button" and not box.hidden \
                     and box.screen_rect is not None:
                 # HD EXTENSION ui_polish: the menu's words a size up (the
@@ -339,6 +346,11 @@ class MainMenuScreen(ScreenBase):
                 # the box skin's own path cannot take a size, and the
                 # button's edge, glow and idle underline are the HUD's
                 # polished ones (core.hud.blocks.slant_button).
+                if menuconsole.caps_on() and menuconsole.cap(
+                        surface, menuconsole.seat(surface, pygame.Rect(
+                            box.screen_rect)), box.style.get("label", ""),
+                        "hover" if box.hover else "normal"):
+                    continue
                 hud.slant_button(
                     surface, box.screen_rect, self.layout.scale,
                     "hover" if box.hover else "normal",
@@ -361,6 +373,17 @@ class MainMenuScreen(ScreenBase):
 
         # Last, so the popup covers the logo and the credit scroll.
         self.render_help(surface)
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: what stands on Astra's overlay (`menuconsole`)."""
+        if not menuconsole.active():
+            return
+        for box in self.boxes:
+            if box.style.get("skin") == "button" and not box.hidden \
+                    and box.screen_rect is not None:
+                menuconsole.cap(surface, menuconsole.seat(surface, pygame.Rect(box.screen_rect)),
+                                box.style.get("label", ""),
+                                "hover" if box.hover else "normal")
 
     def _render_credits(self, surface):
         if not self._credits:

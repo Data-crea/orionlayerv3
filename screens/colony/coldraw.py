@@ -74,6 +74,7 @@ from core import nativeview as nat
 
 from . import colart
 from . import colbuildings
+from . import colconsole
 from . import colroads
 from . import colprod
 from core.hud import system
@@ -182,14 +183,22 @@ def draw(surface, screen, view, state, words, names):
     # under them — each a box of its own (`colgeom.BAND_REGIONS`,
     # `SURFACE_REGION`), the panel drawn where the box is.
     # DEVIATION `one_top`: the band's four boxes share its top and height.
-    for name, _native in geom.BAND_REGIONS + (geom.SURFACE_REGION,):
-        r = screen.box_screen_rect(name)
-        if r is not None:
-            hud.panel(surface, r, layout.scale)
+    astra = colconsole.active()          # ASTRA EXTENSION: Astra's frame
+    if astra:
+        colconsole.panels(surface, screen)
+    else:
+        for name, _native in geom.BAND_REGIONS + (geom.SURFACE_REGION,):
+            r = screen.box_screen_rect(name)
+            if r is not None:
+                hud.panel(surface, r, layout.scale)
     _scene(surface, screen, view)
-    _cells(surface, screen)
+    if astra:
+        colconsole.cells(surface, screen)
+    else:
+        _cells(surface, screen)
     _room(surface, screen, view, state)
-    _title_line(surface, screen, view, state, words, names)
+    if not astra:
+        _title_line(surface, screen, view, state, words, names)
     _system(surface, screen, view, state, words)
     _production(surface, screen, view)
     _jobs(surface, screen, view, state)
@@ -198,6 +207,8 @@ def draw(surface, screen, view, state, words, names):
     _buildings(surface, screen, view, state, names)
     _units(surface, screen, view, words, state)
     _buttons(surface, screen, state)
+    if astra:
+        colconsole.leaders_return(surface, screen)
     return layout
 
 
@@ -513,6 +524,8 @@ def _system(surface, screen, view, state, words):
             x, y = nd.point(screen.layout, cx, cy)
             surface.blit(pic, (x - pic.get_width() // 2,
                                y - pic.get_height() // 2))
+        if colconsole.active():     # ASTRA EXTENSION: the two lines centred on the row
+            ty -= 3
         lines(surface, screen, words.summary(planet, state), tx, ty,
               geom.SYS_TEXT_W, "line", "label", 8, size=psize)
 
@@ -597,8 +610,9 @@ def job_cells(screen, view):
         cells = row["cells"][job] if job < len(row["cells"]) else ()
         n = len(cells)
         pitch = size if n < 2 else min(size, max(1, (span - size) // (n - 1)))
+        pad = int(round(12 * colconsole.k(screen))) if colconsole.active() else 0
         for k, cell in enumerate(cells):
-            out.append((job, k, pygame.Rect(r.x + k * pitch, r.y,
+            out.append((job, k, pygame.Rect(r.x + pad + k * pitch, r.y,
                                             pitch, r.h), cell))
     return out
 
@@ -631,7 +645,15 @@ def _jobs(surface, screen, view, state):
         pic = figures.get(cell.figure) if figures.state != "missing" \
             else None
         ink = figures.ink_bottom(cell.figure) if pic is not None else None
-        if ink is not None:
+        if ink is not None and colconsole.active():
+            # ASTRA EXTENSION: the glass cell is 128 of the field's 132 high,
+            # its rim 5 and bevel 2 px thick (at 3840): the foot stands on
+            # the glass' inner floor
+            kk = colconsole.k(screen)
+            floor = rect.y + int(round(rect.h * 128.0 / 132.0)) \
+                - int(round(7 * kk))
+            surface.blit(pic, (rect.x, floor - 1 - ink))
+        elif ink is not None:
             surface.blit(pic, (rect.x, colonytrack.figure_origin_y(
                 rect.y, rect.h, ink) - thicker))
         elif pic is not None:
@@ -689,11 +711,14 @@ def _build(surface, screen, view, state, words, names):
         if ink is not None:
             bar.bottomright = ink.bottomright
             turns_at = (bar.right, bar.bottom + 1)
-        pygame.draw.rect(surface, hudtext.colour("label"), bar, 1)
-        filled = max(0, min(bar.h - 2, (bar.h - 2) * spent // cost))
-        pygame.draw.rect(surface, hudtext.colour("button"),
-                         (bar.x + 1, bar.bottom - 1 - filled,
-                          bar.w - 2, filled))
+        if colconsole.active():         # ASTRA EXTENSION: Astra's frame
+            colconsole.bar(surface, screen, bar, spent / float(cost))
+        else:
+            pygame.draw.rect(surface, hudtext.colour("label"), bar, 1)
+            filled = max(0, min(bar.h - 2, (bar.h - 2) * spent // cost))
+            pygame.draw.rect(surface, hudtext.colour("button"),
+                             (bar.x + 1, bar.bottom - 1 - filled,
+                              bar.w - 2, filled))
     if turns_at is not None:
         # HD EXTENSION `ui_fit`: the turns line stands over the room picture
         # and (German: "1 Spielzug/-züge") ran over its bright edge; it gets
@@ -761,7 +786,10 @@ def _buildings(surface, screen, view, state, names):
     box, rows = colbuildings.list_geometry(screen, len(ids), placement)
     if not rows:      # a box too small for one row draws no empty frame
         return
-    hud.panel(surface, box, screen.layout.scale)
+    if colconsole.active():             # ASTRA EXTENSION: Astra's frame
+        colconsole.list_box(surface, screen, box, rows)
+    else:
+        hud.panel(surface, box, screen.layout.scale)
     colbuildings.draw_list(surface, screen, [names.building(b) for b in ids],
                            rows, hudtext.colour("label"))
 
@@ -886,12 +914,15 @@ def _unit_plate(surface, screen, draws, hudtext):
     pad = int(10 * scale)
     plate = box.inflate(2 * pad, 2 * pad)
     plate.bottom = box.bottom + int(7 * scale)      # inside the frame
-    layer = pygame.Surface(plate.size, pygame.SRCALPHA)
-    pygame.draw.rect(layer, (6, 10, 16, 150), layer.get_rect(),
-                     border_radius=int(12 * scale))
-    pygame.draw.rect(layer, (255, 168, 60, 70), layer.get_rect(), width=1,
-                     border_radius=int(12 * scale))
-    surface.blit(layer, plate.topleft)
+    if colconsole.active():             # ASTRA EXTENSION: Astra's frame
+        colconsole.unit_glass(surface, screen, plate)
+    else:
+        layer = pygame.Surface(plate.size, pygame.SRCALPHA)
+        pygame.draw.rect(layer, (6, 10, 16, 150), layer.get_rect(),
+                         border_radius=int(12 * scale))
+        pygame.draw.rect(layer, (255, 168, 60, 70), layer.get_rect(), width=1,
+                         border_radius=int(12 * scale))
+        surface.blit(layer, plate.topleft)
     for big, x, top in draws:
         w = big.get_width()
         h = max(4, int(big.get_height() * 0.16))
@@ -933,6 +964,8 @@ def build_button_rect(layout, key, f):
     if key == "buy":
         extra = int(r.w * 0.20)
         r = pygame.Rect(r.x - extra, r.y, r.w + extra, r.h)
+    if colconsole.active():     # ASTRA EXTENSION: below the "40 turn(s)" line
+        r = r.move(0, int(r.h * 0.45))
     return r
 
 
@@ -953,6 +986,10 @@ def _buttons(surface, screen, state):
                                  for k, _f, r in live])
     for key, f, r in live:
         dim = key == "buy" and f.field_type != geom.TYPE_BUTTON
+        if colconsole.active():         # ASTRA EXTENSION: Astra's frame
+            colconsole.build_button(surface, screen, r, screen.word(key),
+                                    "disabled" if dim else "normal")
+            continue
         buttonfit.draw(surface, r, screen.layout, screen.style,
                        screen.word(key), size,
                        "disabled" if dim else hud_hover.pointer_state(r))

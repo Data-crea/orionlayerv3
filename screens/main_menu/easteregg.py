@@ -389,9 +389,15 @@ class EasterEgg:
             pygame.draw.line(surface, COLOURS["egg_title"], a, b,
                              max(1, round(p.h * 0.002)))
         r = self.close_rect(w, h)
-        hud.action_button(surface, r, h / 1080, pointer_state(r),
-                          self.screen.helptext.label("close"),
-                          style_renderer=self.screen.style)
+        from screens.main_menu import menuconsole     # ASTRA EXTENSION
+        state = pointer_state(r)
+        if not (menuconsole.caps_on() and menuconsole.cap(
+                surface, r, self.screen.helptext.label("close"),
+                "hover" if state == "hover" else
+                "pressed" if state == "pressed" else "normal")):
+            hud.action_button(surface, r, h / 1080, state,
+                              self.screen.helptext.label("close"),
+                              style_renderer=self.screen.style)
 
     def _scrim(self, p):
         """(surface, x, y) relative to the panel: the shade over the inside

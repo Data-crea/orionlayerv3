@@ -564,8 +564,20 @@ def draw_list(surface, screen, names, rows, colour):
     size = min((nd.fit(screen.style, w, max(1, r.w - dx),
                        row_size(screen.layout, r)) for w, r in drawn),
                default=None)
+    from . import colconsole
+    astra = colconsole.active()
+    if astra:
+        # ASTRA EXTENSION: the words stand clear of the frame's edge, one
+        # size smaller than the row, centred in it by their ink
+        dx += int(22 * colconsole.k(screen))
+        size = min(size, max(nd.MIN_FONT, int(min(r.h for _w, r in drawn) * 0.62))) \
+            if size and drawn else size
     for words, row in drawn:
-        surf = label(screen.style, words, size, row.w - dx, colour)
+        surf = label(screen.style, words, size, row.w - dx - (int(14 * colconsole.k(screen)) if astra else 0), colour)
         surface.set_clip(row.clip(prev))
-        surface.blit(surf, (row.x + dx, row.y))
+        y = row.y
+        if astra:
+            ink = surf.get_bounding_rect()
+            y = row.y + (row.h - ink.h) // 2 - ink.y
+        surface.blit(surf, (row.x + dx, y))
     surface.set_clip(prev)

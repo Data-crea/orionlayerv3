@@ -59,6 +59,7 @@ class RaceReportScreen(InfoScreen):
     GAME_SCREEN_ID = None
     SHARES_GAME_SCREEN_ID = geom.SHARED_SCREEN_ID
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title + caps over it
     SHELL_WORN = True       # work order 225: Info's shell and regions
     #: Info's regions without the tabs' band (work order 239): the report's
     #: left column has no tabs, and its portrait and name stand where
@@ -164,8 +165,13 @@ class RaceReportScreen(InfoScreen):
             rrdraw.draw_column(surface, self, view, self._words,
                                self._race_art)
             infoview.tech(self, surface, view["player"])
-        shell.draw_button(surface, self.exit_rect(), self.ref_layout,
-                          infodraw.T("info.exit", "RETURN"), self.style)
+        if self._astra_frame():     # ASTRA EXTENSION: Info's slanted steel RETURN
+            from screens.info import infoconsole
+            infoconsole.exit_(surface, self.exit_rect(),
+                              infodraw.T("info.exit", "RETURN"), fill=False)
+        else:
+            shell.draw_button(surface, self.exit_rect(), self.ref_layout,
+                              infodraw.T("info.exit", "RETURN"), self.style)
         self.render_shell(surface)
         self.render_help(surface)
 

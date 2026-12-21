@@ -14,6 +14,7 @@ from core.hud import shell
 
 from core import lang, listgrid, palette, textfit
 from core.hud import system
+from screens.planets import plnconsole
 from screens.colony_summary import colonyinset, colonyplanets
 from screens.galaxy_map.renderer import OWNER_COLORS
 
@@ -93,6 +94,9 @@ def window(screen, name):
 def fill_panels(screen, surface):
     """Every window is a HUD panel since decision 71 (work order 169) —
     the frame image that framed them is not drawn."""
+    if plnconsole.active():             # ASTRA EXTENSION: Astra's frame
+        plnconsole.fill(screen, surface)
+        return
     for name in PANELS:
         rect = window(screen, name)
         if rect:
@@ -143,6 +147,10 @@ def render_list(screen, surface, rows, cells, first, hover_index,
     if not area or not header:
         return
     cols = columns(screen, cfg)
+    if plnconsole.active():             # ASTRA EXTENSION: Astra's frame
+        return _render_list_console(screen, surface, rows, cells, first,
+                                    hover_index, selected_planet, cols,
+                                    area, header, cfg)
     scale = screen.layout.scale
     row_a, row_b, row_sel, plate, _hbg, htext = listgrid.row_palette()
     bands = row_bands(screen)
@@ -185,6 +193,35 @@ def render_list(screen, surface, rows, cells, first, hover_index,
                 if key in cols:
                     _render_pair(screen.style, surface, cols[key], by, bh,
                                  words[key], colour, upper, lower)
+
+
+def _render_list_console(screen, surface, rows, cells, first, hover_index,
+                         selected, cols, area, header, cfg):
+    """The table under Astra's frame (plnconsole): same rows, same words."""
+    bands = row_bands(screen)
+    heads = screen._data.get("headings", {})
+    state = {"discs": None}
+
+    def cell(band, li, row, band_rect, lit, k):
+        by, bh = band_rect
+        colour = row_color(row, False)
+        neutral = _is_neutral(colour)
+        size = max(1, int(bh * float(cfg.get("disc_share", 0.72))))
+        if state["discs"] is None:
+            state["discs"] = colonyplanets.set_for(screen, size)
+        disc = state["discs"].get(row["climate"], row["index"])
+        words = cells[li]
+        with lang.verbatim():
+            plnconsole.planet_cell(screen, surface, cols["planet"], by, bh,
+                                   words["planet"], row, colour, disc, size,
+                                   lit, neutral, k)
+            for key in COLUMN_KEYS[1:]:
+                if key in cols:
+                    plnconsole.pair_cell(screen, surface, cols[key], by, bh,
+                                         words[key], colour, lit, neutral, k)
+
+    plnconsole.render_list(screen, surface, rows, cells, first, hover_index,
+                           selected, bands, cols, header, heads, cell)
 
 
 def _render_planet_cell(screen, surface, col, by, bh, words, row, colour,
@@ -253,6 +290,8 @@ def render_scroll(screen, surface, total, first, visible):
     rect = window(screen, "scroll")
     if not rect:
         return
+    if plnconsole.active():             # ASTRA EXTENSION: Astra's frame
+        return plnconsole.scroll(screen, surface, total, first, visible)
     arrow = rect.width
     # The track and thumb are the HUD scrollbar (decision 71); the two
     # arrow squares stay the original's controls, drawn as before.
@@ -309,6 +348,13 @@ def render_control(screen, surface, name, label, active=False, enabled=True,
         state = "hover"
     else:
         state = "normal"
+    if plnconsole.active():             # ASTRA EXTENSION: Astra's frame
+        if name.startswith("send_"):
+            plnconsole.send(screen, surface, rect, label.upper(), state)
+        else:
+            plnconsole.toggle(screen, surface, rect, label, active,
+                              name.startswith("restrict_"))
+        return
     hud.small_button(surface, rect, screen.layout.scale, state)
     size = system.font(screen.layout, "button")   # HD EXTENSION ui_system
     # CAPITALS AND NO GLYPH (work order 225, decisions 88 and 91): a
@@ -340,6 +386,8 @@ def render_return(screen, surface, label):
     the side panel's foot (`shell_planets.png`); hit as the same shape
     (`return_hit`, decision 5)."""
     rect = window(screen, "return")
+    if rect and label and plnconsole.active():     # ASTRA EXTENSION
+        return plnconsole.ret(screen, surface, rect, label.upper())
     if rect and label:
         shell.draw_button(surface, rect, screen.layout, label, screen.style)
 
@@ -353,6 +401,8 @@ def render_divider(screen, surface):
     """The line between the filters and the two send buttons: midway in the
     gap between the last filter and SEND COLONY SHIP, across the side panel
     at the separator's measured insets."""
+    if plnconsole.active():             # the frame has the cross-beam
+        return
     side, last, send = (window(screen, n) for n in
                         ("side_panel", "restrict_range", "send_colony"))
     if side and last and send:
@@ -365,6 +415,8 @@ def render_heading(screen, surface, name, label):
     rect = window(screen, name)
     if not rect or not label:
         return
+    if plnconsole.active():             # ASTRA EXTENSION: Astra's frame
+        return plnconsole.heading(screen, surface, name, label)
     surf = _text(screen.style, label.upper(),
                  system.font(screen.layout, "section"),
                  system.colour("text_primary"), rect.width - 8)
@@ -377,6 +429,10 @@ def render_status(screen, surface, status):
     rect = window(screen, "status_line")
     if not rect:
         return
+    if plnconsole.active():             # ASTRA EXTENSION: Astra's frame
+        with lang.verbatim():
+            return plnconsole.status(screen, surface, status[0] if status else None,
+                                     tuple(STATUS_COLORS[status[1]])[:3] if status and status[0] else None)
     screen.style.draw_plate(surface, rect, screen.layout.scale, OUTLINE)
     if not status or not status[0]:
         return
@@ -389,6 +445,8 @@ def render_status(screen, surface, status):
 
 def render_inset(screen, surface, stars, marker):
     rect = window(screen, "galaxy_inset")
+    if rect and plnconsole.active():    # ASTRA EXTENSION: the map's corners
+        plnconsole.inset_corners(screen, surface)
     if not rect or not stars:
         return
     cfg = screen._data.get("inset", {})

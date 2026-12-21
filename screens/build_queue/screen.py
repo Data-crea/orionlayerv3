@@ -95,6 +95,7 @@ class BuildQueueScreen(ScreenBase):
     SCREEN_NAME = "build_queue"
     GAME_SCREEN_ID = w.GAME_SCREEN_ID
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title + caps over it
     SHELL_WORN = True
     REGIONS = REGIONS
 

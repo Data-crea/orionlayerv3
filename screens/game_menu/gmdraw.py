@@ -164,8 +164,10 @@ def button(screen, surface, name, word, size=None, primary=False):
     else:
         hud.small_button(surface, b.screen_rect, screen.layout.scale, state)
     size = size or fit_size(screen, b, word)
+    from core import popupkit
     img = screen.style.render_text(
-        word, size, tuple(screen.pressed.colour(name, col_button())[:3]))
+        word, size, tuple(popupkit.ink(
+            screen.pressed.colour(name, col_button()), state)[:3]))
     r = b.screen_rect
     # The button's glyph beside the word when both fit (work order 179).
     cx = hud.icon_beside(surface, r, glyphs.for_button("game_menu", name),

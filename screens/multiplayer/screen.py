@@ -56,6 +56,7 @@ class MultiplayerScreen(ScreenBase):
     EXTRA_SCREEN_IDS = (16, 17, 21, 22, 37, 41)
     USE_FRAME = False
     SHELL_WORN = True
+    ASTRA_AUTO = True
 
     def __init__(self, app):
         super().__init__(app)
@@ -218,7 +219,8 @@ class MultiplayerScreen(ScreenBase):
         panel = self.box_screen_rect("setup_panel") or shell.panels(L, True)
         # no fill: the screen's own picture stands in the panel (Data's
         # mockup of 21 November 2026), the edge and glow are the panel's
-        hud.panel(surface, panel, s, filled=False)
+        if not self._astra_frame():
+            hud.panel(surface, panel, s, filled=False)
         btns = mpsetup.buttons(fields)
         chosen = mpsetup.selected(fields,
                                   getattr(self._state, "settings_raw", None))

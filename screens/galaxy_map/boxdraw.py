@@ -296,6 +296,11 @@ def _draw_scroll(screen, surface, box, grid, scroll, hits):
         cx, cy, h = rect.centerx, rect.centery, max(2, rect.w // 3)
         pts = ([(cx, cy - h), (cx - h, cy + h), (cx + h, cy + h)] if top
                else [(cx, cy + h), (cx - h, cy - h), (cx + h, cy - h)])
+        from core import popupkit          # ASTRA EXTENSION: Astra's arrow
+        if popupkit.armed() and popupkit.arrow(surface, rect, top):
+            if field is not None:
+                hits.append((rect, field))
+            continue
         # LOOK EXCEPTION marking: a scroll arrow glyph in the box's text colour
         pygame.draw.polygon(surface, TEXT_COLOR[:3], pts)
         if field is not None:
@@ -469,7 +474,8 @@ def render(screen, surface):
         if is_monster_window(model):
             monsterbox.draw(screen, surface, r, model)
             hits.append((r[names[0]], None))
-            close = r["monster_close"]
+            close = r["monster_close"].move(      # ASTRA: off the steel edge
+                -int(r["monster_close"].w * 0.2), 0)
             syswindow.close_button(screen, surface, close,
                                    syswindow.close_label(screen))
             hits.append((close, model["close"]))

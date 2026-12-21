@@ -179,3 +179,24 @@ class ResearchChangeScreen(ResearchPanelScreen):
     #: panel is in focus (Data, 15 November 2026; `Dispatcher.render`).
     OVERLAY_BLUR = 6
     OVERLAY_BLUR_DIM = 110
+
+    def render(self, surface):
+        """ASTRA EXTENSION: the panel box is a steel popup window and the
+        entry boxes sunk glass inside it; everything else as the base."""
+        import pygame
+        from core import popupkit
+        if not popupkit.active() or not self.draws_this_frame():
+            return super().render(surface)
+        self._render_background(surface)
+        for box in self.boxes:
+            r = getattr(box, "screen_rect", None)
+            if box.name == "panel" and r is not None:
+                popupkit.window(surface, pygame.Rect(r), self.layout.scale)
+            elif box.name.startswith("entry_") and r is not None:
+                if not popupkit.glass(surface, pygame.Rect(r)):
+                    box.render(surface, self.ref_layout, self.style)
+            else:
+                box.render(surface, self.ref_layout, self.style)
+        self.render_content(surface)
+        self.render_shell(surface)
+        self.render_help(surface)

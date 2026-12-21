@@ -422,6 +422,7 @@ def _bottom(surface, screen, view, names):
            boost=False, type_role="body")
         _t(surface, screen, str(value), right, y - 4, 0x40, "number",
            "value", align="right", boost=False)
+    screen._astra_buttons = []
     cancel = sdwire.live_field(view.fields, geom.CANCEL)
     size = (cancel.x_end - cancel.x, cancel.y_end - cancel.y) \
         if cancel is not None else (69, 22)
@@ -431,6 +432,12 @@ def _bottom(surface, screen, view, names):
         native = (f.x, f.y, f.x_end, f.y_end) if f is not None else \
             (ident[1], ident[2], ident[1] + size[0], ident[2] + size[1])
         r = nd.rect(screen.layout, native)
+        if screen.ASTRA_AUTO and screen._astra_frame():
+            # ASTRA EXTENSION: the frame's steel covers this strip; the
+            # silver caps are drawn over it (`render_over_frame`)
+            screen._astra_buttons.append(
+                (key, r, "disabled" if f is None else hud_hover.pointer_state(r)))
+            continue
         hud.slant_button(surface, r, screen.layout.scale,
                          "disabled" if f is None else
                          hud_hover.pointer_state(r),

@@ -219,6 +219,11 @@ def render(surface, header_box, cols, labels, style, font_size,
     rect, which was `draw_thin_border`'s arithmetic in a second home.
     """
     from core import listgrid
+    from . import sumconsole
+    if sumconsole.active():             # ASTRA EXTENSION: Astra's frame
+        sumconsole.header(surface, listgrid.plate_rects(header_box, cols, scale),
+                          labels)
+        return
     listgrid.draw_headings(surface, header_box, cols, labels, style,
                            font_size, outline, text_color, scale)
 

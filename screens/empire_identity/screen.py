@@ -29,6 +29,7 @@ import logging
 import time
 import pygame
 from core import banner as bn
+from core import frameslot, shellconsole
 from core.hud import system
 from core.screen_base import ScreenBase
 from core.widgets.text_input import TextInput
@@ -279,8 +280,13 @@ class EmpireIdentityScreen(ScreenBase):
         if self._chain:
             self._render_busy(surface, L, labels)
 
-        if self.USE_FRAME:
+        if self.USE_FRAME and not frameslot.active("empire_identity"):
             self._render_frame(surface)
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: the title and the caps over Astra's frame."""
+        if frameslot.active("empire_identity"):
+            shellconsole.over_frame(self, surface)
 
     def editor_dormant(self, box):
         """The progress box shows only while the chain runs (INVENTION)."""

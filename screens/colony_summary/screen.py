@@ -410,9 +410,17 @@ class ColonySummaryScreen(ScreenBase):
                               tuple((id(b), tuple(b.ref_rect or ()))
                                     for b in boxes))
         box = self.box_rect("list_area")
+        cfg = self._data.get("list", {})
+        from . import sumconsole
+        if sumconsole.active():         # ASTRA EXTENSION: ten bands, drawing and hit
+            cached = getattr(self, "_astra_cfg", None)
+            if cached is None or cached[0] is not cfg:
+                cached = (cfg, dict(cfg, row_count=10))
+                self._astra_cfg = cached
+            cfg = cached[1]
         return (pygame.Rect(*self.layout.rect(box)) if box
                 else pygame.Rect(0, 0, 0, 0),
-                self._data.get("list", {}), self.layout.scale,
+                cfg, self.layout.scale,
                 len(self._rows))
 
     @property
@@ -501,7 +509,9 @@ class ColonySummaryScreen(ScreenBase):
         self._render_buttons(surface)
         self._render_header(surface)
         colonyplates.render_edges(self, surface)
-        self.render_shell(surface)
+        from . import sumconsole
+        if not sumconsole.active():          # (the frame has the plate)
+            self.render_shell(surface)
         # LAST, OVER THE FRAME. `COLMOVE::Draw_Cluster_(
         # mouse::Pointer_X_(), mouse::Pointer_Y_())` is the final
         # call of `Draw_Colony_Summary_Screen_` (colsum.cpp:506-511),

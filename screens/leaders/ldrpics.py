@@ -493,7 +493,9 @@ def draw_box(surface, rect, scale, place, zones=(), muted=False,
     if pic is None:
         return False
     surface.blit(tone(pic, key), r.topleft)
-    hud.panel(surface, r, scale, filled=False)
+    from . import ldrconsole
+    if not ldrconsole.active():         # ASTRA EXTENSION: the frame has the edge
+        hud.panel(surface, r, scale, filled=False)
     return True
 
 

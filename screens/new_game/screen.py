@@ -27,6 +27,8 @@ from core.hud import system, text as hudtext
 from core import backgrounds
 from core.screen_base import ScreenBase
 from screens.new_game.toggleart import ToggleArt
+from screens.new_game import newconsole
+from core import shellconsole
 
 log = logging.getLogger("new_game")
 
@@ -259,8 +261,15 @@ class NewGameScreen(ScreenBase):
         # picture on its own, the plate and the buttons, the help.
         backgrounds.draw(surface, self.SCREEN_NAME)
         self._render_shell_panels(surface)
-        self._render_frame(surface)     # the plate and the buttons
+        if not newconsole.active():
+            self._render_frame(surface)     # the plate and the buttons
         self.render_help(surface)
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: the title and the two caps over Astra's frame."""
+        if not newconsole.active():
+            return
+        shellconsole.over_frame(self, surface)
 
     def _render_shell_panels(self, surface):
         """The six panels, the settings' words and pictures, the switches."""
@@ -269,7 +278,14 @@ class NewGameScreen(ScreenBase):
         g = hudshell.element_gap(L)
         hov = self._hover
         for name in self.SHELL_PANELS:
-            if not (name == "toggles" and self._render_toggle_art(surface)):
+            if newconsole.active():
+                r = self._shell_panel(name)
+                if name == "toggles":
+                    if not self._render_toggle_art(surface, edge=False):
+                        newconsole.toggles_glass(surface, r)
+                else:
+                    newconsole.card_back(surface, r)
+            elif not (name == "toggles" and self._render_toggle_art(surface)):
                 hud.panel(surface, self._shell_panel(name), L.scale)
             # HD EXTENSION ui_system: the hover is the REAL click rect (the
             # whole panel of a setting, `handle_click`), a calm wash.
@@ -279,6 +295,9 @@ class NewGameScreen(ScreenBase):
         lfont = self.style.get_font(system.font(L, self.LABEL_ROLE))
         for cat in self._cfg.get("setting_slots", {}):
             panel, pic, ty, ly = self._shell_slot(cat)
+            if newconsole.active():
+                self._render_card(surface, cat, panel, cats)
+                continue
             # The outline UNDER the picture, just outside it: the picture
             # stays its source pixel for pixel (172's rule, check 006f).
             # HD EXTENSION ui_polish: the shown picture IS the chosen
@@ -337,7 +356,29 @@ class NewGameScreen(ScreenBase):
                 box.right + box.w // 2, box.y, row.right - box.right,
                 box.h), align="left")
 
-    def _render_toggle_art(self, surface):
+    def _render_card(self, surface, cat, panel, cats):
+        """ASTRA EXTENSION: one card in Astra's layout (local to its opening,
+        in 1226-wide units): head band, picture trough, value field."""
+        kk = newconsole.k(panel)
+        newconsole.head(surface, panel, cats.get(cat, {}).get("title", ""))
+        slot = self._cfg.get("setting_slots", {}).get(cat, {})
+        sw, sh = (slot.get("rect") or (0, 0, 600, 306))[2:]
+        room = pygame.Rect(panel.x + int(16 * kk), panel.y + int(126 * kk),
+                           panel.w - int(32 * kk), int(610 * kk))
+        f = min(room.w / sw, room.h / sh)
+        pic = pygame.Rect(0, 0, int(sw * f), int(sh * f))
+        pic.center = room.center
+        newconsole.trough(surface, pic, kk)
+        img = self.setting_picture(cat)
+        if img is not None:
+            surface.blit(img, pic)
+        label = self._labels.get(cat, "")
+        if label:
+            plate = pygame.Rect(0, 0, int(720 * kk), int(100 * kk))
+            plate.midtop = (panel.centerx, panel.y + int(755 * kk))
+            newconsole.value(surface, panel, plate, label)
+
+    def _render_toggle_art(self, surface, edge=True):
         """HD EXTENSION toggle_art: the picture fills the switches' panel,
         clipped to its outline, the panel's edge drawn over it, its parts
         lit or dim by the switches (`toggleart`). False — no picture, the
@@ -354,7 +395,8 @@ class NewGameScreen(ScreenBase):
         if img is None:
             return False
         surface.blit(img, rect)
-        hud.panel(surface, rect, self.ref_layout.scale, filled=False)
+        if edge:
+            hud.panel(surface, rect, self.ref_layout.scale, filled=False)
         return True
 
     def _wash(self, surface, rect):

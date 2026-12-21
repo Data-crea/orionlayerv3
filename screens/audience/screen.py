@@ -77,6 +77,8 @@ class AudienceScreen(ScreenBase):
     REGIONS = (("stage", (0, 0, 639, 479), True, True),)
     SHELL_STAGE = "stage"
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title + caps over it
+    ASTRA_GLASS = False
 
     def __init__(self, app):
         super().__init__(app)

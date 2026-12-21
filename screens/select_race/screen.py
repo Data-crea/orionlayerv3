@@ -24,7 +24,8 @@ from core.screen_base import ScreenBase
 log = logging.getLogger("select_race")
 TYPE_RADIO = 1          # FIELD_TYPE_RADIO, orion2_consts.h:206
 from core import colourstate
-from screens.select_race import racepanel, traittip
+from screens.select_race import racepanel, traittip, srconsole
+from core import shellconsole
 from screens.select_race.renderer import render_race_grid, grid_cell_rect
 from screens.select_race.info_panel import (
     render_race_name, render_race_description, render_race_traits,
@@ -223,7 +224,12 @@ class SelectRaceScreen(ScreenBase):
         # content boxes; the grid stays and keeps its own frame.
         _skip_picture = {"info_panel", "race_name", "race_picture",
                          "race_description", "race_traits"}
+        astra = srconsole.active()
+        if astra:
+            srconsole.under(self, surface, _skip_picture if pic else ())
         for box in self.boxes:
+            if astra:
+                break
             if box.style.get("skin") in ("inner_panel", "thin_border"):
                 if pic and box.name in _skip_picture:
                     continue
@@ -301,14 +307,27 @@ class SelectRaceScreen(ScreenBase):
                         mouse_input.pos())
 
         # Frame overlay
-        if self.USE_FRAME:
+        if self.USE_FRAME and not astra:
             self._render_frame(surface)
         # the full text of the trait under the mouse, over everything
         if not pic and getattr(self, "_trait_hover", None):
-            traittip.draw(surface, L, self.style, self._trait_hover)
+            if srconsole.active():
+                # ASTRA EXTENSION: the frame is drawn after this screen and
+                # would cover the box: it is drawn in `render_over_frame`
+                self._tip_over = self._trait_hover
+            else:
+                traittip.draw(surface, L, self.style, self._trait_hover)
         self._trait_hover = None
 
     # ── Input ─────────────────────────────────────────────
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: the title and the caps over Astra's frame."""
+        if srconsole.active():
+            shellconsole.over_frame(self, surface)
+            tip, self._tip_over = getattr(self, "_tip_over", None), None
+            if tip:
+                traittip.draw(surface, self.layout, self.style, tip)
 
     def _race_at_screen_pos(self, screen_x, screen_y):
         """Return race id under cursor in the grid, or None."""

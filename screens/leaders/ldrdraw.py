@@ -41,6 +41,7 @@ from core import nativedraw
 
 from . import ldrgeom as geom
 from . import ldrpics
+from . import ldrconsole
 
 #: The row text colours as the ORIGINAL names them — palette indices
 #: (`_normal_text_colors` 68, `_selected_text_colors` 71, `_red_colors`
@@ -126,6 +127,9 @@ def draw_strip_box(surface, screen, native):
     """A strip's box, where `strip_rect` puts it. DEVIATION
     `inner_boxes_drawn`, as `draw_box`."""
     r = strip_rect(screen.layout, native)
+    if ldrconsole.active():             # ASTRA EXTENSION: Astra's frame
+        ldrconsole.box(surface, screen, native, "strip", rect=r)
+        return r
     hud.panel(surface, r, screen.layout.scale)
     return r
 
@@ -148,6 +152,14 @@ def detail_key(screen):
     return ldrpics.leader_key(sel) if sel >= 0 else "detail"
 
 
+def _box(surface, screen, native, kind):
+    """A box without its picture: the HUD panel, or Astra's glass."""
+    if ldrconsole.active():             # ASTRA EXTENSION: Astra's frame
+        ldrconsole.box(surface, screen, native, kind)
+    else:
+        nativedraw.draw_box(surface, screen, native)
+
+
 def draw_frame_boxes(surface, screen, slots=None, art=None):
     """The boxes behind everything, each a glass HUD panel (work order
     174's blocks): four rows, the view box, the galaxy box, two strips.
@@ -166,14 +178,14 @@ def draw_frame_boxes(surface, screen, slots=None, art=None):
                 word_zones(screen, i, row, art),
                 words=slot_of(screen, row).text_area if row else None,
                 key=ldrpics.leader_key(row.index) if row else "empty"):
-            nativedraw.draw_box(surface, screen, row_box(i))
+            _box(surface, screen, row_box(i), "row")
     from . import ldrsystem
     if not ldrsystem.draw_box(surface, screen, art):
-        nativedraw.draw_box(surface, screen, geom.VIEW_BOX)
+        _box(surface, screen, geom.VIEW_BOX, "view")
     if not ldrpics.draw_box(surface, nativedraw.rect(layout, geom.GALAXY_BOX),
                             layout.scale, "minimap", map_zones(screen),
                             key=detail_key(screen)):
-        nativedraw.draw_box(surface, screen, geom.GALAXY_BOX)
+        _box(surface, screen, geom.GALAXY_BOX, "galaxy")
     draw_strip_box(surface, screen, geom.VIEW_STRIP)
     draw_strip_box(surface, screen, geom.MAP_STRIP)
 

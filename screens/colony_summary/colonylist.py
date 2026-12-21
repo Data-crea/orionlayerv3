@@ -351,20 +351,25 @@ def render(surface, rows, area, cfg, layout, style, first=0,
     from core import listgrid
     _bands = colonytrack.all_bands(area, cfg)
     _skip = (colonyscroll.COLUMN,)
-    listgrid.draw_row_fills(
-        surface, _bands, cols, _skip, first,
-        lambda _li: (scanned is not None and _li < len(rows)
-                     and rows[_li]["index"] == scanned),
-        # Read NOW, not the import-time constants: the frame colour can
-        # change while the game runs (work order 170).
-        *listgrid.row_palette()[:3])
-    listgrid.draw_cell_plates(surface, _bands, cols, _skip, style, scale,
-                              listgrid.row_palette()[3])
+    from . import sumconsole
+    _astra = sumconsole.active()        # ASTRA EXTENSION: Astra's frame
+    _sel = (lambda _li: (scanned is not None and _li < len(rows)
+                         and rows[_li]["index"] == scanned))
+    if _astra:
+        sumconsole.rows(surface, _bands, cols, _skip, first, len(rows), _sel)
+    else:
+        listgrid.draw_row_fills(
+            surface, _bands, cols, _skip, first, _sel,
+            # Read NOW, not the import-time constants: the frame colour can
+            # change while the game runs (work order 170).
+            *listgrid.row_palette()[:3])
+        listgrid.draw_cell_plates(surface, _bands, cols, _skip, style, scale,
+                                  listgrid.row_palette()[3])
     # HD EXTENSION ui_polish: the selected colony also wears a lit bar on
     # the row's left edge (the HUD table's selected-row mark), so it is
     # found at a glance in a striped list.
     _span = listgrid.plated_span(cols, _skip)
-    if _span is not None and scanned is not None:
+    if _span is not None and scanned is not None and not _astra:
         from core.hud import style as _hs
         _bar = max(3, int(4 * scale))
         for _band, (_by, _bh) in enumerate(_bands):

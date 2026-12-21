@@ -407,7 +407,10 @@ def reset_button(screen, surface, rect, word, size, live):
     hud.small_button(surface, rect, screen.layout.scale,
                      "hover" if live and rect.collidepoint(mouse_input.pos())
                      else "normal")
-    col = system.colour("text_secondary" if live else "disabled")
+    from core import popupkit
+    col = popupkit.ink(system.colour("text_secondary" if live else "disabled"),
+                       None if (live or popupkit.armed()) else "disabled")
+    # ASTRA: on the steel cap every RESET word has the same dark ink
     size = groupfit.common_size(screen.style, [(word, int(rect.w * 0.9))],
                                 size)
     img = screen.style.render_text(word, size, tuple(col[:3]))
@@ -562,7 +565,9 @@ def _render_button(screen, surface, rect, word, size):
     hud.small_button(surface, rect, screen.layout.scale,
                      "hover" if rect.collidepoint(mouse_input.pos())
                      else "normal")
-    img = screen.style.render_text(word, size, tuple(col_option()[:3]))
+    from core import popupkit
+    img = screen.style.render_text(
+        word, size, tuple(popupkit.ink(col_option())[:3]))
     surface.blit(img, (rect.x + (rect.w - img.get_width()) // 2,
                        rect.y + (rect.h - img.get_height()) // 2))
 

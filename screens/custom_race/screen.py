@@ -15,6 +15,7 @@ import pygame
 from core.hud import blocks as hud
 from core.hud import system
 from core.screen_base import ScreenBase
+from core import frameslot, shellconsole
 from screens.custom_race.renderer import (
     render_race_picks_panel, render_specials_panel,
     picks_hit_test, specials_hit_test, specials_content_height, _c,
@@ -375,7 +376,16 @@ class CustomRaceScreen(ScreenBase):
         # NineSlice art, thin_border the rounded outline. Both live in
         # core/style.py, so this screen no longer carries its own copy
         # of the border arithmetic.
+        astra = frameslot.active("custom_race")
+        if astra:
+            for name in ("race_picks_panel", "specials_panel",
+                         "description_panel", "picks_score_bar"):
+                r = self.box_screen_rect(name)
+                if r is not None:
+                    shellconsole.glass(surface, r)
         for box in self.boxes:
+            if astra:
+                break
             if box.style.get("skin") in ("inner_panel", "thin_border"):
                 box.render(surface, self.layout, self.style)
 
@@ -427,7 +437,7 @@ class CustomRaceScreen(ScreenBase):
                             self._message("race_name", racename.LABEL))
 
         # Frame overlay
-        if self.USE_FRAME:
+        if self.USE_FRAME and not astra:
             self._render_frame(surface)
 
         # ── Bottom bar (ONE F3-movable box, on top of frame) ──
@@ -436,6 +446,11 @@ class CustomRaceScreen(ScreenBase):
 
         # ── Message box, above everything it interrupts ──
         self._render_popup(surface, L)
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: the title and the caps over Astra's frame."""
+        if frameslot.active("custom_race"):
+            shellconsole.over_frame(self, surface)
 
     def _render_popup(self, surface, L):
         """Draw the message box; also previewed while the editor runs.
@@ -503,8 +518,9 @@ class CustomRaceScreen(ScreenBase):
         half = sw // 2
         gap = max(2, int(8 * L.scale))
         for x0 in (sx, sx + half + gap // 2):
-            hud.panel(surface, pygame.Rect(x0, sy, half - gap // 2, sh),
-                      L.scale)
+            if not frameslot.active("custom_race"):
+                hud.panel(surface, pygame.Rect(x0, sy, half - gap // 2, sh),
+                          L.scale)
 
         from screens.custom_race.renderer import (
             COL_LABEL, COL_VALUE_POS, COL_VALUE_NEG)

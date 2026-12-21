@@ -273,7 +273,9 @@ def _button(screen, surface, rect, label, size, state=None):
         # cyan edge, not the generic pale active fill (as the OL tabs do)
         gmorion.selected_edge(surface, rect, screen.layout.scale)
     _text(screen, surface, label, rect.inflate(-rect.h // 3, 0), size,
-          col_text() if state != "disabled" else col_state(), "centre")
+          __import__("core.popupkit", fromlist=["ink"]).ink(
+              col_text() if state != "disabled" else col_state(), state),
+          "centre")
 
 
 def _stepper(screen, surface, geo, name, label, size):

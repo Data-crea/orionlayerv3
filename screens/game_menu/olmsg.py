@@ -301,12 +301,12 @@ def render(screen, surface, geo):
     r = geo["msg_all"]
     hud.small_button(surface, r, scale,
                      "hover" if r.collidepoint(mouse) else "normal")
-    word = screen.style.render_text(lang.tr("Show all"), size,
-                                    tuple(gmorion.col_option()[:3]))
+    from core import popupkit
+    _ink = tuple(popupkit.ink(gmorion.col_option())[:3])
+    word = screen.style.render_text(lang.tr("Show all"), size, _ink)
     while word.get_width() > r.w * 0.9 and size > 8:
         size -= 1
-        word = screen.style.render_text(lang.tr("Show all"), size,
-                                        tuple(gmorion.col_option()[:3]))
+        word = screen.style.render_text(lang.tr("Show all"), size, _ink)
     surface.blit(word, (r.centerx - word.get_width() // 2,
                         r.centery - word.get_height() // 2))
     size = gmorion.row_font(screen)

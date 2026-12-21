@@ -217,7 +217,9 @@ def render(surface, box, cfg, local, layout, style, font_scale,
     # (work order 170); this box sits inside colony_panel's HUD panel.
     # GLASS since work order 174 — the panel's own fill, edgeless.
     from core.hud import glass
-    glass.draw(surface, rect)
+    from . import sumconsole
+    if not sumconsole.active():         # ASTRA EXTENSION: the frame's glass
+        glass.draw(surface, rect)
     left, right = value_column(rect, cfg, layout, frame_inset)
     # HD EXTENSION ui_system: labels description, values metric.
     label_size = layout.font_size(int(system.font_px("description") * font_scale))

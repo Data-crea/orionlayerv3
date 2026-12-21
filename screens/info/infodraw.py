@@ -30,7 +30,7 @@ from core.hud import system
 from core import lang
 from core import nativedraw as nd
 
-from . import infobox, infogeom as geom, infopages as pages
+from . import infobox, infoconsole, infogeom as geom, infopages as pages
 
 T = modtexts.text
 #: The Info screen's text colours, `_info_normal_color` / `_high_color`
@@ -109,8 +109,14 @@ def draw_frame(surface, screen, page):
     # In the shell the content panel is the screen's own box (the original's
     # content area reaches up under the title, which stands on the plate).
     panel = screen.box_screen_rect("content_panel")
-    nd.draw_box(surface, screen, geom.LEFT_PANEL)
-    if panel is not None and getattr(screen, "SHELL_WORN", False):
+    astra = infoconsole.active()        # ASTRA EXTENSION: Astra's frame
+    if astra:
+        infoconsole.panels(surface, screen)
+    else:
+        nd.draw_box(surface, screen, geom.LEFT_PANEL)
+    if astra:
+        pass
+    elif panel is not None and getattr(screen, "SHELL_WORN", False):
         hud.panel(surface, panel, screen.ref_layout.scale)
     else:
         nd.draw_box(surface, screen, geom.CONTENT)
@@ -120,6 +126,10 @@ def draw_frame(surface, screen, page):
         for k, n in enumerate(pages_names())], margin=8)
     for k, name in enumerate(pages_names()):
         r = R(screen, geom.tab_rect(k))
+        if astra:
+            infoconsole.tab(surface, r, T(f"info.tab.{name}", name).upper(),
+                            "active" if k == page else "normal")
+            continue
         hud.small_button(surface, r, layout.scale,
                          "active" if k == page else "normal")
         infobox.line(surface, screen, T(f"info.tab.{name}", name).upper(),
@@ -131,6 +141,11 @@ def draw_frame(surface, screen, page):
                                    else "text_primary"), "center")
     # EXIT: the slanted closing action in the content panel's corner; the
     # page's title stands on the shell's plate (work order 225).
+    if astra:
+        infoconsole.exit_(surface, screen.exit_rect(), T("info.exit", "RETURN"))
+        return
+    if getattr(screen, "ASTRA_AUTO", False) and screen._astra_frame():
+        return                      # ASTRA EXTENSION: the cap over the frame
     shell.draw_button(surface, screen.exit_rect(), screen.ref_layout,
                       T("info.exit", "RETURN"), screen.style)
 
@@ -140,6 +155,9 @@ def field(surface, screen, native):
     striped green box) is the shared field since work order 223 —
     inside the two panels, not a third panel."""
     r = R(screen, native)
+    if infoconsole.active():            # ASTRA EXTENSION: Astra's frame
+        infoconsole.field(surface, r)
+        return r
     hud.field(surface, r, screen.layout.scale)
     return r
 
@@ -164,12 +182,18 @@ def draw_stardate(surface, screen, stardate):
     x, y = geom.STARDATE_AT
     r = R(screen, (x - 60, y - 9, x + 60, y + 9))
     text = pages.stardate_text(stardate, lang.engine_language_number())
+    if infoconsole.active():            # ASTRA EXTENSION: Astra's frame
+        infoconsole.stardate(surface, screen, text)
+        return
     infobox.line(surface, screen, text, r, px(screen, "name"), HIGH, "center")
 
 
 def draw_chart(surface, screen, player):
     """`Draw_Maint_Income_Chart_` (info.cpp:732-776) in HUD parts."""
-    nd.draw_box(surface, screen, geom.CHART_BOX)
+    if infoconsole.active():            # ASTRA EXTENSION: Astra's frame
+        infoconsole.chart_glass(surface, screen)
+    else:
+        nd.draw_box(surface, screen, geom.CHART_BOX)
     income, maint, pct, net = pages.chart(player)
     h = geom.BAR_BOTTOM - geom.BAR_TOP
     # a bar is skipped when its value is below 1 (info.cpp:688); a negative
@@ -476,7 +500,6 @@ def prose(surface, screen, key, native, body, struct=None, given=None,
         # the picture's room is the text's no more: the picture stands where
         # it always did, whatever the size or the text
         rect.h -= int(rect.h * HOWTO_ART_H) + 16
-    from . import inforef
     box = infoprose.ProseBox(key, rect, body or "",
                              int(base * infoprose.SIZE_UP), NORMAL, base,
                              struct, inforef.picture, given)
@@ -495,6 +518,11 @@ def group_size(screen, items, margin=20):
 
 def button(surface, screen, native, words, active=False, group=None):
     r = R(screen, native)
+    if infoconsole.active():            # ASTRA EXTENSION: Astra's frame
+        infoconsole.tab(surface, r, (words or "").upper(),
+                        "active" if active else "normal",
+                        group if group is not None else None)
+        return
     hud.small_button(surface, r, screen.layout.scale,
                      "active" if active else "normal")
     # Capitals (work order 225): a control's word, as every button's.

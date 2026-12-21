@@ -156,6 +156,7 @@ class ResearchSelectScreen(ResearchPanelScreen):
     LAYOUT_PATH = "screens/research_select/layout.json"
     HAS_EXIT = False
     SHELL_WORN = True
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title + caps over it
 
     def __init__(self, app):
         super().__init__(app)

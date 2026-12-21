@@ -185,6 +185,10 @@ def _draw_scroll(surface, screen, block):
     block's first row of the stack's rows (flt2.cpp:84-107)."""
     ships = block.get("ship_idx") or []
     rows = -(-len(ships) // geom.GRID_COLUMNS)
+    from . import ldrconsole
+    if ldrconsole.active():             # ASTRA EXTENSION: Astra's frame
+        return ldrconsole.scroll(surface, screen, max(0, int(block.get("first_row", 0))),
+                                 geom.GRID_ROWS, rows)
     if rows <= geom.GRID_ROWS:
         return
     hud.scrollbar(surface, nativedraw.rect(screen.layout, geom.SCROLL_TRACK),
@@ -262,6 +266,9 @@ def _draw_grid(surface, screen, view, game_state, art, block):
     layout = screen.layout
     size = system.font(layout, "description")      # HD EXTENSION ui_system
     ink = system.colour("text_primary")
+    from . import ldrconsole
+    if ldrconsole.active():             # ASTRA EXTENSION: the cells' glass
+        ldrconsole.grid_cells(surface, screen)
     for slot in range(geom.GRID_COLUMNS * geom.GRID_ROWS):
         k = first + slot
         if k >= len(ships):

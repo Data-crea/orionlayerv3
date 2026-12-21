@@ -222,6 +222,8 @@ def _row_parts(out, names):
             fw = int(r.w * ROW_RULE["field_w"])
             if name == "glass":
                 fw = int(r.w * 0.16)
+            if name == "mod_choice":    # ASTRA: room for "Astra Komplett (privat)"
+                fw = int(r.w * 0.52)
             if name == "colours":
                 # ends before the player-colour swatches (`swatch_x`)
                 fw = int(r.w * (ROW_RULE["swatch_x"] - ROW_RULE["value_x"]
@@ -366,7 +368,8 @@ def _state(rect):
 
 def _render_close(screen, surface, rect, scale):
     hud.small_button(surface, rect, scale, _state(rect))
-    col = hudtext.colour("button")
+    from core import popupkit
+    col = popupkit.ink(hudtext.colour("button"))
     m = rect.w // 3
     w = max(2, rect.w // 12)
     # LOOK EXCEPTION marking: the close button's cross, in the button word's colour
@@ -397,7 +400,9 @@ def _render_tabs(screen, surface, geo, scale):
         r = rects[name]
         on = screen.orionlayer.tab == name
         hud.small_button(surface, r, scale, _state(r))
-        col = tuple(cyan if on else system.colour("text_primary"))
+        from core import popupkit
+        col = tuple(popupkit.ink(system.colour("text_primary")) if not on
+                    else (0, 90, 140) if popupkit.armed() else cyan)
         if on:
             gmorion.selected_edge(surface, r, scale)
         # the messages tab's icon is Data's own picture from the mod
@@ -439,6 +444,7 @@ def _render_footer(screen, surface, geo, scale):
     """APPLY & CLOSE is the window's primary action: the lit action
     button, its word in the `button` role with a margin to the edge (HD
     EXTENSION `ui_r3`: it filled the button edge to edge at 1.2)."""
+    from core import popupkit              # ASTRA: dark word on the light cap
     r = geo["apply"]
     hud.action_button(surface, r, scale, _state(r))
     word = say(screen, "apply", "Apply & Close").upper()
@@ -447,7 +453,7 @@ def _render_footer(screen, surface, geo, scale):
         system.font(screen.layout, "button"))
     img = screen.style.render_text(
         groupfit.ellipsize(screen.style, word, size, int(r.w * 0.84)), size,
-        tuple(system.colour("text_primary")[:3]))
+        tuple(popupkit.ink(system.colour("text_primary"), _state(r))[:3]))
     hudtext.blit(surface, img, r)
     lines = notes(screen)
     size = system.font(screen.layout, "secondary")

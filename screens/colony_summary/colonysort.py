@@ -309,6 +309,10 @@ def render(surface, buttons, active_key, mouse, style):
             state = "hover"
         else:
             state = "normal"
+        from . import sumconsole
+        if sumconsole.active():         # ASTRA EXTENSION: Astra's frame
+            sumconsole.sort_key(surface, button.hit, word, state)
+            continue
         hud.small_button(surface, button.hit, _scale_of(surface), state)
         groupfit.draw(surface, style, word, button.hit, size,
                       hudtext.colour("button"))
@@ -348,4 +352,8 @@ def render_return(surface, screen):
     # The shell's closing action since work order 225 (decision 87): the
     # slanted shell button, no glyph, at the rectangle's bottom right.
     from core.hud import shell
+    from . import sumconsole
+    if sumconsole.active():             # ASTRA EXTENSION: Astra's frame
+        sumconsole.ret(surface, rect, label)
+        return
     shell.draw_button(surface, rect, screen.layout, label, screen.style)

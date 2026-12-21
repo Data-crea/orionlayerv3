@@ -192,7 +192,8 @@ class RacesScreen(ScreenBase):
                                view.buttons if view is not None else {},
                                (self._armed or self._last_sent) if who
                                else None)
-        self.render_shell(surface)
+        if not racesdraw.racesconsole.active():     # (the frame has the title)
+            self.render_shell(surface)
         if view is not None and view.state == raceswire.IN_BOX:
             from screens.fleets import fltbox
             with self.island():          # the engine's box keeps its place

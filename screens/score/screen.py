@@ -93,6 +93,7 @@ class ScoreScreen(ScreenBase):
     SCREEN_NAME = "score"
     GAME_SCREEN_ID = 87
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title/caps over it
     SHELL_WORN = True
 
     def __init__(self, app):
@@ -154,7 +155,11 @@ class ScoreScreen(ScreenBase):
         L = self.ref_layout
         s = L.scale
         panel = self.box_screen_rect("table") or self.shell.panels(L)
-        hud.panel(surface, panel, s, dense=True)
+        from core import shellconsole           # ASTRA EXTENSION: glass under the frame
+        if not (self.ASTRA_AUTO and self._astra_frame()):
+            hud.panel(surface, panel, s, dense=True)
+        else:
+            shellconsole.glass(surface, panel)
         inner = shell.inner(panel, L).inflate(-2 * int(28 * s), 0)
         header = f"{score['name']}, {score['race_name']}".strip(", ")
         rows = rows_of(score)

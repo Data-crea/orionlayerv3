@@ -322,6 +322,9 @@ def list_cfg(screen):
     one config dict.
     """
     cfg = dict(screen._data.get("list", {}))
+    from . import sumconsole
+    if sumconsole.active():             # ASTRA EXTENSION: ten bands, as the
+        cfg["row_count"] = 10           # frame's glass and the original
     cfg["names_state"] = names_for(screen).state
     cfg["turns"] = turns_format(getattr(names_for(screen), "strings", None),
                                 cfg.get("turns", "- {turns}t"))

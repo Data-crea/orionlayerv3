@@ -14,6 +14,7 @@ import pygame
 from core.hud import blocks as hud
 from core.hud import system
 from core import palette
+from core import frameslot, shellconsole
 from core import gridlayout
 
 _c = palette.for_section("empire_identity")
@@ -44,6 +45,11 @@ def draw_thin_box(surface, L, rect, fill=True):
     bx, by = L.pos(rect[0], rect[1])
     bw, bh = L.size(rect[2], rect[3])
     r = pygame.Rect(bx, by, bw, bh)
+    if frameslot.active("empire_identity"):
+        # ASTRA EXTENSION: dark glass in the frame's opening, no HUD edge
+        if fill:
+            shellconsole.glass(surface, r)
+        return r
     hud.panel(surface, r, L.scale, filled=fill)
     return r
 

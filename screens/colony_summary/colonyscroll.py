@@ -273,6 +273,11 @@ def render(surface, area, cfg, scale, colour, first, rows_drawn, total):
     # THE TRACK AND ITS THUMB, under the arrows. Nothing at all below
     # ten colonies — see `slider`.
     thumb = slider(area, cfg, scale, first, total)
+    from . import sumconsole
+    if sumconsole.active():             # ASTRA EXTENSION: Astra's frame
+        sumconsole.scroll(surface, up, down, track(area, cfg, scale), thumb,
+                          first > 0, first + rows_drawn < total)
+        return
     if thumb is not None:
         tr = track(area, cfg, scale)
         # The four corner dots mark the track's own ends

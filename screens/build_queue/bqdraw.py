@@ -62,14 +62,24 @@ E_TITLE, E_COST, E_MAINT, E_TIME, E_TURNS = 210, 242, 367, 211, 544
 def draw(surface, screen, view, state, names, hover):
     # The shell's three panels (work order 225), then the original's boxes
     # inside them. The title stands on the plate now (`screen._title`).
+    astra = bool(screen.ASTRA_AUTO and screen._astra_frame())
+    _astra_colours(astra)
     for name in ("left_panel", "middle_panel", "right_panel"):
         r = screen.box_screen_rect(name)
         if r is not None:
-            hud.panel(surface, r, screen.ref_layout.scale)
+            if screen.ASTRA_AUTO and screen._astra_frame():
+                from core import shellconsole      # ASTRA EXTENSION
+                shellconsole.glass(surface, r)
+            else:
+                hud.panel(surface, r, screen.ref_layout.scale)
     # ONE EDGE PER GROUP (DEVIATION `one_edge`): the two lists are their
     # panels; the middle panel's boxes are its cells. The queue's rows are
     # fields of their own (`_queue`).
     for box in (w.PICTURE_BOX, w.SUMMARY_BOX, w.DESCRIPTION_BOX):
+        if astra:
+            from core import shellconsole          # ASTRA EXTENSION
+            shellconsole.glass(surface, nd.rect(screen.layout, box))
+            continue
         hud.field(surface, nd.rect(screen.layout, box), screen.layout.scale)
     product = hover if hover is not None else view.items[0]
     _picture(surface, screen, view, state, names, product)
@@ -79,6 +89,20 @@ def draw(surface, screen, view, state, names, hover):
     _summary(surface, screen, view, state, names, hover)
     _description(surface, screen, view, state, product)
     _buttons(surface, screen, state, view)
+
+
+#: ASTRA EXTENSION: under Astra's frame the words wear the other screens'
+#: blue-white inks (Data's November mockup was orange and gold).
+_ASTRA = dict(TITLE=(165, 234, 255), SELECTED=(103, 214, 236),
+              INFO=(150, 215, 235), LABEL=(150, 185, 205),
+              VALUE=(240, 244, 248), ITEM=(214, 226, 236),
+              ROW=(222, 232, 240), QUEUE=(228, 236, 243), RULE=(70, 110, 140))
+_ORIGINAL = {k: getattr(col, k) for k in _ASTRA}
+
+
+def _astra_colours(on):
+    for k, v in (_ASTRA if on else _ORIGINAL).items():
+        setattr(col, k, v)
 
 
 def _title(surface, screen, view, names):
@@ -464,8 +488,20 @@ def _buttons(surface, screen, state, view):
     size = buttonfit.group_size(
         screen.style, screen.layout,
         [(r, screen.word(k), bqmiddle.BUTTONS.get(k)) for k, r in placed])
+    astra = bool(screen.ASTRA_AUTO and screen._astra_frame())
     for key, r in placed:
         icon = bqmiddle.BUTTONS.get(key)
+        if astra:
+            # ASTRA EXTENSION: the silver caps of the other screens
+            from core import shellconsole
+            lit = view.auto_building != 0 if key == "auto" else (
+                key in MODE_BUTTONS and MODE_BUTTONS[key] ==
+                getattr(view, "field_mode", w.MODE_NONE))
+            if shellconsole.cap(surface, r, screen.word(key).upper(),
+                                hud_hover.pointer_state(
+                                    r, "active" if lit else "normal"),
+                                key == "ok"):
+                continue
         if key == "auto":
             # A TOGGLE inside a panel: rectangular, "selected" while on
             # (work order 225, decisions 88 and 92).

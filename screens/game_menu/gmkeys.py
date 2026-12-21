@@ -145,8 +145,9 @@ def _button(screen, surface, rect, word, size, state=None):
     hud.small_button(surface, rect, screen.layout.scale,
                      state or ("hover" if rect.collidepoint(
                          mouse_input.pos()) else "normal"))
+    from core import popupkit
     _text(screen, surface, word, rect.inflate(-rect.w // 10, 0), size,
-          gmorion.col_option(), "center")
+          popupkit.ink(gmorion.col_option(), state), "center")
 
 
 def _key_word(char):

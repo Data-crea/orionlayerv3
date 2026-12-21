@@ -46,7 +46,7 @@ from core.screen_base import ScreenBase
 from core.technames import TechNames
 from core import nativeview as nat
 
-from . import infobox, infodraw, infogeom as geom, infopages as pages
+from . import infobox, infoconsole, infodraw, infogeom as geom, infopages as pages
 from . import infotexts, infoview
 from .infosearch import SearchField
 from .infotexts import PAGES
@@ -183,7 +183,8 @@ class InfoScreen(ScreenBase):
         if me is not None:
             infodraw.draw_chart(surface, self, me)
             getattr(infoview, PAGES[self.page])(self, surface, me)
-        self.render_shell(surface)
+        if not infoconsole.active():
+            self.render_shell(surface)
         self.render_help(surface)
         # HD EXTENSION `race_hover_help`: the line under the pointer explains
         # itself without a click (the right-click help dims; this does not)
@@ -191,6 +192,11 @@ class InfoScreen(ScreenBase):
         if tip is not None and self.page == RACES and not self.help.visible:
             from . import racetip
             racetip.draw(surface, self, *tip)
+
+    def render_over_frame(self, surface):
+        """ASTRA EXTENSION: the page's title on the frame's empty plate."""
+        if infoconsole.active():
+            infoconsole.title(surface, self._title())
 
     # ── Right-click help (billhelp.cpp:3-40, info.cpp:1936-1947) ──
 

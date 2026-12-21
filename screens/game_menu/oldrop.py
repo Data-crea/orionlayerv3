@@ -177,16 +177,26 @@ def handle_click(screen, geo, x, y):
 
 def render_field(screen, surface, geo, name, size, colour):
     """The closed field: the value and the arrow."""
-    from . import gmorion
     rect = geo[name + "_field"]
     hud.field(surface, rect, screen.layout.scale,
               on=screen.orionlayer.drop == name)
     pad = max(4, rect.h // 4)
-    gmorion._text(screen, surface, word(screen, name, current(screen, name),
-                                        surface.get_width()),
-                  size, colour, rect.x + pad, rect,
-                  rect.w - pad * 2 - rect.h // 2, fit=True)
+    _centred(screen, surface, rect, word(screen, name, current(screen, name),
+                                         surface.get_width()),
+             size, colour, rect.w - pad * 2 - rect.h)
     _arrow(surface, rect, colour)
+
+
+def _centred(screen, surface, rect, text, size, colour, room):
+    """ASTRA EXTENSION (Data, 20 Dec 2026): the value stands in the MIDDLE
+    of the field (the arrow's strip is left out), squeezed to the room."""
+    img = screen.style.render_text(text, size, tuple(colour[:3]))
+    while room > 0 and img.get_width() > room and size > 8:
+        size -= 1
+        img = screen.style.render_text(text, size, tuple(colour[:3]))
+    mid = rect.x + (rect.w - rect.h // 2) // 2
+    surface.blit(img, (mid - img.get_width() // 2,
+                       rect.y + (rect.h - img.get_height()) // 2))
 
 
 def _arrow(surface, rect, colour):
@@ -214,8 +224,8 @@ def render_list(screen, surface, geo):
         hud.field(surface, rect, screen.layout.scale, on=value == now)
         if rect.collidepoint(mouse_input.pos()) and value != now:
             hud.outline(surface, rect, screen.layout.scale, lit=True)
-        pad = max(4, rect.h // 4)
-        gmorion._text(screen, surface, word(screen, w.drop, value,
-                                            surface.get_width()),
-                      size, gmorion.col_option(), rect.x + pad, rect,
-                      rect.w - 2 * pad, fit=True)
+        img = screen.style.render_text(
+            word(screen, w.drop, value, surface.get_width()), size,
+            tuple(gmorion.col_option()[:3]))
+        surface.blit(img, (rect.centerx - img.get_width() // 2,
+                           rect.y + (rect.h - img.get_height()) // 2))

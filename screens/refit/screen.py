@@ -66,6 +66,7 @@ class RefitScreen(ScreenBase):
     GAME_SCREEN_ID = None
     SHARES_GAME_SCREEN_ID = geom.SHARED_SCREEN_ID
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title + caps over it
     SHELL_WORN = True
     #: THE SCREEN SHELL (work order 225): the popup's content — the grid,
     #: the arrows and the scroll, the info box (native 159..479 x 46..425)

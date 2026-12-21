@@ -96,6 +96,7 @@ class ShipDesignScreen(ScreenBase):
     # source); `sdgeom` names the same, and the smoke group holds the two.
     GAME_SCREEN_ID = 3
     USE_FRAME = False
+    ASTRA_AUTO = True       # ASTRA EXTENSION: Astra's frame, title + caps over it
     SHELL_WORN = True
     #: THE SCREEN SHELL (work order 225): the designer's page — its panels
     #: run the original's whole width, name box to bottom line — fitted into
@@ -104,6 +105,15 @@ class ShipDesignScreen(ScreenBase):
     REGIONS = (("page", (14, 20, 628, 472), True, True),)
     #: The three bottom buttons are slanted and hit as drawn (decision 5).
     SLANTED = ("Cancel", "Clear", "Build")
+    _astra_buttons = ()
+
+    def render_over_frame(self, surface):
+        super().render_over_frame(surface)
+        if self._astra_buttons and self._astra_frame():
+            from core import shellconsole      # ASTRA EXTENSION
+            for key, r, state in self._astra_buttons:
+                shellconsole.cap(surface, r, self.word(key).upper(), state,
+                                 key == "build")
 
     def __init__(self, app):
         super().__init__(app)

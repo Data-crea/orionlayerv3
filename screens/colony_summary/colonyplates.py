@@ -413,6 +413,10 @@ def render_fills(screen, surface):
     most panels have none; the smoke check is what makes a stray one
     visible.
     """
+    from . import sumconsole
+    if sumconsole.active():             # ASTRA EXTENSION: Astra's frame
+        sumconsole.fill(screen, surface)
+        return
     from core import palette
     from .screen import PANEL_BG
     panels = screen._data.get("panels", {})
@@ -486,6 +490,9 @@ def render_edges(screen, surface):
     the screen draws before the shell, so no fill, row or button drawn after
     the panel can lie over its line."""
     from core.hud import blocks as hud
+    from . import sumconsole
+    if sumconsole.active():             # ASTRA EXTENSION: the frame has the edges
+        return
     scale = screen.layout.scale
     holes = getattr(screen, "_hole_fills", {})
     for name in EDGE_LAST:

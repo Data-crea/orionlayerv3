@@ -207,7 +207,8 @@ class PlanetsScreen(ScreenBase):
             self._view, self._scanned, self._words)
             if self._view is not None else None)
         self._render_controls(surface)
-        self.render_shell(surface)
+        if not planetdraw.plnconsole.active():       # the frame has the title
+            self.render_shell(surface)
         self.render_help(surface)
 
     def _marker(self):

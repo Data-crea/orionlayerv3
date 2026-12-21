@@ -109,6 +109,7 @@ class HallOfFameScreen(ScreenBase):
     GAME_SCREEN_ID = 14
     USE_FRAME = False
     SHELL_WORN = True
+    ASTRA_AUTO = True
 
     def __init__(self, app):
         super().__init__(app)
@@ -159,7 +160,11 @@ class HallOfFameScreen(ScreenBase):
         # slot has a layout to paint for — and the ten rows share its
         # inner height.
         panel = self.box_screen_rect("table") or self.shell.panels(L)
-        hud.panel(surface, panel, s, dense=True)
+        if self._astra_frame():
+            from core import shellconsole
+            shellconsole.glass(surface, panel)
+        else:
+            hud.panel(surface, panel, s, dense=True)
         inner = shell.inner(panel, L).inflate(-2 * int(REF_PAD * s), 0)
         row_h = inner.h // max(1, len(rows))
 
@@ -185,7 +190,8 @@ class HallOfFameScreen(ScreenBase):
                 + COLUMNS:
             r = column_rect(x0, x1, y)
             r.h = head_h
-            r.w = max(r.w, int(70 * s)) if key == "rank" else r.w
+            if key == "rank":      # grows to the left, clear of the Name word
+                r.x, r.w = r.right - max(r.w, int(70 * s)), max(r.w, int(70 * s))
             hudtext.blit(surface, self.style.render_text(
                 self.words("col_" + key), hsize, label[:3]), r, align=align)
         y += head_h

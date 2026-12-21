@@ -288,12 +288,17 @@ def _nav_word(screen, surface, spec, rect, state):
                                      geo["turn"][3]))
         role = "action"
     else:
-        x0 = geo["nav_icon_right"][key] + geo["label_gap"]
-        x1 = geo["nav_x"][key][1] - geo["label_pad_right"]
+        # ASTRA EXTENSION: the word CENTRED between the icon and a margin
+        # as wide as the icon's left one, so icon and word sit balanced in
+        # the button (Data, 20 Dec 2026: the word crowded the right edge)
+        x0 = geo["nav_icon_right"][key] + 22
+        x1 = geo["nav_x"][key][1] - 44
         room = picture_rect(screen, (x0, geo["nav_y"][0], x1 - x0,
                                      geo["nav_y"][1]))
         role = "button"
-    hud.picture_label(surface, screen.style, room, spec["label"], role, state)
+    hud.picture_label(surface, screen.style, room, spec["label"], role, state,
+                      text_h=room.h if key == "turn" else int(room.h * 0.84),
+                      align="left" if key == "turn" else "center")
 
 
 def nav_rect(screen, key):

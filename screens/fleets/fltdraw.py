@@ -33,6 +33,7 @@ from core.hud import style as hudstyle
 from core.hud import system
 
 from . import fltart
+from . import fltconsole
 from . import fltfonts
 from . import fltgeom
 from . import fltminiicons
@@ -161,6 +162,10 @@ def draw_slots(surface, screen):
     """The twenty sunken slots the original paints into its background."""
     edge = col("slot_edge")
     width = max(1, int(round(screen.layout.scale)))
+    if fltconsole.active():                    # ASTRA: Astra's empty glass
+        for slot in icon_slots(screen):
+            fltconsole.empty_slot(surface, slot)
+        return
     for slot in icon_slots(screen):
         # **NO EDGE UNDER v4**: the slot IS a hole and the frame paints
         # its border. Drawing one here as well gave every cell two
@@ -213,6 +218,11 @@ def draw_scroll(surface, screen, first_row, total_rows):
     """Track, thumb and the two arrows."""
     rects = scroll_rects(screen)
     if rects is None:
+        return
+    if fltconsole.active():                    # ASTRA: Astra's column
+        fltconsole.scroll(surface, rects, thumb_rect(screen, first_row,
+                                                     total_rows),
+                          total_rows > fltgeom.SCROLL_VISIBLE_ROWS)
         return
     # HD EXTENSION ui_system: the system's scroll look (the shared track and
     # thumb colours and arrows of `core.hud.tables.scrollbar`), replacing the
@@ -299,6 +309,8 @@ def draw_labels(surface, screen, words, enabled=None, art=None,
     (`fltart.radio`); without it, a filled backing in the screen's blue
     — which is what the original's lit frame is — and the word on top.
     """
+    if fltconsole.active():          # ASTRA: the caps carry their words
+        return
     # HD EXTENSION ui_fit: ONE word size per group of buttons (the five wide
     # ones, the two arrows), from the longest word — German UNTERSTUETZUNG
     # was squeezed alone, smaller than KAMPF next to it.

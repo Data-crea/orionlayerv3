@@ -56,6 +56,7 @@ from core import lang
 from core import nativedraw as nd
 
 from . import racesband
+from . import racesconsole
 from . import racesgeom as geom
 from . import racesleaders
 from core import placeholder
@@ -95,6 +96,9 @@ def _pal(art, index, fallback):
 def draw_frame(surface, screen):
     """The panels: seven slots, the agents' strip with the bonuses, the
     buttons' box — glass HUD panels (174's blocks)."""
+    if racesconsole.active():           # ASTRA EXTENSION: Astra's frame
+        racesconsole.frame(surface, screen)
+        return
     for i in range(geom.SLOTS):
         nd.draw_box(surface, screen, geom.slot_box(i))
     nd.draw_box(surface, screen, geom.BONUS_BOX)
@@ -123,6 +127,12 @@ def draw_fields(surface, screen, i):
     dropped — and the portrait cell, each the shared field (work order
     223: "I cannot even see where to place the spies")."""
     layout = screen.layout
+    if racesconsole.active():           # ASTRA EXTENSION: Astra's frame
+        k = racesconsole._k(screen)
+        racesconsole.treaty_glass(surface, nd.rect(layout, geom.treaty_box(i)), k)
+        racesconsole.portrait_glass(surface, nd.rect(layout, geom.portrait_box(i)))
+        racesconsole.spy_glass(surface, nd.rect(layout, geom.spy_box(i)), k)
+        return
     for box in (geom.treaty_box(i), geom.portrait_box(i)):
         hud.field(surface, nd.rect(layout, box), layout.scale)
     # HD EXTENSION `races_polish` (`racesstyle`): the spy strip as a quiet
@@ -280,6 +290,8 @@ def _cover_box(surface, screen, i):
     """HD EXTENSION `no_contact_panel` (`racesnocontact`): Data's panel over
     the WHOLE slot box while no leader is known — NO CONTACT to the mission
     row. False where he has no picture: the slot is drawn as before."""
+    if racesconsole.active():           # Astra draws the empty slot herself
+        return False
     rect = nd.rect(screen.layout, geom.slot_box(i))
     if i >= 4:
         # the right column's rows stand where the left column's do: the
@@ -294,6 +306,10 @@ def _no_contact(surface, screen, i, art):
     # HD EXTENSION ui_polish: NO CONTACT is the quietest state — dim text in
     # a dashed empty outline, so it can never be mistaken for a treaty
     # (WAR / NO TREATY carry a coloured edge and brighter text).
+    if racesconsole.active():           # ASTRA EXTENSION: Astra's frame
+        racesconsole.no_contact(surface, nd.rect(screen.layout, geom.treaty_box(i)),
+                                screen.words_no_contact, racesconsole._k(screen))
+        return
     with lang.verbatim():               # the engine's word (WO 408)
         # HD EXTENSION ui_system: the global placeholder, quietest colour
         placeholder.draw(surface, nd.rect(screen.layout, geom.treaty_box(i)),
@@ -311,9 +327,14 @@ def _draw_text(surface, screen, slot, art):
     box = nd.rect(screen.layout, (tx, ty, tx + geom.TEXT_BOX[0] - 1,
                                   ty + geom.TEXT_BOX[1] - 1))
     # HD EXTENSION ui_polish: the treaty field's edge carries the state too
-    racesstyle.treaty_edge(
-        surface, nd.rect(screen.layout, geom.treaty_box(slot.index)),
-        racestreaty.COLOURS[slot.treaty], slot.treaty, screen.layout.scale)
+    if racesconsole.active():           # ASTRA EXTENSION: Astra's frame
+        racesconsole.treaty_edge(
+            surface, nd.rect(screen.layout, geom.treaty_box(slot.index)),
+            racestreaty.COLOURS[slot.treaty], slot.treaty, racesconsole._k(screen))
+    else:
+        racesstyle.treaty_edge(
+            surface, nd.rect(screen.layout, geom.treaty_box(slot.index)),
+            racestreaty.COLOURS[slot.treaty], slot.treaty, screen.layout.scale)
     if _draw_treaty(surface, screen, slot, box, art):
         return
     size = nd.font_px(screen.layout, "skill")
@@ -397,6 +418,13 @@ def _draw_bar(surface, screen, i, relation, art):
     layout = screen.layout
     bx, by = geom.BAR[i]
     track = nd.rect(layout, geom.bar_box(i))
+    if racesconsole.active():           # ASTRA EXTENSION: Astra's frame
+        y = geom.slider_y(i, relation) if relation is not None else by + geom.SLIDER_PARKED
+        sx = geom.SLIDER_X[i]
+        racesconsole.bar(surface, screen, i, relation, track,
+                         nd.rect(layout, (sx, y, sx + geom.SLIDER_SIZE[0] - 1,
+                                          y + geom.SLIDER_SIZE[1] - 1)))
+        return
     pic = art.bar() if (art is not None and relation is not None) else None
     if pic is not None:
         surface.blit(nd.stretched(pic, track), track.topleft)
@@ -594,6 +622,9 @@ def _draw_missions(surface, screen, i, mission):
         r = nd.rect(layout, geom.mission_rect(i, k))
         state = ("disabled" if mission is None else
                  "active" if k == mission else "normal")
+        if racesconsole.active():       # ASTRA EXTENSION: Astra's frame
+            racesconsole.mission(surface, screen, r, word, state)
+            continue
         hud.small_button(surface, r, layout.scale, state)
         colour = racesstyle.state_ink(state)
         nd.blit_text(surface, screen.style, word, r.centerx,
@@ -607,6 +638,16 @@ def draw_buttons(surface, screen, live, armed):
     # HD EXTENSION ui_fit: the four word buttons share ONE size, fitted to
     # the room right of their glyph (the glyph used to sit under the word:
     # German KRIEG ERKLAEREN ran into it).
+    if racesconsole.active():           # ASTRA EXTENSION: Astra's frame
+        for name in geom.BUTTONS:
+            state = "disabled" if name not in live else \
+                ("active" if name == armed else "normal")
+            if name == "exit":
+                racesconsole.exit_(surface, screen, screen.exit_rect(), WORDS[name], state)
+            else:
+                racesconsole.action(surface, screen, nd.rect(layout, geom.button_rect(name)),
+                                    WORDS[name], state)
+        return
     plain = [n for n in geom.BUTTONS if n != "exit"]
     base = system.font(layout, "button")
     cells = []
@@ -670,6 +711,12 @@ def draw_bonuses(surface, screen, bonuses, art):
             (geom.AGENT_BONUS_AT, geom.AGENT_BONUS_W, screen.words_agent,
              bonuses[1])):
         if not label:
+            continue
+        if racesconsole.active():       # ASTRA EXTENSION: Astra's frame
+            with lang.verbatim():
+                racesconsole.bonus_text(
+                    surface, screen, "spy" if label == screen.words_spy else "agent",
+                    f"{label}{'+' if value >= 0 else ''}{value}")
             continue
         # `Squeeze_Centered_Print_(x, y, text, w)`: centred in [x, x + w].
         at = nd.point(layout, x + w // 2, y)

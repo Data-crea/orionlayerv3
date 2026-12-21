@@ -58,6 +58,7 @@ from . import ldrart, ldrdialog, ldrdraw, ldrgeom, ldrinput, ldrmap
 from core import nativedraw
 from core import wheelforward
 from . import ldrpics, ldrright, ldrrows, ldrwire
+from . import ldrconsole
 
 log = logging.getLogger("leaders")
 
@@ -231,7 +232,7 @@ class LeadersScreen(ScreenBase):
         art, view = self._art, self._view
         for name in ("left_panel", "right_panel"):
             r = self.panel_rect(name)
-            if r is not None:
+            if r is not None and not ldrconsole.active():   # (Astra's frame)
                 hud.panel(surface, r, self.app.layout.scale)
         slots = self._slots()
         ldrpics.choose(self._lit())      # HD EXTENSION `graphics_mods`
@@ -241,9 +242,17 @@ class LeadersScreen(ScreenBase):
             ldrright.draw_view_box(surface, self, view, self._state, art)
         ldrright.draw_galaxy_box(surface, self, self._state, art)
         ldrdraw.draw_rows(surface, self, self._rows, art, self._lit())
+        if ldrconsole.active():             # ASTRA EXTENSION: Astra's frame
+            ldrconsole.corners(surface, self, ldrgeom.GALAXY_BOX)
+            ldrconsole.row_edges(surface, self, *self._edge_slots())
         self._draw_buttons(surface)
         self._draw_strips(surface)
-        self.render_shell(surface)
+        if ldrconsole.active():
+            ldrconsole.shell(surface, self)
+            if not (self._shown and self._shown[1]):
+                ldrconsole.cover(surface, self)
+        else:
+            self.render_shell(surface)
         with self.island():
             if view is not None and view.state == ldrwire.POPUP:
                 ldrdialog.draw_popup(surface, self, view,
@@ -255,6 +264,21 @@ class LeadersScreen(ScreenBase):
                 ldrdialog.draw_skill_help(surface, self, *self._skill_help,
                                           art)
         self.render_help(surface)
+
+    def render_over_frame(self, surface):
+        """Drawn after the painted frame (main.py): CANCEL stands on the
+        frame's steel, where the field list has no window."""
+        if ldrconsole.active():
+            ldrconsole.over_frame(surface, self)
+
+    def _edge_slots(self):
+        """({selected slots}, {slots under the pointer}) for the rows' edges."""
+        block = self._view.block if self._view else None
+        sel_id = int(block.get("selected", -1)) if block is not None else -1
+        selected = {r.slot for r in self._rows if r.index == sel_id and sel_id >= 0}
+        hover = {r.slot for r in self._rows
+                 if self._hover is not None and r.index == self._hover}
+        return selected, hover
 
     def _slots(self):
         """{row: Row or None} for the row boxes' pictures (work order
@@ -298,11 +322,19 @@ class LeadersScreen(ScreenBase):
         if hire_mode:
             self._draw_hire_panel(surface)
         for name in ("prev", "next"):
-            ldrdraw.draw_button(surface, self, art, name)
-        if not colony:
+            if ldrconsole.active():         # ASTRA EXTENSION: Astra's frame
+                ldrconsole.arrow(surface, self, name)
+            else:
+                ldrdraw.draw_button(surface, self, art, name)
+        if not colony and not ldrconsole.active():
             ldrdraw.draw_button(surface, self, art, "scroll_up")
             ldrdraw.draw_button(surface, self, art, "scroll_down")
         tabs = ldrdraw.tab_rects(self)
+        if ldrconsole.active():
+            for key in ("tab_colony", "tab_ship"):
+                on = colony if key == "tab_colony" else not colony
+                ldrconsole.tab(surface, self, tabs[key], ldrdraw.BUTTON_WORDS[key], on)
+            return
         ldrdraw.draw_button(surface, self, art, "tab_colony",
                             frame=1 if colony else 0,
                             window=tabs["tab_colony"])
@@ -325,7 +357,11 @@ class LeadersScreen(ScreenBase):
         w, h = ldrgeom.HIRE_PANEL_SIZE
         # A glass panel where the original draws OFFICER.LBX 17 (work
         # order 175, DEVIATION `view_box_glass`'s reason: decision 71).
-        nativedraw.draw_box(surface, self, (x, y, x + w - 1, y + h - 1))
+        if ldrconsole.active():             # ASTRA EXTENSION: Astra's frame
+            ldrconsole.box(surface, self, None, "hire",
+                           rect=nativedraw.rect(self.layout, (x, y, x + w - 1, y + h - 1)))
+        else:
+            nativedraw.draw_box(surface, self, (x, y, x + w - 1, y + h - 1))
         if self._hover is None or self._view is None:
             return
         from core import leaderskills as ls
