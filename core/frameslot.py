@@ -107,19 +107,43 @@ def layout_hash(res, screen, astra=False):
     return hashlib.sha1(blob).hexdigest()[:12]
 
 
+_astra_cache = {}
+
+
 def astra_boxes(res, screen):
     """ASTRA EXTENSION (work order 447): whether the screen's frame was
     painted for its boxes' `astra_rect`s, not the default `rect`s — then
-    those are the screen's boxes while that frame is there."""
+    those are the screen's boxes while that frame is there. A frame that
+    `frame_for` would refuse for its size does not count (a review found
+    Astra's geometry seated with no picture). Cached per frame file and
+    boxes file: the hall of fame asks every frame."""
     path = res.resolve(TREE.format(screen=screen)) if screen else None
     if not path:
         return False
+    boxes = res.screen_file(screen, "boxes.json")
+    try:
+        key = (screen, path, os.path.getmtime(path),
+               os.path.getmtime(boxes) if boxes else 0)
+    except OSError:
+        return False
+    if key in _astra_cache:
+        return _astra_cache[key]
     from core import usermod
     have = painted_for(path) or usermod.frame_layouts().get(screen)
-    if have is None:
-        return False
-    astra = layout_hash(res, screen, astra=True)
-    return have == astra and astra != layout_hash(res, screen)
+    answer = False
+    if have is not None:
+        astra = layout_hash(res, screen, astra=True)
+        answer = have == astra and astra != layout_hash(res, screen)
+    if answer:
+        try:
+            from PIL import Image
+            with Image.open(path) as img:
+                answer = img.size == SIZE
+        except (OSError, ValueError, ImportError):
+            answer = False
+    _astra_cache.clear()
+    _astra_cache[key] = answer
+    return answer
 
 
 def painted_for(path):

@@ -436,7 +436,7 @@ def engine_report(tree=None):
     work order 249)."""
     import version_check
     out = ["\n  The orion2re build it needs (README, tools/version_check.py):",
-           "    the fork Data-crea/orion2re, branch orionlayer (v2.0.0), "
+           "    the fork Data-crea/orion2re, branch orionlayer (v2.0.3 or later), "
            "-DORION2RE_EXT=ON, with every engine change OrionLayer needs; "
            "checked by their markers: open fixes "
            + ", ".join(str(n) for n in version_check.required_fixes())]

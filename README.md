@@ -126,6 +126,12 @@ cmake --build --preset linux-release
 cd ..
 ```
 
+If `cmake` stops with "requires the Dear ImGui submodule" or "requires
+generated configuration bindings", the submodules were not fetched (a clone
+without `--recurse-submodules`): run `git submodule update --init --recursive`,
+delete the `out/` folder (its cache remembers the missing submodules) and
+configure again.
+
 **2. Get OrionLayer and what it needs:**
 
 ```sh
