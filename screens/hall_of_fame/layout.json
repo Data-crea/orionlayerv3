@@ -15,7 +15,7 @@
     "hd_extension_plate_frame": "With a painted frame the screen fills the window: the rows, the rank numbers and the title sit in the plate's own fields (layout.json frame_fields).",
     "invention_ui_polish_header": "INVENTION ui_polish: the column words above the rows (Rank, Name, Race, Difficulty, Score) are HD's own; the original's picture has no header (work order 188). Ranks 1-3 are drawn brighter and larger with an accent bar (HD EXTENSION ui_polish)."
   },
-  "frame_fields_bronze_plate_off_in_astra": {
+  "frame_fields": {
     "_comment": "The painted plate's fields (work order 361, mark plate_frame) in the 3840x2160 frame's own pixels: the picture is cover-cropped to the window, so the fields are measured on the whole screen; used only while a mod's frames/hall_of_fame.png is drawn. The rank cells and the title plate are empty in the picture: the screen writes both.",
     "picture": [
       3840,

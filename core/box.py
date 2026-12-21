@@ -29,6 +29,14 @@ class Box:
         # then, and `update_layout` draws nothing for a box that still
         # has none rather than inventing one.
         self.ref_rect = tuple(data["rect"]) if "rect" in data else None
+        # ASTRA EXTENSION (work order 447): a box with a second geometry for
+        # Astra's painted frame keeps both, so a save writes each back to
+        # its own key whichever look was loaded. `_default_rect` is set
+        # by `_astra` only when `astra_rect` stood in for `rect`.
+        self.astra_rect = (tuple(data["astra_rect"])
+                           if "astra_rect" in data else None)
+        self.default_rect = (tuple(data["_default_rect"])
+                             if "_default_rect" in data else None)
         self.field_id = data.get("field_id")
         self.anchor = data.get("anchor")  # None, "right", "left"
         # None, "top", "bottom", "stretch" — see `Layout.vertical`.
@@ -197,6 +205,12 @@ class Box:
         if self.ref_rect is not None and not self.derived:
             d["rect"] = (self.to_file(self.ref_rect) if self.to_file
                          else list(self.ref_rect))
+        if self.astra_rect is not None:
+            if self.default_rect is not None:      # Astra look loaded
+                d["rect"] = list(self.default_rect)
+                d["astra_rect"] = list(self.ref_rect)
+            else:
+                d["astra_rect"] = list(self.astra_rect)
         if self.field_id is not None:
             d["field_id"] = self.field_id
         if self.anchor:
@@ -255,7 +269,7 @@ def closest_resolution(keys, target_w, target_h):
     return best_key
 
 
-def load_boxes(source, win_w=1920, win_h=1080):
+def load_boxes(source, win_w=1920, win_h=1080, astra=False):
     """Load boxes for a specific resolution from boxes.json.
 
     source: either a boxes.json file path (mod-resolved) or a
@@ -273,7 +287,7 @@ def load_boxes(source, win_w=1920, win_h=1080):
         path = os.path.join(source, "boxes.json")
     else:
         path = source
-    boxes = read_boxes(path, win_w, win_h)
+    boxes = read_boxes(path, win_w, win_h, astra)
     return boxes if boxes is not None else []
 
 
@@ -297,10 +311,23 @@ def _entries_ok(path, entries):
     return good
 
 
-def read_boxes(path, win_w=1920, win_h=1080):
+def _astra(entry, astra):
+    if astra and "astra_rect" in entry:
+        entry["_default_rect"] = entry.get("rect")
+        entry["rect"] = entry["astra_rect"]
+        if entry["_default_rect"] is None:
+            del entry["_default_rect"]
+    return entry
+
+
+def read_boxes(path, win_w=1920, win_h=1080, astra=False):
     """The boxes of `path` for this window, `[]` for a file that holds
     none for it, and None for a file that is absent or damaged (so a
-    caller with a base file to fall back on can tell the two apart)."""
+    caller with a base file to fall back on can tell the two apart).
+
+    ASTRA EXTENSION (work order 447): with `astra` an entry's `astra_rect`
+    stands in for its `rect` — the geometry of a painted frame that was
+    made for it (`core.frameslot.astra_boxes`); the default look keeps `rect`."""
     if not path or not os.path.exists(path):
         return None
     raw = safejson.read(path, (dict, list))
@@ -309,7 +336,8 @@ def read_boxes(path, win_w=1920, win_h=1080):
 
     # Legacy format: plain list → treat as 1920x1080
     if isinstance(raw, list):
-        return [Box(_copy_entry(entry)) for entry in _entries_ok(path, raw)]
+        return [Box(_astra(_copy_entry(entry), astra))
+                for entry in _entries_ok(path, raw)]
 
     # New format: dict keyed by resolution
     if any(not isinstance(v, list) for v in raw.values()):
@@ -322,7 +350,7 @@ def read_boxes(path, win_w=1920, win_h=1080):
             {k: v for k, v in raw.items() if isinstance(v, list)},
             win_w, win_h)
     if key and raw.get(key):
-        return [Box(_copy_entry(entry))
+        return [Box(_astra(_copy_entry(entry), astra))
                 for entry in _entries_ok(path, raw[key])]
     return []
 

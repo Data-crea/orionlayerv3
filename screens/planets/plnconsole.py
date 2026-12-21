@@ -46,6 +46,7 @@ def fill(screen, surface):
     for name in ("list_area", "side_panel"):
         r = _win(screen, name)
         if r:
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             surface.fill((3, 9, 20), r)
     inset = _win(screen, "galaxy_inset")
     if inset:
@@ -73,6 +74,7 @@ def render_list(screen, surface, rows, cells, first, hover_index, selected, band
         pygame.draw.line(surface, (71, 89, 114), (plate.x, plate.bottom - 1),
                          (plate.right - 1, plate.bottom - 1), max(1, int(2 * k)))
         if lit:
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             pygame.draw.rect(surface, (82, 225, 255),
                              (plate.x + int(6 * k), plate.bottom - int(8 * k),
                               plate.w - int(12 * k), max(2, int(4 * k))))
@@ -108,6 +110,7 @@ def render_list(screen, surface, rows, cells, first, hover_index, selected, band
         _grad(surface, full, top, bottom)
         pygame.draw.line(surface, (71, 98, 125), (full.x, by), (full.right - 1, by),
                          max(1, int(2 * k)))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (1, 6, 18),
                          (full.x, by + bh - int(4 * k), full.w, max(2, int(4 * k))))
         for key, (x, w) in list(cols.items())[1:]:
@@ -223,6 +226,7 @@ def status(screen, surface, text, colour):
 
 
 def _diamond(surface, c, r, col):
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.polygon(surface, col, [(c[0], c[1] - r), (c[0] + r, c[1]),
                                        (c[0], c[1] + r), (c[0] - r, c[1])])
 
@@ -268,6 +272,7 @@ def slant(surface, rect, word, state="normal", amber=False, fill=True,
     w = int(dims[0] * k)
     skew = max(0, rect.w - w)
     if fill:
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         surface.fill((36, 48, 63), rect)
     if state == "normal" and rect.collidepoint(mouse.pos()):
         state = "pressed" if pygame.mouse.get_pressed()[0] else "hover"

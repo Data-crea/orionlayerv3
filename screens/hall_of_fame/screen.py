@@ -249,6 +249,8 @@ class HallOfFameScreen(ScreenBase):
         """`frame_fields` and the window's rect when a frame is drawn this
         frame and the layout names its fields, else None."""
         spec = self._data.get("frame_fields")
+        if frameslot.astra_boxes(self.app.res, self.SCREEN_NAME):
+            return None               # ASTRA EXTENSION: Astra's frame has no bronze plate
         if not spec or frameslot.frame_for(
                 self.app.res, self.SCREEN_NAME, *surface.get_size()) is None:
             return None

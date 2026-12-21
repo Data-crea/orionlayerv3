@@ -145,8 +145,10 @@ class ScreenBase(HelpMixin):
         res = self.app.res
         paths = res.candidates(rel) if hasattr(res, "candidates") else \
             [p for p in (self.asset_path(self.BOXES_FILE),) if p]
+        from core import frameslot
+        astra = frameslot.astra_boxes(res, self.SCREEN_NAME)
         for path in paths:
-            loaded = read_boxes(path, self.app.win_w, self.app.win_h)
+            loaded = read_boxes(path, self.app.win_w, self.app.win_h, astra)
             if loaded is not None:
                 self.boxes = loaded
                 if self.BOXES_FILE == "boxes.json":

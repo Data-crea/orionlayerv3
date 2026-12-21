@@ -50,6 +50,7 @@ def treaty_glass(surface, r, k):
 
 def spy_glass(surface, r, k):
     pc._grad(surface, r, (5, 13, 28), (13, 30, 51))
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (3, 8, 20), r, max(1, int(4 * k)))
 
 
@@ -68,6 +69,7 @@ def frame(surface, screen):
     # buttons' area: dark steel
     areas = [nd.rect(screen.layout, geom.button_rect(n)) for n in geom.BUTTONS]
     area = areas[0].unionall(areas[1:]) if len(areas) > 1 else areas[0]
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     surface.fill((36, 48, 63), area.inflate(int(24 * k), int(24 * k)))
     spy_glass(surface, nd.rect(screen.layout, geom.AGENT_BOX), k)
     # the three bonus plates (BONUSES / SPY / AGENT)
@@ -77,6 +79,7 @@ def frame(surface, screen):
         cell = pygame.Rect(bonus.x + int(dx * k), bonus.y + int(14 * k),
                            int(w * k), int(88 * k))
         pc._grad(surface, cell, top, bottom)
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (4, 9, 19), cell, max(1, int(2 * k)))
     cell = pygame.Rect(bonus.x + int(25 * k), bonus.y + int(14 * k), int(492 * k), int(88 * k))
     pc._put(surface, pc._text(screen_word(screen, "bonuses"), 46 * k, (223, 233, 246), 4 * k,
@@ -110,6 +113,7 @@ def no_contact(surface, rect, word, k):
 
 def treaty_edge(surface, r, colour, treaty, k):
     col = tuple(int(c * (0.55 if treaty == 0 else 1.0)) for c in colour[:3])
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, col, (r.x, r.y, max(3, int(8 * k)), r.h))
     if treaty >= 4:
         pygame.draw.rect(surface, col, r, max(1, int(2 * k)))
@@ -142,6 +146,7 @@ def bar(surface, screen, i, relation, track, knob):
             _bars[key] = surf
         surface.blit(surf, inner)
     else:
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         surface.fill((4, 10, 22), inner)
     state = "normal" if relation is not None else "disabled"
     surface.blit(cbconsole._cap(knob.w, knob.h, state, False), knob)
@@ -160,6 +165,7 @@ def mission(surface, screen, r, word, state):
     else:
         top, bottom, ink, line = (4, 5, 8), (14, 20, 25), (233, 250, 255) if hover else (211, 223, 237), (77, 122, 124)
     pc._grad(surface, r, top, bottom)
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (4, 9, 19), r, max(1, int(3 * k)))
     ly = r.y + int(r.h * 51 / 60)
     pygame.draw.line(surface, line, (r.x + int(10 * k), ly), (r.right - int(10 * k), ly),

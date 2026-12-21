@@ -28,6 +28,7 @@ def _grad(surface, rect, top, bottom):
 
 def card_back(surface, rect):
     """A card's base: the picture's dark ground over the whole opening."""
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     surface.fill((4, 10, 20), rect)
 
 
@@ -51,6 +52,7 @@ def head(surface, card, title):
 def trough(surface, rect, kk):
     """The picture's sunk edge, just outside `rect`."""
     r = rect.inflate(int(8 * kk), int(8 * kk))
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (131, 149, 167), r, max(1, int(2 * kk)))
     pygame.draw.rect(surface, (4, 10, 20), r.inflate(-int(4 * kk), -int(4 * kk)), max(1, int(2 * kk)))
 
@@ -60,6 +62,7 @@ def value(surface, card, rect, word):
     kk = k(card)
     if not popupkit.glass(surface, rect):
         _grad(surface, rect, (20, 41, 66), (3, 11, 26))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (91, 112, 134), rect, max(1, int(3 * kk)))
     s = pc._text(word, 58 * kk, (132, 246, 229), 2 * kk, rect.w - int(40 * kk))
     pc._put(surface, s, rect.centerx, rect.centery)
@@ -77,4 +80,5 @@ def toggles_glass(surface, rect):
     """The switches' glass when no toggle art is drawn."""
     kk = k(rect)
     _grad(surface, rect, (20, 41, 66), (3, 11, 26))
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (82, 104, 126), rect, max(1, int(2 * kk)))

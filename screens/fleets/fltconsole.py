@@ -32,6 +32,7 @@ def cap(surface, rect, state, word, key=None):
         f = rect.h / 134.0
         bar = pygame.Rect(rect.x + int(68 * f), rect.y + int(115 * f),
                           int(277 * f), max(2, int(6 * f)))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, cbconsole.AMBER, bar, border_radius=bar.h // 2)
         pygame.draw.line(surface, (255, 230, 173), (bar.x + bar.h, bar.centery),
                          (bar.right - bar.h, bar.centery))
@@ -55,6 +56,7 @@ def filter_button(surface, rect, on, word, px=None, track=None, show=True):
         body.blit(astragfx.vgrad(rect.w, rect.h, top, bottom), (0, 0))
         cbconsole._round_mask(body, max(3, int(9 * k)))
         surf.blit(body, (0, 0))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surf, (60, 74, 92) if on else (46, 52, 62),
                          surf.get_rect(), max(1, int(round(2 * k))),
                          border_radius=max(3, int(9 * k)))
@@ -100,6 +102,7 @@ def empty_slot(surface, rect):
                                (0, rect.h - 1, 1, -1),
                                (rect.w - 1, rect.h - 1, -1, -1)):
             tri = [(x, y), (x + sx * leg, y), (x, y + sy * leg)]
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             pygame.draw.polygon(surf, (18, 44, 85), tri)
             pygame.draw.line(surf, (80, 125, 163), (x + sx * leg, y),
                              (x, y + sy * leg), max(1, int(2 * k)))
@@ -114,6 +117,7 @@ def empty_slot(surface, rect):
 def scroll(surface, rects, thumb, live):
     """Track, thumb and the two arrow caps of the right column."""
     track = pygame.Rect(rects["track"])
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (2, 7, 24), track, border_radius=10)
     pygame.draw.rect(surface, (100, 118, 138), track, max(1, track.w // 20),
                      border_radius=10)
@@ -124,6 +128,7 @@ def scroll(surface, rects, thumb, live):
                          (thumb.x + thumb.w // 3, thumb.bottom - 10), 2)
     for name, up in (("up", True), ("down", False)):
         r = pygame.Rect(rects[name])
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (6, 20, 46), r, border_radius=9)
         pygame.draw.rect(surface, (60, 74, 92), r, 2, border_radius=9)
         ink = (215, 246, 255) if live else (121, 139, 157)

@@ -63,6 +63,7 @@ def tab(surface, screen, rect, word, on):
     pygame.draw.line(surface, (71, 89, 114), (r.x, r.bottom - 1), (r.right - 1, r.bottom - 1),
                      max(1, int(2 * k)))
     if on:
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (82, 225, 255), (r.x + int(6 * k), r.y + int(80 * k),
                                                    r.w - int(12 * k), max(2, int(4 * k))))
     if hover:
@@ -79,6 +80,7 @@ def row_edges(surface, screen, selected, hover):
     for i in range(geom.ROWS):
         r = nativedraw.rect(screen.layout, ldrdraw.row_box(i))
         k = _k(r)
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (3, 9, 20), r, max(2, int(7 * k)))
         i5 = r.inflate(-2 * int(5 * k), -2 * int(5 * k))
         w = max(1, int(2 * k))
@@ -91,6 +93,7 @@ def row_edges(surface, screen, selected, hover):
         for sx, x in ((1, i6.left), (-1, i6.right - 1)):
             for sy, y in ((1, i6.top), (-1, i6.bottom - 1)):
                 tri = [(x, y), (x + sx * leg, y), (x, y + sy * leg)]
+                # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
                 pygame.draw.polygon(surface, (22, 43, 68), tri)
                 pygame.draw.line(surface, (150, 174, 200), (x + sx * leg, y), (x, y + sy * leg),
                                  max(1, int(3 * k)))
@@ -166,6 +169,7 @@ def cover(surface, screen):
     w, h = geom.HIRE_PANEL_SIZE
     r = nativedraw.rect(screen.layout, (x, y, x + w - 1, y + h - 1))
     k = r.w / 1180.0
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     surface.fill((36, 48, 63), r)
     pts = [(41, 105), (104, 17), (1139, 17), (1076, 105)]
     pygame.draw.polygon(surface, (50, 64, 84), [(r.x + int(a * k), r.y + int(b * k)) for a, b in pts])

@@ -81,7 +81,7 @@ def code_rects(screen):
     return rows
 
 
-def layout_hash(res, screen):
+def layout_hash(res, screen, astra=False):
     """12 hex digits of the screen's box rectangles at 3840x2160, as
     `Box.update_layout` places them (anchors included), or None for a
     screen without boxes.json (its geometry is code — no frame slot)."""
@@ -98,13 +98,28 @@ def layout_hash(res, screen):
         return None
     layout = Layout(*SIZE)
     rows = []
-    for box in load_boxes(path, *SIZE):
+    for box in load_boxes(path, *SIZE, astra=astra):
         box.update_layout(layout)
         r = box.screen_rect
         rows.append([box.name, list(r) if r is not None else None])
     rows.sort(key=lambda row: str(row[0]))
     blob = json.dumps(rows, separators=(",", ":")).encode()
     return hashlib.sha1(blob).hexdigest()[:12]
+
+
+def astra_boxes(res, screen):
+    """ASTRA EXTENSION (work order 447): whether the screen's frame was
+    painted for its boxes' `astra_rect`s, not the default `rect`s — then
+    those are the screen's boxes while that frame is there."""
+    path = res.resolve(TREE.format(screen=screen)) if screen else None
+    if not path:
+        return False
+    from core import usermod
+    have = painted_for(path) or usermod.frame_layouts().get(screen)
+    if have is None:
+        return False
+    astra = layout_hash(res, screen, astra=True)
+    return have == astra and astra != layout_hash(res, screen)
 
 
 def painted_for(path):
@@ -152,6 +167,8 @@ def frame_for(res, screen, win_w, win_h):
         return _refuse(screen, "no layout hash (paint over the template "
                                "from tools/frame_template.py, or name it in "
                                "mod.json)")
+    if have != want and have == layout_hash(res, screen, astra=True):
+        want = have                   # painted for the boxes' `astra_rect`s
     if have != want:
         return _refuse(screen, f"painted for layout {have}, the screen's is "
                                f"{want} — repaint over a new template")

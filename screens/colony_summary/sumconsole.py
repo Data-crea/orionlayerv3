@@ -37,6 +37,7 @@ def fill(screen, surface):
                 continue
             r = pygame.Rect(*screen.layout.rect(rects[0])).union(
                 pygame.Rect(*screen.layout.rect(rects[1])))
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             surface.fill((36, 48, 63), r.inflate(int(40 * kk), int(40 * kk)))
             continue
         if not box:
@@ -46,6 +47,7 @@ def fill(screen, surface):
             surface.fill((3, 9, 20), r)
         elif name == "galaxy_inset":
             pc._grad(surface, r, (4, 9, 22), (2, 5, 14))
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             pygame.draw.rect(surface, (9, 15, 25), r, max(1, int(4 * kk)))
             pc._corners(surface, r.inflate(-int(32 * kk), -int(32 * kk)), int(28 * kk),
                         max(1, int(2 * kk)), 0, (115, 149, 178))
@@ -59,6 +61,7 @@ def header(surface, plates, labels):
     kk = k(surface)
     for key, r in plates:
         pc._grad(surface, r, (50, 67, 88), (16, 27, 44))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (6, 10, 16), r, max(1, int(3 * kk)))
         i = r.inflate(-int(8 * kk), -int(8 * kk))
         w = max(1, int(2 * kk))
@@ -114,6 +117,7 @@ def rows(surface, bands, cols, skip, first, nrows, is_selected):
             pygame.draw.line(surface, (53, 77, 102), (cx, by + int(4 * kk)),
                              (cx, by + bh - int(5 * kk)), max(1, int(2 * kk)))
         if li < nrows and sel:
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             pygame.draw.rect(surface, (216, 232, 255), r.inflate(-int(2 * kk), -int(2 * kk)),
                              max(2, int(5 * kk)))
         elif hover:
@@ -128,6 +132,7 @@ def scroll(surface, up, down, tr, thumb, can_up, can_down):
         if r is None:
             continue
         pc._grad(surface, r, (24, 43, 65), (8, 15, 28))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surface, (100, 118, 138), r, max(1, int(2 * kk)), border_radius=int(6 * kk))
         c = (215, 246, 255) if live else (121, 139, 157)
         cx, cy = r.centerx, r.centery
@@ -138,6 +143,7 @@ def scroll(surface, up, down, tr, thumb, can_up, can_down):
     if tr is not None:
         groove = pygame.Rect(0, tr.y, int(26 * kk), tr.h)
         groove.centerx = tr.centerx
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         surface.fill((2, 7, 24), groove)
         pygame.draw.rect(surface, (82, 103, 128), groove, max(1, int(2 * kk)))
     if thumb is not None:

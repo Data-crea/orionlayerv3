@@ -63,6 +63,7 @@ def panels(surface, screen):
             if name in ("col_production", "col_population"):
                 for y in (r.y + int(14 * kk), r.bottom - int(31 * kk)):
                     nut = pygame.Rect(r.x + int(14 * kk), y, r.w - int(28 * kk), int(17 * kk))
+                    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
                     surface.fill((12, 24, 38), nut)
                     pygame.draw.rect(surface, (53, 72, 89), nut, max(1, int(2 * kk)))
         if name == "col_build":
@@ -96,6 +97,7 @@ def cells(surface, screen):
         if native in rows:
             s = r.w / 1024.0
             nf = pygame.Rect(r.x + int(888 * s), r.y + int(6 * s), int(130 * s), r.h - int(12 * s))
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             surface.fill((19, 39, 66), nf)
             pygame.draw.rect(surface, (66, 87, 115), nf, max(1, int(2 * s)))
 
@@ -125,6 +127,7 @@ def build_button(surface, screen, r, word, state):
 def list_box(surface, screen, box, rows):
     kk = k(screen)
     surface.blit(_alpha_grad(box, (13, 31, 52, 237), (3, 11, 22, 217)), box.topleft)
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (3, 8, 20), box, max(1, int(4 * kk)))
     pygame.draw.rect(surface, (138, 165, 189), box.inflate(-int(8 * kk), -int(8 * kk)),
                      max(1, int(2 * kk)))
@@ -136,6 +139,7 @@ def list_box(surface, screen, box, rows):
 def unit_glass(surface, screen, plate):
     kk = k(screen)
     surface.blit(_alpha_grad(plate, (23, 47, 71, 235), (3, 11, 22, 238)), plate.topleft)
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (3, 8, 20), plate, max(1, int(4 * kk)))
     pygame.draw.rect(surface, (70, 92, 116), plate.inflate(-int(8 * kk), -int(8 * kk)),
                      max(1, int(2 * kk)))

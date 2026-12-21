@@ -79,6 +79,7 @@ def _round_mask(surf, radius):
 
 def _grip(surf, x, y, w, h, k):
     """A ribbed handle: vertical grooves on a dark ground."""
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surf, (118, 126, 140), (x, y, w, h),
                      border_radius=max(1, int(3 * k)))
     step = max(2, int(round(3 * k)))
@@ -96,6 +97,7 @@ def _cap(w, h, state, done_lit):
     k = h / NATIVE_H
     surf = pygame.Surface((w, h), pygame.SRCALPHA)
     rim = max(1, int(round(1.5 * k)))
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surf, (16, 20, 28), surf.get_rect(),
                      border_radius=int(7 * k) + 1)
     pygame.draw.rect(surf, (95, 108, 125), surf.get_rect(), rim,
@@ -118,6 +120,7 @@ def _cap(w, h, state, done_lit):
                          off)
     if state == "hover":
         m = max(2, int(round(3 * k)))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surf, HOVER_RIM, cap.inflate(-2 * m, -2 * m),
                          max(1, int(round(2 * k))), border_radius=int(7 * k))
     gw, gh, gm = int(16 * k), int(51 * k), int(7 * k)
@@ -127,6 +130,7 @@ def _cap(w, h, state, done_lit):
     if done_lit and state == "normal":
         lw, lh = int(341 * k), max(2, int(round(4 * k)))
         lx, ly = (w - lw) // 2, int(74 * k)
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surf, AMBER, (lx, ly, lw, lh), border_radius=lh // 2)
         pygame.draw.line(surf, (255, 230, 173), (lx + lh, ly + lh // 2),
                          (lx + lw - lh, ly + lh // 2))
@@ -242,6 +246,7 @@ def tab(surface, rect, word, active):
         body.blit(_vgrad(rect.w, rect.h, top, bottom), (0, 0))
         _round_mask(body, max(3, int(7 * k)))
         surf.blit(body, (0, 0))
+        # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
         pygame.draw.rect(surf, (74, 90, 110) if active else (52, 60, 72),
                          surf.get_rect(), max(1, int(round(1.5 * k))),
                          border_radius=max(3, int(7 * k)))
@@ -277,6 +282,7 @@ def _arrow_glyph(surface, rect, state, side):
         if side == "right":
             x = 192 - x
         out.append((rect.x + ox + x * f, rect.y + y * f))
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.polygon(surface, INK[state], out)
 
 

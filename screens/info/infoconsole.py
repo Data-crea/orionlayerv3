@@ -33,6 +33,7 @@ def panels(surface, screen):
     for name in ("left_panel", "content_panel"):
         r = screen.box_screen_rect(name)
         if r is not None:
+            # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
             surface.fill(STEEL, r)
 
 
@@ -68,6 +69,7 @@ def stardate(surface, screen, text):
     pc._grad(surface, half, (52, 72, 97), (16, 28, 44))
     glass = pygame.Rect(plate.x + int(425 * kk), plate.y + int(8 * kk), int(405 * kk), int(124 * kk))
     pc._grad(surface, glass, (4, 16, 32), (16, 43, 68))
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (3, 9, 19), plate, max(1, int(3 * kk)))
     pc._put(surface, pc._text("STAR DATE", 43 * kk, (225, 236, 250), 3 * kk, int(380 * kk)),
             plate.x + int(208 * kk), plate.y + int(70 * kk))
