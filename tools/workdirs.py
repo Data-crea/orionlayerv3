@@ -5,6 +5,9 @@ workshop Claude Code works in on the maintainer's machine. Every working
 file a live run, a measuring tool or a check writes or reads outside the
 repositories is a path below it; nothing is created loose in `~/`.
 
+    astra/       the Astra workshop (work order 447): `astra_tools/` (the
+                 generator's pictures and scripts, 2 GB), the working clone
+                 and the Astra game folder — never in a repository
     bundles/     frozen orion2re series and archives (`orion2re_bundle_*`)
     clones/      throw-away player and developer clones for tests
     evidence/    evidence that stays on this machine (orders up to 193;
@@ -41,6 +44,8 @@ def path(*parts):
     return os.path.join(ROOT, *parts)
 
 
+ASTRA = path("astra")
+ASTRA_TOOLS = path("astra", "astra_tools")
 BUNDLES = path("bundles")
 CLONES = path("clones")
 EVIDENCE = path("evidence")
