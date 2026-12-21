@@ -660,14 +660,11 @@ class App:
             if framed and ov is not None and \
                     getattr(ov, "OVERLAY_DIM", 1) == 0:     # a box) stands above the
                 ov.render(self.surface)       # parent's frame, not under its bars
-            over = getattr(self.dispatcher.screens.get(
-                self.dispatcher.active_name), "render_over_frame", None)
-            if over is not None:            # (ASTRA EXTENSION: over the frame)
-                over(self.surface)
-            hover_help = getattr(self.dispatcher.screens.get(
-                self.dispatcher.active_name), "render_help_over_frame", None)
-            if hover_help is not None:
-                hover_help(self.surface)
+            scr = getattr(self.dispatcher, "screens", {}).get(
+                self.dispatcher.active_name)       # (ASTRA EXTENSION: over the frame)
+            for hook in ("render_over_frame", "render_help_over_frame"):
+                if getattr(scr, hook, None) is not None:
+                    getattr(scr, hook)(self.surface)
             textsize.render(self)
             self._surface_hd = True
         else:
@@ -749,11 +746,9 @@ class App:
         self._apply_resolution(w, h)
 
     def _apply_letterbox(self, w, h):
-        """ASTRA EXTENSION: a mod with painted frames draws at 16:9 only. In a
-        window of another shape the screen is drawn on a 16:9 surface and
-        centred with black bars — the way fullscreen already does it (`_fs_*`,
-        `mouse_input.set_offset`) — instead of falling back to the frameless
-        look."""
+        """ASTRA EXTENSION: painted frames fit 16:9 only; in another window
+        shape draw on a centred 16:9 surface with black bars, as fullscreen
+        does (`_fs_*`), instead of dropping the frames."""
         disp = displaytools.set_mode(w, h, pygame.RESIZABLE)
         gw, gh = disp.get_size()
         cw = min(gw, gh * 16 // 9)

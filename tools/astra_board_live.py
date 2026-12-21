@@ -297,7 +297,6 @@ def main(argv):
                 lw.toggle()
             w.settle(8)
             w.run.capture("log_open")
-            import json as _j
             rows = [dict(x) for x in getattr(w.scr._log, "lines", [])][:400]
             out["log_lines"] = len(rows)
             out["log_kinds"] = sorted({str(r.get("kind")) for r in rows})
