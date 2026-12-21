@@ -12,7 +12,7 @@ this module is what lets the next one be found from the terminal.
                       fault" and the stack of every thread
   an error            Python's traceback, then "ended: an error: <type>:
                       <message>"
-  SIGTERM, SIGHUP     "ended: signal SIGTERM"
+  SIGTERM, SIGHUP     "ended: signal SIGTERM" (Windows: SIGTERM, SIGBREAK)
   Ctrl+C              "ended: interrupted (Ctrl+C)"
   a normal end        "ended: <reason>" — the window closed, the game ended
                       at the player's request (`ended()` names it)
@@ -26,6 +26,17 @@ import signal
 import sys
 
 log = logging.getLogger("orionlayer")
+
+#: The signals that end the client "from outside". HD EXTENSION windows
+#: (UNVERIFIED on a real Windows, checked under Wine): Windows has no
+#: The signals that end the client "from outside". HD EXTENSION windows
+#: (UNVERIFIED on a real Windows, checked under Wine): Windows has no
+#: SIGHUP, so it is looked up by name — `signal.SIGHUP` there raised an
+#: AttributeError as the client started — and has SIGBREAK (Ctrl+Break) in
+#: its place. A closed console window raises neither, as far as is known.
+HANDLED_NAMES = ("SIGTERM", "SIGHUP", "SIGBREAK")
+HANDLED = tuple(getattr(signal, name) for name in HANDLED_NAMES
+                if hasattr(signal, name))
 
 #: what `_at_exit` reports; `ended()` sets it, the first reason wins
 _reason = None
@@ -62,9 +73,11 @@ def install():
     if _installed:
         return
     _installed = True
-    faulthandler.enable(file=sys.stderr, all_threads=True)
+    # no stderr under pythonw.exe: faulthandler would refuse the None
+    if sys.stderr is not None:
+        faulthandler.enable(file=sys.stderr, all_threads=True)
     sys.excepthook = _excepthook
-    for sig in (signal.SIGTERM, signal.SIGHUP):
+    for sig in HANDLED:
         signal.signal(sig, _on_signal)
     # after `logging`'s own exit handler, so it runs first (LIFO) and the
     # line is written while the handlers still stand

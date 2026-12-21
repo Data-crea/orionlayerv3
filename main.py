@@ -7,7 +7,7 @@ from core.config import (load_settings, TARGET_FPS, SCREENS_DIR,  # noqa: F401
                          build_line, display_line, environment_line)
 from core import resources, palette, usermod, usersettings, frameslot, lang
 from core import framerate, textsize, wheelroute
-from core import lastword, fsurface
+from core import lastword, fsurface, winhost
 from core import hdkeys
 from core import ports  # work order 440
 from core import cursor as cursor_gfx
@@ -812,6 +812,8 @@ if __name__ == "__main__":
     # the tools' that build an App of their own
     # the console's log is kept in the player's folder too, redacted
     # (work order 333): a tester's report carries the build line from it
+    winhost.narrow_console_survives()
+    winhost.display_hints()
     logredact.attach_file()
     lastword.install()
     # the pictures are outside the repository (work order 241): without the

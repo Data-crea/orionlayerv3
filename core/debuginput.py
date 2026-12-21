@@ -98,6 +98,12 @@ class DebugInput:
         """
         if not enabled():
             return None
+        if not hasattr(socket, "AF_UNIX"):
+            # Windows' Python has no unix sockets: a developer tool for a
+            # Linux desktop's synthetic input, so it is said and left out
+            log.warning("%s is set but this system has no unix sockets; no "
+                        "debug input socket", ENV_VAR)
+            return None
         path = socket_path()
         if path is None:
             log.warning("%s is set but XDG_RUNTIME_DIR is not; no debug "

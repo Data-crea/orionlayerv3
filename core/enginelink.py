@@ -54,6 +54,7 @@ runs): a live run would kill the engine under `python play.py` (the panel
 """
 import logging
 import os
+import sys
 import time
 
 log = logging.getLogger("orionlayer")
@@ -87,6 +88,11 @@ def process_state(pid, proc="/proc"):
     `(None, None)` where the process cannot be asked (no `/proc`). A zombie
     is not alive: the engine is play.py's child, and play.py reaps it only
     after OrionLayer has ended."""
+    if sys.platform.startswith("win") and proc == "/proc":
+        # HD EXTENSION windows: no /proc there; the same answer from the
+        # process table (UNVERIFIED on a real Windows, run under Wine)
+        from core import winhost
+        return winhost.process_state(pid) if pid else (None, None)
     if not pid or not os.path.isdir(proc):
         return None, None
     try:

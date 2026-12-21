@@ -417,7 +417,8 @@ def run(tool, extra):
     """Run a generator. Returns True on success."""
     path = os.path.join(ROOT, "tools", tool)
     proc = subprocess.run([sys.executable, path] + extra,
-                          cwd=ROOT, capture_output=True, text=True)
+                          cwd=ROOT, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         print(f"    FAILED: {tool}")
         for line in (proc.stderr or proc.stdout).strip().splitlines()[-6:]:
@@ -566,7 +567,8 @@ def main():
     hooks = None
     if developer and shutil.which("git"):
         hooks = subprocess.run(["git", "config", "--get", "core.hooksPath"],
-                               cwd=ROOT, capture_output=True, text=True)
+                               cwd=ROOT, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
     _missing = [h for h in HOOKS if developer
                 if not os.access(os.path.join(ROOT, HOOKS_PATH, h), os.X_OK)]
     if _missing:
@@ -653,4 +655,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from core import winhost
+    winhost.narrow_console_survives()
     sys.exit(main())

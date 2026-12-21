@@ -113,4 +113,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from core import winhost
+    winhost.narrow_console_survives()
     sys.exit(main())

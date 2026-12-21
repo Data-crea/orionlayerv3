@@ -14,9 +14,13 @@ closing and opening again, on the screen the game is on.
 window size chosen with F7 and anything else a start does not read from the
 settings files. The engine is not touched.
 
+NOT ON WINDOWS (HD EXTENSION windows, work order 448): `execv` there starts
+a second process and ends this one, so `play.py` saw its client end and
+stopped the engine, and a path with a space broke the arguments. Windows
+takes the reload inside the process (`core.softreload`).
+
 UNVERIFIED live (no live runs, Data 20 October 2026): the check holds the
-arguments and the order of the steps, not a real exec. On Windows `execv`
-starts the new process and ends this one, which does the same for a player.
+arguments and the order of the steps, not a real exec.
 """
 import logging
 import os
@@ -35,6 +39,10 @@ def restart(app, execv=os.execv, quit_=None):
     again over the process. `execv` and `quit_` are parameters so the suite can
     watch the calls instead of making them (a real `pygame.quit` would end
     the display for every later check); `execv` returns only as a stand-in."""
+    if sys.platform.startswith("win"):
+        from core import softreload
+        softreload.request(app)
+        return
     argv = command()
     log.info("mod folder: restarting in place (%s)", " ".join(argv))
     client = getattr(app, "client", None)

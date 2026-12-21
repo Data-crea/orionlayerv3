@@ -56,7 +56,22 @@ import engine_start  # noqa: E402
 #: Why the engine goes onto the player's desktop — `engine_start` requires a
 #: reason for it, and prints it.
 PLAYER_REASON = "player start (play.py)"
-LOG = os.path.expanduser("~/.cache/orionlayer/orion2re.log")
+
+
+def default_log(platform=None, environ=None):
+    """Where the engine's log goes. HD EXTENSION windows (UNVERIFIED on a
+    real Windows, run under Wine): `%LOCALAPPDATA%\\OrionLayer\\logs` — a
+    log is not roaming data, and `~/.cache` is not a Windows folder."""
+    platform = sys.platform if platform is None else platform
+    if platform.startswith("win"):
+        env = os.environ if environ is None else environ
+        base = env.get("LOCALAPPDATA") or os.path.join(
+            os.path.expanduser("~"), "AppData", "Local")
+        return os.path.join(base, "OrionLayer", "logs", "orion2re.log")
+    return os.path.expanduser("~/.cache/orionlayer/orion2re.log")
+
+
+LOG = default_log()
 #: The variables the tools force on a client (work order 182) — a player's
 #: OrionLayer must not inherit them from a shell that set them for a tool.
 TOOL_ONLY = ("SDL_VIDEODRIVER", "SDL_AUDIODRIVER", "ORIONLAYER_REAL_DESKTOP")
@@ -87,6 +102,9 @@ def gone(pid):
     until it is reaped, so it is reaped here; `kill(pid, 0)` only for a
     process that is not ours. (The first version SIGKILLed a zombie and
     reported an engine that had ended in a second as one that would not.)"""
+    if sys.platform.startswith("win"):
+        import winlaunch
+        return winlaunch.gone(pid)
     try:
         return os.waitpid(pid, os.WNOHANG)[0] == pid
     except ChildProcessError:
@@ -96,6 +114,19 @@ def gone(pid):
     except OSError:
         return True
     return False
+
+
+#: What a Windows process's exit code says when it is an NTSTATUS the system
+#: ended it with (a crash has no signal number there; Python reports the
+#: status as an unsigned number). HD EXTENSION windows.
+WINDOWS_STATUS = {
+    0xC0000005: "an access violation",
+    0xC000001D: "an illegal instruction",
+    0xC0000094: "an integer division by zero",
+    0xC00000FD: "a stack overflow",
+    0xC0000409: "a fast fail (the program aborted itself)",
+    0xC000013A: "Ctrl+C or the console window was closed",
+}
 
 
 def ending(rc):
@@ -108,15 +139,27 @@ def ending(rc):
     if rc is None:
         # play.py itself was interrupted (Ctrl+C reaches both processes)
         return "OrionLayer ended: play.py was interrupted before it returned"
+    if sys.platform.startswith("win") and rc >= 0xC0000000:
+        what = WINDOWS_STATUS.get(rc)
+        if rc == 0xC000013A:          # the player's own doing, no crash
+            return f"OrionLayer ended: status 0x{rc:08X} ({what})"
+        return (f"OrionLayer ended: status 0x{rc:08X} "
+                + (f"({what}; " if what else "(") + "it crashed — the "
+                "lines above say where; Windows' Event Viewer, Windows Logs, "
+                "Application, names the module)")
     if rc < 0:
         try:
             name = signal.Signals(-rc).name
         except ValueError:
             name = f"signal {-rc}"
+        # SIGBUS does not exist on Windows (and a negative code never comes
+        # from there), so the names are looked up, not spelled
+        fatal = [getattr(signal, n) for n in ("SIGSEGV", "SIGFPE", "SIGABRT",
+                                              "SIGBUS", "SIGILL")
+                 if hasattr(signal, n)]
         why = "it crashed — the lines above say where; `coredumpctl " \
-            "list python` names the core" if -rc in (
-                signal.SIGSEGV, signal.SIGFPE, signal.SIGABRT, signal.SIGBUS,
-                signal.SIGILL) else "it was stopped from outside"
+            "list python` names the core" if -rc in fatal \
+            else "it was stopped from outside"
         return f"OrionLayer ended: {name} ({why})"
     return f"OrionLayer ended: exit status {rc}"
 
@@ -127,6 +170,14 @@ def stop_engine(pid, out=print, wait=5.0):
     if gone(pid):
         out(f"orion2re PID {pid} had already ended")
         return None
+    if sys.platform.startswith("win"):
+        # no SIGTERM there: the engine is ended at once, which is what the
+        # SIGKILL below does on Linux after `wait` seconds (tools/winlaunch)
+        import winlaunch
+        ended = winlaunch.terminate(pid, wait)
+        out(f"orion2re PID {pid} stopped (TerminateProcess)" if ended else
+            f"orion2re PID {pid} did not stop")
+        return "TerminateProcess"
     os.kill(pid, signal.SIGTERM)
     end = time.time() + wait
     while time.time() < end:
@@ -223,19 +274,26 @@ def main(argv=None, out=print):
         for line in problems:
             out("  - " + line)
         return 2
-    if not shutil.which("xdotool"):
+    windows = sys.platform.startswith("win")
+    if not windows and not shutil.which("xdotool"):
         out("WARNING: xdotool is not installed — the original's intro cannot "
             "be skipped and will play, with its sound, for about two minutes")
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    pid = engine_start.start(LOG, inhibit=False, guard=None, out=out,
-                             real_desktop=PLAYER_REASON)
+    if windows:
+        import winlaunch
+        pid = winlaunch.start(LOG, out=out)
+        engine_log = winlaunch.engine_log_path(pid) if pid else LOG
+    else:
+        pid = engine_start.start(LOG, inhibit=False, guard=None, out=out,
+                                 real_desktop=PLAYER_REASON)
+        engine_log = LOG
     if not pid:
-        out(f"The game did not start — its log is {LOG}")
+        out(f"The game did not start — its log is {engine_log}")
         return 1
     rc = None
     try:
         rc = run_client([sys.executable, os.path.join(ROOT, "main.py")],
-                        cwd=ROOT, env=client_env(pid=pid, log=LOG))
+                        cwd=ROOT, env=client_env(pid=pid, log=engine_log))
         return rc
     finally:
         out(ending(rc))
@@ -243,4 +301,6 @@ def main(argv=None, out=print):
 
 
 if __name__ == "__main__":
+    from core import winhost
+    winhost.narrow_console_survives()
     sys.exit(main(sys.argv[1:]))

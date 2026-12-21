@@ -18,6 +18,7 @@ this order:
 and stops instead of failing deep inside the start.
 """
 import os
+import sys
 
 ENGINE_ENV = "ORIONLAYER_ENGINE"
 GAME_ENV = "ORIONLAYER_GAME_DIR"
@@ -25,6 +26,10 @@ ENGINE_KEY = "engine_path"
 GAME_KEY = "game_dir"
 DEFAULT_ENGINE = "~/orion2re/out/build/Linux/linux-debug/orion2re"
 DEFAULT_GAME = "~/Master of Orion 2"
+#: HD EXTENSION windows (UNVERIFIED on a real Windows, run under Wine): the
+#: places a Windows player has them — the GOG installer's default folder,
+#: with the engine deployed into it (`-DORION2RE_GAME_DIR`) as `orion2re.exe`.
+WIN_DEFAULT_GAME = r"C:\GOG Games\Master of Orion 2"
 #: A file every Master of Orion 2 install has (the extractors read it).
 GAME_MARKER = "HESTRNGS.LBX"
 
@@ -34,6 +39,26 @@ def _settings(settings):
         return settings
     from core import usersettings
     return usersettings.load().data
+
+
+def on_windows():
+    """Asked at every call, not at import, so a check can force both."""
+    return sys.platform.startswith("win")
+
+
+def engine_name():
+    """The engine's file name: `orion2re` or, on Windows, `orion2re.exe`."""
+    return "orion2re.exe" if on_windows() else "orion2re"
+
+
+def _default_game():
+    return WIN_DEFAULT_GAME if on_windows() else DEFAULT_GAME
+
+
+def _default_engine(environ, settings):
+    if not on_windows():
+        return DEFAULT_ENGINE
+    return os.path.join(game_dir(environ, settings), engine_name())
 
 
 def _pick(env, key, default, environ, settings):
@@ -55,16 +80,17 @@ def engine(environ=None, settings=None):
     environ_ = os.environ if environ is None else environ
     if not environ_.get(ENGINE_ENV) and \
             not (_settings(settings) or {}).get(ENGINE_KEY):
-        deployed = os.path.join(game_dir(environ, settings), "orion2re")
+        deployed = os.path.join(game_dir(environ, settings), engine_name())
         if os.path.isfile(deployed):
             return os.path.abspath(deployed)
-    return _pick(ENGINE_ENV, ENGINE_KEY, DEFAULT_ENGINE, environ, settings)
+    return _pick(ENGINE_ENV, ENGINE_KEY, _default_engine(environ, settings),
+                 environ, settings)
 
 
 def game_dir(environ=None, settings=None):
     """The Master of Orion 2 folder: the engine's working directory, where
     the saves live, and what the extractors read."""
-    return _pick(GAME_ENV, GAME_KEY, DEFAULT_GAME, environ, settings)
+    return _pick(GAME_ENV, GAME_KEY, _default_game(), environ, settings)
 
 
 def game_dirs(environ=None, settings=None):
@@ -93,6 +119,7 @@ def problems(environ=None, settings=None):
     if not os.path.isfile(eng):
         out.append(f"The game engine (orion2re) is not at {eng} — {how}.")
     elif not os.access(eng, os.X_OK):
+        # Windows has no execute bit: `os.access` is True for any file there
         out.append(f"The game engine at {eng} is not executable — "
                    f"chmod +x it, or {how}.")
     how = ("set it once with  python play.py --game /path/to/'Master of "

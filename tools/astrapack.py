@@ -131,13 +131,27 @@ def install(zip_path, man=None, log=print):
     except OSError as err:
         log(f"The pack could not be unpacked ({err}); nothing installed.")
         return 1
-    if os.path.exists(dest):
-        old = os.path.join(os.path.dirname(dest), "_replaced",
-                           MOD_ID + time.strftime("-%Y%m%d-%H%M%S"))
-        os.makedirs(os.path.dirname(old), exist_ok=True)
-        os.rename(dest, old)
-        log(f"The mod folder that was there is kept: {old}")
-    os.rename(stage, dest)
+    old = None
+    try:
+        if os.path.exists(dest):
+            old = os.path.join(os.path.dirname(dest), "_replaced",
+                               MOD_ID + time.strftime("-%Y%m%d-%H%M%S"))
+            os.makedirs(os.path.dirname(old), exist_ok=True)
+            os.rename(dest, old)
+            log(f"The mod folder that was there is kept: {old}")
+        os.rename(stage, dest)
+    except OSError as err:
+        # HD EXTENSION windows: a folder with an open file (the running
+        # game, a virus scanner) cannot be renamed there
+        shutil.rmtree(stage, ignore_errors=True)
+        if old and os.path.isdir(old) and not os.path.exists(dest):
+            try:
+                os.rename(old, dest)
+            except OSError:
+                log(f"The folder that was there is now {old}.")
+        log(f"The new pack could not be put into place ({err}). Close "
+            "OrionLayer and any window on that folder, then run this again.")
+        return 1
     log(f"Installed {len(names)} files into {dest}. Switch it on in "
         "Settings > Graphics mod; the standard look stays until you do.")
     return 0
@@ -255,4 +269,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from core import winhost
+    winhost.narrow_console_survives()
     sys.exit(main())
