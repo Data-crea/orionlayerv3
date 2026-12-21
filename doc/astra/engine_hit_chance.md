@@ -1,8 +1,9 @@
 # Astra: engine change "hit chance" for the battle log
 
-Status: documented 21 December 2026. Lives in Astra only. Not in the main
-OrionLayer tree, not in `~/orion2re` (branch `orionlayer`), not in any bundle.
-How it goes to GitHub is not decided yet.
+Status: ported 21 December 2026 as open fix 136 (work order 447): committed on
+`~/orion2re` branch `orionlayer` (`18664875`), bundled, patch `doc/ext_hit_chance.patch`.
+The formula below was corrected in the port (Random is 1..100); see the fix list.
+Not on the fork yet (Data's release).
 
 ## What it does
 
@@ -25,7 +26,7 @@ shows it next to each shot (the "Hit Chance" part of the video tour).
 
 | What | Where |
 |---|---|
-| Patch (2 files: `src/ext/ext_api.h`, `src/game/cmbtfire.cpp`) | `doc/astra/ext_hit_chance.patch` (this folder) |
+| Patch (2 files: `src/ext/ext_api.h`, `src/game/cmbtfire.cpp`) | `doc/ext_hit_chance.patch` (open fix 136) |
 | Applies to | orion2re `orionlayer` at `823a4f09` (v2.0.3 merge); `git apply --check` passes |
 | Engine source it was built from | `~/claude/scratch/hitchance/orion2re/` (working copy, uncommitted, vendors copied from `~/orion2re`) |
 | Binary built from it | `~/claude/astra/MOO2-Astra/orion2re` (md5 `27dc212bf94a29d97cc9e87dc290b233`, built 20 Dec 2026 19:15, identical to `~/claude/scratch/hitchance/orion2re/out/build/Linux/linux-release/orion2re`) |
@@ -42,7 +43,7 @@ shows it next to each shot (the "Hit Chance" part of the video tour).
 
 ## Open points
 
-1. **Number clash.** The code and the patch say "open fix 96". Fix 96 in
+1. **Number clash.** Settled: the markers say open fix 136.
    `orion2re_open_fixes.md` is the galactic council on the wire. The next free
    number there is 136. Rename the markers when the fix is ported.
 2. **Not in the fix list**, no bundle, no commit: the only copy of the source

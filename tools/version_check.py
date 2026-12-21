@@ -225,6 +225,8 @@ FIX_NUMBERS = {
     "doc/ext_inject_right_click_direct.patch": (134,),
     # 29 November 2026 (crash guard)
     "doc/ext_design_speed_hull_zero.patch": (135,),
+    # work order 447 (the battle log's hit chance, not required)
+    "doc/ext_hit_chance.patch": (136,),
 }
 
 

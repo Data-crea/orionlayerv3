@@ -691,5 +691,10 @@ REPORTED_PATCHES = {
         os.path.join("src", "game", "design.cpp"),
         "OrionLayer, open fix 135.",
         "a design with hull_space 0 gets the minimum combat speed (no SIGFPE)"),
+    # Work order 447 (applied on `orionlayer`, `required: no`): the battle log's chance.
+    "doc/ext_hit_chance.patch": (
+        os.path.join("src", "game", "cmbtfire.cpp"),
+        "OrionLayer, open fix 136.",
+        "a volley's hit chance is reported as CEV_HIT_CHANCE"),
 }
 
