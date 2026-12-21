@@ -97,8 +97,8 @@
       "3fbede5684a781b85991d64d94afdf9b926f068f2757fc3ec939ac64870fcad1"
     ],
     "assets/shared/hud/galaxy_frame.png": [
-      1242953,
-      "49ef81a81c6e056a80b922238531f54207b6fd54e574b4184ce5c58a57526971"
+      1254651,
+      "f50cc92bef3232d12590d5e870d21c41f99a31940d47485760d38cb1a40c33d2"
     ],
     "assets/shared/hud/galaxy_hud.png": [
       7362694,
@@ -2435,6 +2435,10 @@
     "screens/new_game/assets/tech_level/pre_warp.png": [
       508666,
       "6ff4a30ab42fcd1470fbc376137aac38388a4d0070829133b0a516f39e49f61e"
+    ],
+    "screens/new_game/assets/toggles/switches.png": [
+      2113599,
+      "77b9b6485de075e082cfe26dc3c2357a6ad931cbc9648303fc7cba306db0ec66"
     ],
     "screens/select_race/assets/banners/alkari.png": [
       1994358,
