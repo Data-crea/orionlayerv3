@@ -1,4 +1,4 @@
-From 18664875d1cda933eabe9bb92a0d3caedf1ce584 Mon Sep 17 00:00:00 2001
+From 85807da40d4b06dc2d7253a26a29bc18b8220ba1 Mon Sep 17 00:00:00 2001
 From: Data-crea <sattler.daniel@hotmail.com>
 Date: Mon, 21 Dec 2026 18:44:14 +0100
 Subject: [PATCH] ext: CEV_HIT_CHANCE, the chance a volley's shots hit (open
@@ -26,7 +26,7 @@ index ca7b402c..7492f0c3 100644
  };
  
 diff --git a/src/game/cmbtfire.cpp b/src/game/cmbtfire.cpp
-index 2c4d1e7f..81e0e709 100755
+index 2c4d1e7f..cd4e59cf 100755
 --- a/src/game/cmbtfire.cpp
 +++ b/src/game/cmbtfire.cpp
 @@ -1350,6 +1350,31 @@ namespace CMBTFIRE {
@@ -42,7 +42,7 @@ index 2c4d1e7f..81e0e709 100755
 +            // hit_chance (at least 1). So the chance is 101 - clamp(range_modifier - hit_chance,
 +            // 1, 96) percent. An ALWAYS_HITS weapon is 100. The Displacement Device then drops
 +            // a shot with probability miss_percent / 100 (Random(100) <= miss_percent, 1..100).
-+            // It computes from the values above, draws no random number and changes nothing.
++            // It computes from the values above, draws no random number and changes nothing; it is a note (open fix 82), so the animation's tick count (open fix 79) goes on.
 +            int64_t chance;
 +            if ((weapon_flags_00 & WEAPON_NATURAL_FLAG_ALWAYS_HITS) != 0) {
 +                chance = 100;
@@ -53,7 +53,7 @@ index 2c4d1e7f..81e0e709 100755
 +                COMBINIT::Does_Combat_Ship_Have_Special(target, SPECIAL_DISPLACEMENT_DEVICE)) {
 +                chance = chance * (100 - CMBTFIR2::combat_bonus.displacement_device_beam_miss_percent) / 100;
 +            }
-+            ext::Combat_Event(ext::CEV_HIT_CHANCE, source, target, weapon_id, (int16_t)chance, range, total_shots,
++            ext::Combat_Note(ext::CEV_HIT_CHANCE, source, target, weapon_id, (int16_t)chance, range, total_shots,
 +                              (int16_t)(target_type == TARGET_TYPE_SHIP ? 0 : 1));
 +        }
 +#endif

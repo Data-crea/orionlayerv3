@@ -37,6 +37,7 @@ class Box:
                            if "astra_rect" in data else None)
         self.default_rect = (tuple(data["_default_rect"])
                              if "_default_rect" in data else None)
+        self.astra_loaded = "_astra_loaded" in data
         self.field_id = data.get("field_id")
         self.anchor = data.get("anchor")  # None, "right", "left"
         # None, "top", "bottom", "stretch" — see `Layout.vertical`.
@@ -206,9 +207,13 @@ class Box:
             d["rect"] = (self.to_file(self.ref_rect) if self.to_file
                          else list(self.ref_rect))
         if self.astra_rect is not None:
-            if self.default_rect is not None:      # Astra look loaded
-                d["rect"] = list(self.default_rect)
-                d["astra_rect"] = list(self.ref_rect)
+            if self.astra_loaded:                  # Astra look loaded
+                if self.default_rect is not None:
+                    d["rect"] = list(self.default_rect)
+                else:
+                    d.pop("rect", None)
+                d["astra_rect"] = (self.to_file(self.ref_rect) if self.to_file
+                                   else list(self.ref_rect))
             else:
                 d["astra_rect"] = list(self.astra_rect)
         if self.field_id is not None:
@@ -313,10 +318,10 @@ def _entries_ok(path, entries):
 
 def _astra(entry, astra):
     if astra and "astra_rect" in entry:
-        entry["_default_rect"] = entry.get("rect")
+        entry["_astra_loaded"] = True
+        if entry.get("rect") is not None:
+            entry["_default_rect"] = entry["rect"]
         entry["rect"] = entry["astra_rect"]
-        if entry["_default_rect"] is None:
-            del entry["_default_rect"]
     return entry
 
 

@@ -27,6 +27,7 @@ import hashlib
 import http.client
 import json
 import os
+import shutil
 import sys
 import time
 import zipfile
@@ -74,7 +75,7 @@ def _plain(name):
     """A zip entry that stays inside the mod folder."""
     parts = name.replace("\\", "/").split("/")
     return bool(name) and not name.startswith("/") and ".." not in parts \
-        and ":" not in parts[0]
+        and not any(":" in part for part in parts)
 
 
 def verify_zip(path, man=None):
@@ -113,13 +114,22 @@ def install(zip_path, man=None, log=print):
                 log(f"{stage} is in the way (an earlier install broke off); "
                     "move it aside and run again.")
                 return 1
-            for n in names:
-                out = os.path.join(stage, *n.split("/"))
-                os.makedirs(os.path.dirname(out), exist_ok=True)
-                with z.open(n) as src, open(out, "wb") as f:
-                    f.write(src.read())
+            try:
+                for n in names:
+                    out = os.path.join(stage, *n.split("/"))
+                    os.makedirs(os.path.dirname(out), exist_ok=True)
+                    with z.open(n) as src, open(out, "wb") as f:
+                        f.write(src.read())
+            except BaseException:
+                # a full disk or Ctrl-C must not leave a half folder that
+                # blocks the next install (it is our own staging folder)
+                shutil.rmtree(stage, ignore_errors=True)
+                raise
     except zipfile.BadZipFile as err:
         log(f"What was downloaded is not a zip file ({err}).")
+        return 1
+    except OSError as err:
+        log(f"The pack could not be unpacked ({err}); nothing installed.")
         return 1
     if os.path.exists(dest):
         old = os.path.join(os.path.dirname(dest), "_replaced",

@@ -1,7 +1,7 @@
 # Astra: engine change "hit chance" for the battle log
 
 Status: ported 21 December 2026 as open fix 136 (work order 447): committed on
-`~/orion2re` branch `orionlayer` (`18664875`), bundled, patch `doc/ext_hit_chance.patch`.
+`~/orion2re` branch `orionlayer` (`85807da4`), bundled, patch `doc/ext_hit_chance.patch`.
 The formula below was corrected in the port (Random is 1..100); see the fix list.
 Not on the fork yet (Data's release).
 
