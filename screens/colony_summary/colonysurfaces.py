@@ -8,7 +8,7 @@ in `colony_panel` for the scanned colony.
 
 **DEVIATION IN KIND, AND THE ARTWORK IS AI-GENERATED.** Data made the
 sheet with ChatGPT (13 September 2026); it carries no copyright claim
-and is the project's own, listed in LICENSE's artwork scope. The ten
+and is the project's own, listed in NOTICE.md's artwork scope. The ten
 tiles are DERIVED from the committed sheet by
 `tools/make_surface_tiles.py`, rebuilt by `tools/setup.py` and ignored
 by git (decision 40).

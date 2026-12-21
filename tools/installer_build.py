@@ -40,6 +40,8 @@ OutputBaseFilename=OrionLayer-Setup-{version}
 Compression=lzma2/fast
 SolidCompression=no
 DisableProgramGroupPage=yes
+; a fixed folder: the uninstaller empties app/ and python/ under it
+DisableDirPage=yes
 UninstallDisplayName=OrionLayer
 UsePreviousAppDir=yes
 

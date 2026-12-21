@@ -19,7 +19,7 @@ copied up a level:
                                  texts are listed in NAMES.txt by key only
 
 **NEVER A MOO2 FILE.** Pictures extracted from the game, or derived from
-its artwork (LICENSE, "Artwork derived from Master of Orion 2"), and the
+its artwork (NOTICE.md), and the
 game's fonts and texts are not ours to hand out: for those `NAMES.txt`
 gives the NAME and size only. The smoke suite holds every file this tool
 writes to that rule.

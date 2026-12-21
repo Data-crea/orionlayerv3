@@ -47,6 +47,10 @@ def _test():
 
 def main():
     for out, make in ((OUT, _example), (OUT_TEST, _test)):
+        # the test mod is the developer's: not in a public clone
+        if out == OUT_TEST and not os.path.isfile(os.path.join(
+                MODS, "testmod_one_image", "mod.json")):
+            continue
         os.makedirs(os.path.dirname(out), exist_ok=True)
         pygame.image.save(make(), out)
         print("wrote", out)
@@ -54,7 +58,8 @@ def main():
 
 def ensure():
     """Write the pictures that are missing (a fresh clone has none)."""
-    if not (os.path.isfile(OUT) and os.path.isfile(OUT_TEST)):
+    test = os.path.isfile(os.path.join(MODS, "testmod_one_image", "mod.json"))
+    if not (os.path.isfile(OUT) and (os.path.isfile(OUT_TEST) or not test)):
         main()
 
 

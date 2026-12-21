@@ -51,15 +51,22 @@ def read_state():
     try:
         with open(state_file(), encoding="utf-8") as f:
             return json.load(f)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return {}
+    except ValueError as err:
+        # "nothing installed" would be a lie, and an uninstall would end
+        # in success having removed nothing
+        raise RuntimeError(f"the record of the installation is damaged: "
+                           f"{state_file()} ({err})") from err
 
 
 def write_state(state):
     os.makedirs(usermod.user_dir(), exist_ok=True)
-    with open(state_file(), "w", encoding="utf-8") as f:
+    part = state_file() + ".part"
+    with open(part, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
         f.write("\n")
+    os.replace(part, state_file())      # whole or not at all
 
 
 def game_candidates(platform=None, home=None):
@@ -149,11 +156,12 @@ def deploy_engine(engine_dir, game, state, log=print, save=None):
                 record[rel] = {"sha256": new, "theirs": True}
             continue
         old = _sha(dst) if there else None
+        ours = (known or {}).get("sha256"), (known or {}).get("was")
         if old == new:
             if not known:
                 entry["theirs"] = True
         elif there and (not known or known.get("theirs")
-                        or old != known["sha256"]):
+                        or old not in ours):
             kept = _keep(dst, backup, rel)
             log(f"Kept your {rel}: {kept}")
             entry.setdefault("kept", kept)
@@ -161,14 +169,22 @@ def deploy_engine(engine_dir, game, state, log=print, save=None):
         elif not there:
             entry.pop("theirs", None)
         entry["sha256"] = new
+        entry.pop("was", None)
+        if old != new and known and not known.get("theirs") and old in ours:
+            entry["was"] = old      # still ours if the copy below fails
         record[rel] = entry
         if save:
             save(state)
         if old != new:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             part = dst + ".part"
-            shutil.copyfile(src, part)
-            os.replace(part, dst)
+            try:
+                shutil.copyfile(src, part)
+                os.replace(part, dst)
+            finally:
+                if os.path.isfile(part):
+                    os.remove(part)
+        entry.pop("was", None)
         if rel == paths.engine_name():
             os.chmod(dst, 0o755)
     if save:
@@ -247,7 +263,8 @@ def app_version(tree=TREE):
 
 
 def install(package, game, astra=False, log=print, read_game=True):
-    """The whole installation. Raises with a sentence on what failed."""
+    """The whole installation. Raises with a sentence on what failed.
+    `astra` None leaves the player's choice of graphics mod alone."""
     game = os.path.abspath(os.path.expanduser(game))
     if not paths._has_marker(game):
         raise RuntimeError(f"{game} is not a Master of Orion 2 folder (no "
@@ -269,7 +286,8 @@ def install(package, game, astra=False, log=print, read_game=True):
             state["made_astra"] = astrapack.target()
             write_state(state)
         install_astra(packs, log)
-    switch_astra(state, astra, log)
+    if astra is not None:
+        switch_astra(state, astra, log)
     write_state(state)
     if read_game and not extract(game, engine, log):
         log("Some texts or pictures could not be read from your game; the "
@@ -308,7 +326,7 @@ def _remove_engine(record, log):
             continue
         try:
             if os.path.isfile(dst):
-                if _sha(dst) != entry["sha256"]:
+                if _sha(dst) not in (entry["sha256"], entry.get("was")):
                     log(f"Left in place (changed since): {dst}" + (
                         f"  -- your earlier file: {kept}" if kept else ""))
                     continue
@@ -347,21 +365,30 @@ def uninstall(log=print):
     False when something could not be removed; the record stays for that."""
     state = read_state()
     games = state.get("games", {})
-    handled = set(games)
+    handled, away = set(), []
     for key in list(games):
+        if not os.path.isdir(games[key]["path"]):
+            log(f"Not reachable, so nothing there was removed (the record "
+                f"stays): {games[key]['path']}")
+            away.append(key)
+            continue
+        handled.add(key)
         left = _remove_engine(games[key], log)
         if left:
             games[key]["engine"] = left
         else:
             del games[key]
-    if games:
+    if set(games) - set(away):
         write_state(state)
         log("Not everything could be removed. Close the game and uninstall "
             "again.")
         return False
     forget_engine_paths(handled)
     remove_made(state, log)
-    if os.path.isfile(state_file()):
+    if away:
+        state.pop("version", None)
+        write_state(state)
+    elif os.path.isfile(state_file()):
         os.remove(state_file())
     log("OrionLayer was taken out. Your saves, settings and mod folders "
         f"stay (settings in {usermod.user_dir()}).")
@@ -382,7 +409,7 @@ def main(argv=None):
         if not game:
             print("No Master of Orion 2 folder found; name it with --game.")
             return 1
-        install(a.package, game, a.astra)
+        install(a.package, game, a.astra or None)
     except (RuntimeError, OSError) as err:
         print(f"Not installed: {err}")
         return 1

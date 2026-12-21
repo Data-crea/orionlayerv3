@@ -45,6 +45,13 @@ game's leader portraits; the copyright in the underlying work
 remains with its rightsholder, and they are not under the base
 pack's licence.
 
+## The ambassador films
+
+The films of the audience screen are not in this repository either: they are
+separate, optional downloads (the release "Ambassador films"), made from the
+game's ambassador pictures. The copyright in the underlying work remains with
+its rightsholder, and they are not under the base pack's licence.
+
 ## The display font
 
 assets/shared/fonts/Aldrich-Regular.ttf is Copyright (c) 2011

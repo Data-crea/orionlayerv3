@@ -463,7 +463,7 @@ def engine_report(tree=None):
                    "are\").")
     elif missing:
         out.append(f"    {tree}: MISSING {', '.join(missing)} — "
-                   f"python tools/version_check.py names the patch command")
+                   f"python tools/version_check.py says what is missing")
     else:
         out.append(f"    {tree}: every one of them applied")
     return out

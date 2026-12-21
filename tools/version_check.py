@@ -339,8 +339,9 @@ def main():
         if not found:
             problems.append(
                 f"{patch} is not applied to {tree} (no {marker!r} in "
-                f"{rel}) — without it {breaks}. Apply with: "
-                f"cd {tree} && patch -p1 < {patch}")
+                f"{rel}) — without it {breaks}. Build the engine from "
+                f"the branch orionlayer of github.com/Data-crea/orion2re "
+                f"(README, \"Getting started\")")
 
     for patch, (rel, marker, enables) in sorted(REPORTED_PATCHES.items()):
         found = has_marker(tree, rel, marker)

@@ -17,5 +17,5 @@ OrionLayer has no numbered release yet; `main` is what there is.
   crash the engine (orion2re v2.0.3 itself).
 - Saves written by this engine cannot be read by older engines or by the
   original game.
-- A screen without an HD version shows the original's picture; F12 switches
-  to it.
+- A screen without an HD version keeps its last picture with the notice
+  "F12 to answer"; F12 shows the original's screen.

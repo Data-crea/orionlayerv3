@@ -146,9 +146,9 @@ def window(package, tree, install):
                 "settings stay."):
             return
         try:
-            if install.uninstall(log=lines.put):
-                for path in remove_launcher():
-                    lines.put(f"Removed {path}")
+            # the copy this window runs from goes when it closes, so
+            # that Install still works after Uninstall
+            result["removed"] = install.uninstall(log=lines.put)
         except Exception as err:       # under pythonw nothing else shows it
             lines.put(f"Not removed: {err}")
         result["ok"] = False
@@ -156,7 +156,7 @@ def window(package, tree, install):
     def start():
         if result["busy"]:
             return
-        result["busy"] = True
+        result["busy"], result["removed"] = True, False
         go.config(state="disabled")
         threading.Thread(target=work, args=(game.get(), astra.get()),
                          daemon=True).start()
@@ -181,7 +181,18 @@ def window(package, tree, install):
                   lambda: None if result["busy"] else root.destroy())
     pump()
     root.mainloop()
+    if result.get("removed"):
+        remove_launcher()
     return result["ok"]
+
+
+def show(text):
+    import tkinter as tk
+    from tkinter import messagebox
+    root = tk.Tk()
+    root.withdraw()
+    messagebox.showinfo("OrionLayer", text)
+    root.destroy()
 
 
 def play(tree):
@@ -229,7 +240,19 @@ def main(argv=None):
     sys.path[:0] = [tree, os.path.join(tree, "tools")]
     import install
     if a.uninstall:
-        if not install.uninstall():
+        said = []
+
+        def note(line):
+            said.append(line)
+            print(line)
+
+        done = install.uninstall(log=note)
+        # the setup program runs this hidden: what stayed must be seen
+        stayed = [s for s in said if s.startswith(("Left in place",
+                                                   "Not reachable"))]
+        if stayed and sys.platform.startswith("win"):
+            show("\n".join(stayed))
+        if not done:
             return 1
         for path in remove_launcher():
             print(f"Removed {path}")
