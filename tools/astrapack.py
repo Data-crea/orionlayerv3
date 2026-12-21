@@ -228,6 +228,17 @@ def make(src, out, log=print):
     return 0
 
 
+def missing(src):
+    """The pictures the Astra code asks for by name (`core.usermod.SLOTS`,
+    the `*_astra/` folders of `assets/shared`) that the mod folder `src` does
+    not hold. Work order 448: the first pack was zipped without them, because
+    they lay in the maintainer's own mod folder, and a player's main menu
+    showed six empty buttons."""
+    return [s for s in usermod.SLOTS
+            if s.startswith("assets/shared/") and "_astra/" in s
+            and not os.path.isfile(os.path.join(src, "files", *s.split("/")))]
+
+
 def release(out, log=print):
     man = manifest()
     if not man.get("licence"):
@@ -264,6 +275,11 @@ def main(argv=None):
     if a.cmd == "install":
         return install(a.zip)
     if a.cmd == "make":
+        gone = missing(a.src)
+        if gone:
+            print(f"{a.src} misses {len(gone)} of the pictures the Astra code "
+                  f"draws with, for example files/{gone[0]}; no pack made.")
+            return 1
         return make(a.src, a.out)
     return release(a.out)
 

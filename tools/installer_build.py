@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Put the installer packages together — work order 448 P6 (HD EXTENSION).
+
+    python tools/installer_build.py linux   --work DIR
+    python tools/installer_build.py windows --work DIR
+
+`DIR` holds what the package is made of: `engine/<os>/` (from
+`tools/engine_build.py`), `python/<os>/` (a portable Python with the wheels of
+requirements.txt), `packs/` (the two zips) and the packaging tool
+(`dl/appimagetool`, or Inno Setup in the Wine prefix `wine-inno/`). The result
+goes to `DIR/out/`. Nothing here is committed or uploaded. Linux gets an
+AppImage, Windows a setup program.
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+TREE = os.path.dirname(TOOLS)
+
+APPRUN = """#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+export PYTHONDONTWRITEBYTECODE=1
+exec "$HERE/python/bin/python3" "$HERE/app/tools/installer_gui.py" --package "$HERE" "$@"
+"""
+
+ISS = r'''[Setup]
+AppName=OrionLayer
+AppVersion={version}
+DefaultDirName={{localappdata}}\Programs\OrionLayer
+DefaultGroupName=OrionLayer
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir={out}
+OutputBaseFilename=OrionLayer-Setup-{version}
+Compression=lzma2/fast
+SolidCompression=no
+DisableProgramGroupPage=yes
+UninstallDisplayName=OrionLayer
+UsePreviousAppDir=yes
+
+[Files]
+Source: "{package}\*"; DestDir: "{{app}}"; Flags: recursesubdirs ignoreversion
+
+[Icons]
+Name: "{{group}}\OrionLayer"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"""; WorkingDir: "{{app}}"
+Name: "{{group}}\OrionLayer setup"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"" --setup"; WorkingDir: "{{app}}"
+Name: "{{userdesktop}}\OrionLayer"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"""; WorkingDir: "{{app}}"
+
+[Run]
+Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"" --setup-only"; Description: "Set up OrionLayer now"; Flags: postinstall waituntilterminated
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{{app}}\app"
+Type: filesandordirs; Name: "{{app}}\python"
+
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var rc: Integer;
+begin
+  if CurUninstallStep <> usUninstall then exit;
+  if not Exec(ExpandConstant('{{app}}\python\python.exe'),
+      ExpandConstant('"{{app}}\app\tools\installer_gui.py" --package "{{app}}" --uninstall'),
+      '', SW_HIDE, ewWaitUntilTerminated, rc) or (rc <> 0) then
+  begin
+    MsgBox('OrionLayer could not be taken out of your game folder. Close the game and uninstall again.', mbError, MB_OK);
+    Abort;
+  end;
+end;
+'''
+
+
+def version(tree=TREE):
+    got = subprocess.run(["git", "-C", tree, "log", "-1",
+                          "--format=%cd-%h", "--date=format:%Y%m%d"],
+                         capture_output=True, text=True)
+    ver = got.stdout.strip() or "dev"
+    dirty = subprocess.run(["git", "-C", tree, "status", "--porcelain"],
+                           capture_output=True, text=True).stdout.strip()
+    # a build of uncommitted work must not look like the build before it,
+    # or an installed copy would not be renewed
+    return f"{ver}-{time.strftime('%H%M')}" if dirty else ver
+
+
+def tree_files(tree=TREE):
+    """The public tree as it stands: tracked and new files, never the
+    developer store's links (they are excluded)."""
+    got = subprocess.run(["git", "-C", tree, "ls-files", "-z", "--cached",
+                          "--others", "--exclude-standard"],
+                         capture_output=True, check=True)
+    return [f.decode() for f in got.stdout.split(b"\0") if f
+            and os.path.isfile(os.path.join(tree, f.decode()))]
+
+
+def assemble(work, system, package, ver):
+    """`package`/{app,engine,packs,python} from the pieces in `work`."""
+    for rel in tree_files():
+        dst = os.path.join(package, "app", rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(os.path.join(TREE, rel), dst)
+    with open(os.path.join(package, "app", "VERSION.txt"), "w",
+              encoding="utf-8") as f:
+        f.write(ver + "\n")
+    engine = os.path.join(work, "engine", system)
+    shutil.copytree(engine, os.path.join(package, "engine"),
+                    ignore=shutil.ignore_patterns("build"))
+    if system == "linux":
+        os.chmod(os.path.join(package, "engine", "orion2re"), 0o755)
+    shutil.copytree(os.path.join(work, "packs"),
+                    os.path.join(package, "packs"))
+    shutil.copytree(os.path.join(work, "python", system),
+                    os.path.join(package, "python"), symlinks=True,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+
+
+def build(system, work, run=subprocess.run):
+    ver = version()
+    package = os.path.join(work, "stage", f"{system}-{ver}")
+    if os.path.exists(package):
+        print(f"{package} is there from an earlier build; move it away first")
+        return 1
+    out = os.path.join(work, "out")
+    os.makedirs(out, exist_ok=True)
+    assemble(work, system, package, ver)
+    if system == "linux":
+        apprun = os.path.join(package, "AppRun")
+        with open(apprun, "w", encoding="utf-8") as f:
+            f.write(APPRUN)
+        os.chmod(apprun, 0o755)
+        with open(os.path.join(package, "orionlayer.desktop"), "w",
+                  encoding="utf-8") as f:
+            f.write("[Desktop Entry]\nType=Application\nName=OrionLayer\n"
+                    "Exec=AppRun\nIcon=orionlayer\nCategories=Game;\n")
+        shutil.copyfile(os.path.join(work, "dl", "orionlayer.png"),
+                        os.path.join(package, "orionlayer.png"))
+        target = os.path.join(out, f"OrionLayer-{ver}-x86_64.AppImage")
+        argv = [os.path.join(work, "dl", "appimagetool"),
+                "--appimage-extract-and-run", "--no-appstream", package,
+                target]
+        env = dict(os.environ, ARCH="x86_64")
+    else:
+        script = os.path.join(work, "stage", f"orionlayer-{ver}.iss")
+
+        def win(path):
+            return "Z:" + os.path.abspath(path).replace("/", "\\")
+
+        with open(script, "w", encoding="utf-8") as f:
+            f.write(ISS.format(version=ver, out=win(out),
+                               package=win(package)))
+        iscc = os.path.join(work, "wine-inno", "drive_c", "Inno", "ISCC.exe")
+        argv = ["wine", iscc, "/Q", win(script)]
+        env = dict(os.environ, WINEPREFIX=os.path.join(work, "wine-inno"),
+                   WINEDEBUG="-all")
+    rc = run(argv, env=env).returncode
+    print(f"{system}: {'built in ' + out if rc == 0 else 'FAILED'}")
+    return rc
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("system", choices=("linux", "windows"))
+    ap.add_argument("--work", required=True)
+    a = ap.parse_args(argv)
+    return build(a.system, os.path.abspath(os.path.expanduser(a.work)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
