@@ -1,8 +1,8 @@
 # OrionLayer
 
 An HD interface for **Master of Orion 2**. OrionLayer replaces the game's
-640x480 screens with high-resolution ones, up to 4K, and leaves the game
-itself alone: the rules, the AI and your saves stay the game's.
+640x480 screens with high-resolution ones, up to 4K, and leaves the
+game itself alone: the rules, the AI and your saves stay the game's.
 
 ![The galaxy map in OrionLayer](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-galaxy-map.jpg)
 
@@ -13,7 +13,16 @@ keys back. A screen that has no HD version yet keeps its last picture
 with the notice "F12 to answer", and F12 shows the original's own screen,
 so the game stays playable.
 
-![The main menu](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-main-menu.jpg)
+**In development, not ready to use yet** — see [Status](#status).
+
+| | |
+|---|---|
+| ![The main menu](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-main-menu.jpg) | ![Choosing a race](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-select-race.jpg) |
+| Main menu | Choose your race |
+| ![Setting up a new game](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-new-game.jpg) | ![A colony](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-colony.jpg) |
+| New game | A colony |
+| ![The list of your colonies](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-colony-summary.jpg) | ![The planet summary](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-planets.jpg) |
+| Colonies | Planet summary |
 
 ## Status
 
