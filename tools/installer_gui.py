@@ -166,8 +166,10 @@ def remove_launcher(environ=None):
     return removed
 
 
-def window(package, tree, install):
-    """Returns True when the installation succeeded."""
+def window(package, tree, install, starts=True):
+    """Returns True when the installation succeeded. `starts`: the game
+    follows when the window closes (not after --setup-only, which the
+    Windows installer's last page runs)."""
     import tkinter as tk
     from tkinter import filedialog, messagebox, scrolledtext
 
@@ -195,7 +197,9 @@ def window(package, tree, install):
         try:
             install.install(package, folder, log=lines.put)
             result["ok"] = True
-            lines.put("\nReady. Close this window to start the game.")
+            lines.put("\nReady. " + (
+                "Close this window to start the game." if starts else
+                "Close this window, then start the game with OrionLayer."))
         except Exception as err:       # the window must say it, not die
             lines.put(f"\nNot installed: {err}")
         result["busy"] = False
@@ -370,7 +374,7 @@ def main(argv=None):
     ready = state.get("version") == _version(tree) and os.path.isfile(
         os.path.join(state.get("game", ""), install.paths.engine_name()))
     if a.setup or a.setup_only or not ready:
-        if not window(package, tree, install):
+        if not window(package, tree, install, starts=not a.setup_only):
             return 1
         appimage = os.environ.get("APPIMAGE")
         if appimage:
