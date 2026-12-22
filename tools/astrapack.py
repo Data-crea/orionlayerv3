@@ -141,6 +141,8 @@ def install(zip_path, man=None, log=print):
             os.rename(dest, old)
             log(f"The mod folder that was there is kept: {old}")
         os.rename(stage, dest)
+        with open(marker(), "w", encoding="ascii") as f:
+            f.write(man["sha256"] + "\n")
     except OSError as err:
         # HD EXTENSION windows: a folder with an open file (the running
         # game, a virus scanner) cannot be renamed there
@@ -158,11 +160,24 @@ def install(zip_path, man=None, log=print):
     return 0
 
 
+def marker():
+    """Which pack stands in `target()`: a file beside the folder."""
+    return target() + ".sha256"
+
+
 def check(log=print):
     """The installed folder against the pinned file count and mod.json."""
     man, dest = manifest(), target()
     if not os.path.isfile(os.path.join(dest, "mod.json")):
         log(f"The Astra pack is not installed ({dest}).")
+        return 1
+    try:
+        with open(marker(), encoding="ascii") as f:
+            there = f.read().strip()
+    except OSError:
+        there = ""              # put there before the marker existed
+    if there and there != man["sha256"]:
+        log(f"{dest} holds another pack than this OrionLayer's.")
         return 1
     n = sum(len(fs) for _, _, fs in os.walk(dest))
     if n != man["files"]:
@@ -170,6 +185,17 @@ def check(log=print):
         return 1
     log(f"Astra pack: ok — {n} files in {dest}")
     return 0
+
+
+def _discard(path, folder):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    try:
+        os.rmdir(folder)
+    except OSError:
+        pass
 
 
 def fetch(link=None, log=print, timeout=600):
@@ -190,15 +216,12 @@ def fetch(link=None, log=print, timeout=600):
                 out.write(block)
     except (OSError, ValueError, http.client.HTTPException) as err:
         log(f"The Astra pack could not be downloaded ({err}).")
+        _discard(path, tmp)
         return 1
     try:
         return install(path, log=log)
     finally:
-        try:
-            os.remove(path)
-            os.rmdir(tmp)
-        except OSError:
-            pass
+        _discard(path, tmp)
 
 
 def make(src, out, log=print):

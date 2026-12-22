@@ -14,7 +14,8 @@
       "screens/leaders/assets/pictures/screen_background.png",
       "screens/leaders/assets/pictures/minimap_background.png",
       "screens/fleets/assets/pictures/minimap_background.png",
-      "screens/hall_of_fame/assets/frame.png"
+      "screens/hall_of_fame/assets/frame.png",
+      "screens/*/assets/frame.png"
     ],
     "keep_colour": {
       "assets/shared/backgrounds/main_menu.png": [

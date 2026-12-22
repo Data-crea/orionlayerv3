@@ -280,6 +280,13 @@ def remove_made(state, log=print):
         if folder and os.path.isdir(folder):
             shutil.rmtree(folder, ignore_errors=True)
             log(f"Removed the {what}: {folder}")
+        if folder and key == "made_astra":
+            # its hard links would keep the pictures on the disk
+            shutil.rmtree(os.path.join(usermod.user_dir(),
+                                       "graphics_mods_cache", "astra"),
+                          ignore_errors=True)
+            if os.path.isfile(folder + ".sha256"):
+                os.remove(folder + ".sha256")
 
 
 def _remove_engine(record, log):

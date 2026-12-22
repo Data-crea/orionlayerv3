@@ -27,6 +27,7 @@ id that is unknown or broken gives the default and ONE log line.
 "derive": {...}, "selective_colour": {...}} — the last two are read by other
 modules (`core.artfilter`, `core.colourstate`), not here.
 """
+import json
 import logging
 import os
 import shutil
@@ -173,6 +174,46 @@ def resolve(user_settings):
     return "", own_on, None
 
 
+#: Files that are read whole but mean their keys: a layer that sets a few of
+#: them keeps the rest of the layer below.
+MERGED = (usermod.STYLE, usermod.COLOUR, usermod.PALETTE)
+
+
+def _targets(folders):
+    """The pictures of the tree that the files in `folders` stand for."""
+    found = set()
+    for src in folders:
+        for here, dirs, files in os.walk(src):
+            if here == src:
+                dirs[:] = [d for d in dirs
+                           if d not in (usermod.ORIGINALS, usermod.TEMPLATES)]
+            for f in files:
+                name = os.path.relpath(os.path.join(here, f), src)
+                found.add(usermod.tree_path(name.replace(os.sep, "/")))
+    return found - {None}
+
+
+def _merge(low, high):
+    if not (isinstance(low, dict) and isinstance(high, dict)):
+        return high
+    out = dict(low)
+    for key, value in high.items():
+        out[key] = _merge(low.get(key), value)
+    return out
+
+
+def _merge_json(below, above, out):
+    """Write `above` over `below` (both JSON objects) as `out`; False when
+    either is not one, and the caller takes `above` as it is."""
+    low, high = safejson.read(below, dict), safejson.read(above, dict)
+    if low is None or high is None:
+        return False
+    os.remove(out)          # a link into the lower layer is never written
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(_merge(low, high), f, indent=2)
+    return True
+
+
 def layered(ident, root, tag="", under=None, own=True):
     """The folder `usermod` is given for the library mod `ident`: the
     player's own mod folder with the mod's files laid over it. A graphics mod
@@ -194,6 +235,9 @@ def layered(ident, root, tag="", under=None, own=True):
                         "layered" + tag)
     try:
         shutil.rmtree(dest, ignore_errors=True)
+        # a picture has two names; whichever a higher layer uses, it
+        # replaces the Astra look's
+        replaced = _targets(s for s in stack if s != under) if under else set()
         for src in stack:
             for here, dirs, files in os.walk(src):
                 dirs.sort()
@@ -205,6 +249,13 @@ def layered(ident, root, tag="", under=None, own=True):
                 os.makedirs(os.path.join(dest, rel), exist_ok=True)
                 for f in files:
                     out = os.path.join(dest, rel, f)
+                    name = os.path.normpath(os.path.join(rel, f))
+                    name = name.replace(os.sep, "/")
+                    if src == under and usermod.tree_path(name) in replaced:
+                        continue
+                    if (name in MERGED and os.path.lexists(out)
+                            and _merge_json(out, os.path.join(here, f), out)):
+                        continue
                     if os.path.lexists(out):
                         os.remove(out)
                     full = os.path.abspath(os.path.join(here, f))
