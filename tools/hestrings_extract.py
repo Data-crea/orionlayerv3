@@ -36,6 +36,21 @@ from core.hestrings import (  # noqa: E402
 import estrings_extract  # noqa: E402
 
 GAME_DIR = paths.lbx_dir()
+#: What the splitter returns for the older edition's table (the Windows
+#: copy Steam sells): 390 strings that line up with the newer one and the
+#: empty one it counts at the block's end (work order 455).
+OLDER_COUNT = 391
+
+
+def walk(blob):
+    """The 397 strings. TRANSCRIPTION: the engine reads the entry into a
+    zeroed buffer of the newer size (harold.cpp `Load_H_Strings`), so what
+    an older table lacks is empty strings. Fewer than OLDER_COUNT is not
+    this table: returned as it is."""
+    raw = estrings_extract.split_block(blob, HSTRINGS_COUNT)
+    if OLDER_COUNT <= len(raw) < HSTRINGS_COUNT:
+        raw += [b""] * (HSTRINGS_COUNT - len(raw))
+    return raw
 
 
 def main():
@@ -57,7 +72,7 @@ def main():
 
     blob = lbx.read_entry(path, 0)
     total_count, element_size = estrings_extract.read_header(blob)
-    raw = estrings_extract.split_block(blob, HSTRINGS_COUNT)
+    raw = walk(blob)
     if len(raw) != HSTRINGS_COUNT:
         sys.exit(f"{path}: the block holds {len(raw)} strings and the "
                  f"original walks {HSTRINGS_COUNT} (harold.cpp:1583)")

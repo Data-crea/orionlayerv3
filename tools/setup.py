@@ -206,7 +206,7 @@ def from_game(settings=None):
          f"click shows a placeholder, not the game's text",
          cmd),
         (os.path.join(GM, "nebula_ref"),
-         "nebula reference (unlocks 2 smoke assertions)",
+         "nebula reference",
          "python tools/nebula_extract.py /path/to/starbg.lbx"),
         (os.path.join(ROOT, *build_name_file(lang).split("/")),
          f"building names ({lang}) — without them the colony summary's "
@@ -243,16 +243,14 @@ def from_game(settings=None):
         # FONTS.LBX: the six font styles' pixel heights, measured by the
         # original's own table (fonts.cpp:135-154). Nothing draws from it
         # yet — it turns the sizes measured off screenshots into
-        # transcriptions (state `core.fonts`); 
+        # transcriptions (state `core.fonts`).
         (os.path.join(ROOT, "assets", "shared", "fonts", "font_styles.json"),
-         "font style heights (not drawn from yet; the sizes the layout "
-         "measured off screenshots become transcriptions)",
+         "font style heights",
          "python tools/font_extract.py"),
         # MAINTEXT.LBX: the system-special descriptions. Nothing draws
         # them yet — the galaxy map's popups are their own brief.
         (os.path.join(ROOT, *maintext_file(lang).split("/")),
-         f"system special descriptions ({lang}) — not drawn yet; the "
-         f"galaxy map's popups will read them",
+         f"system special descriptions ({lang})",
          "python tools/maintext_extract.py"
          + (f" --lang {lang}" if lang != "en" else "")),
         # TWO FILES FOR ONE COLUMN, and the second is the one that
@@ -334,7 +332,7 @@ def from_game(settings=None):
         # grounds, the system display's planets and the screen's palette.
         (os.path.join(COLONY_GAMEDATA, "manifest.json"),
          "colony screen pictures — without them the colony's world is "
-         "decision 58's painting and the system display shows climate "
+         "the painted one and the system display shows climate "
          "discs instead of the game's planets",
          "python tools/colony_art_extract.py"),
         # THE INVASION (work order 232 C): the ground combat's troops, its
@@ -566,7 +564,7 @@ def main():
     if _missing:
         print(f"  Git hooks: MISSING OR NOT EXECUTABLE — {', '.join(_missing)}")
     if not developer:
-        print("  Git hooks: none — the developer's gate is not shipped\n")
+        pass                # nothing a player's install has to hear
     elif hooks is None:
         print("  Git hooks: git is not installed, nothing to switch on\n")
     elif hooks.stdout.strip() == HOOKS_PATH:
@@ -600,7 +598,8 @@ def main():
     for path, what, cmd in from_game():
         if not os.path.exists(path) and args.extract and not args.check:
             if cmd not in ran:
-                print(f"    extracting: {cmd} ...", end=" ", flush=True)
+                shown = cmd.replace(" /path/to/starbg.lbx", "")
+                print(f"    extracting: {shown} ...", end=" ", flush=True)
                 ran[cmd] = extract(cmd)
                 print("ok" if ran[cmd] else "FAILED")
         if os.path.exists(path):

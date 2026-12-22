@@ -38,7 +38,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from core import lang, usersettings  # noqa: E402
+from core import lang, paths, usersettings  # noqa: E402
 
 #: (extractor, how it is told the file or folder) for a language's files;
 #: TECHNAME, BILLTEXT, KENTEXT and RACESTUF hold every language in one file, in the
@@ -91,6 +91,9 @@ def main(argv=None):
                     help="check the folder only; record and extract nothing")
     args = ap.parse_args(argv)
     folder = os.path.abspath(os.path.expanduser(args.folder))
+    inside = paths.data_dir(folder)     # Steam's Linux copy (work order 455)
+    if missing(folder, args.lang) and not missing(inside, args.lang):
+        folder = inside                 # the engine reads this one flat
     gone = missing(folder, args.lang)
     if gone:
         print(f"{folder}: no {', '.join(gone)} — not a German install")

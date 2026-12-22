@@ -251,7 +251,8 @@ def extract(game, engine, log=print):
         cwd=TREE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
         errors="replace", env=dict(os.environ, PYTHONUTF8="1",
-                                  PYTHONUNBUFFERED="1"))
+                                  PYTHONUNBUFFERED="1",
+                                  PYGAME_HIDE_SUPPORT_PROMPT="1"))
     for line in proc.stdout:
         log("  " + line.rstrip())
     return proc.wait() == 0

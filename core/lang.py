@@ -404,7 +404,11 @@ def engine_env(settings, game_dir=None):
     if language == DEFAULT or language not in NUMBERS:
         return {}, []
     folder = (settings or {}).get("language_dir")
-    gone = missing_files(language, game_dir, folder)
+    # the engine also looks in the game's data folder (vfs_path.cpp
+    # VFS_DATA_PATH), where Steam's Linux copy keeps every file; a named
+    # other install it reads flat (work order 455)
+    inside = find_file(game_dir, "data")
+    gone = missing_files(language, game_dir, inside, folder)
     if gone:
         return {}, gone
     env = {"ORION2RE_LANGUAGE": str(NUMBERS[language])}
