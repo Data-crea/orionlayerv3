@@ -6,13 +6,11 @@
 
 HD EXTENSION installer. A package (`tools/installer_build.py`) holds
 `app/` (this tree), `engine/` (the program and its data), `packs/` (the base
-pack and the Astra pack as zips) and a portable Python. Nothing is
-downloaded. The rules are the contract of dev:doc/installer_notes.md: the
-Astra look comes with
-it, a pack is checked before it is used, nothing
-of the player's is overwritten without a kept copy, no file of the original
-game is shipped, and `--uninstall` removes only what was installed here —
-never a save or a mod folder.
+pack as a zip) and a portable Python. Nothing is
+downloaded. The rules are the contract of dev:doc/installer_notes.md: a pack
+is checked before it is used, nothing of the player's is overwritten without
+a kept copy, no file of the original game is shipped, and `--uninstall`
+removes only what was installed here — never a save or a mod folder.
 
 The engine must stand IN the game folder: it looks for `data/` beside itself
 and for the game's files in its working directory (`core/paths.engine`). A
@@ -41,7 +39,6 @@ STATE = "install.json"
 BACKUP = "_orionlayer_backup"
 CONFIG = "data/orion2re.cfg"
 BASE_ZIP = "orionlayer-base-pack.zip"
-ASTRA_ZIP = "orionlayer-astra-pack.zip"
 
 
 def state_file():
@@ -195,22 +192,14 @@ def deploy_engine(engine_dir, game, state, log=print, save=None):
 
 
 def install_base(packs, log=print):
-    if not basepack.problems():
+    import basepack as tool
+    if not basepack.problems() and not tool.outdated(basepack.base_dir()):
         log("Base pack: already installed")
         return
-    import basepack as tool
     zip_path = os.path.join(packs, BASE_ZIP)
     log("Installing the base pack (the pictures)...")
     if tool.install(zip_path, basepack.base_dir()) != 0 or basepack.problems():
         raise RuntimeError(f"the base pack did not install from {zip_path}")
-
-
-def install_astra(packs, log=print):
-    import astrapack
-    if astrapack.check(log=lambda m: None) != 0:
-        log("Installing the Astra look...")
-        if astrapack.install(os.path.join(packs, ASTRA_ZIP), log=log) != 0:
-            raise RuntimeError("the Astra pack did not install")
 
 
 def extract(game, engine, log=print):
@@ -256,12 +245,6 @@ def install(package, game, log=print, read_game=True):
     engine = deploy_engine(os.path.join(package, "engine"), game, state, log,
                            save=write_state)
     paths.remember(engine, game)
-    import astrapack
-    if not os.path.isdir(astrapack.target()):
-        state["made_astra"] = astrapack.target()
-        write_state(state)
-    install_astra(packs, log)
-    write_state(state)
     if read_game and not extract(game, engine, log):
         log("Some texts or pictures could not be read from your game; the "
             "lines above say which. OrionLayer still starts.")
@@ -272,21 +255,14 @@ def install(package, game, log=print, read_game=True):
 
 
 def remove_made(state, log=print):
-    """Remove the pack folders this installer created. A folder that was
-    there stays."""
-    for key, what in (("made_base", "base pack"), ("made_astra",
-                                                   "Astra look")):
-        folder = state.pop(key, None)
-        if folder and os.path.isdir(folder):
-            shutil.rmtree(folder, ignore_errors=True)
-            log(f"Removed the {what}: {folder}")
-        if folder and key == "made_astra":
-            # its hard links would keep the pictures on the disk
-            shutil.rmtree(os.path.join(usermod.user_dir(),
-                                       "graphics_mods_cache", "astra"),
-                          ignore_errors=True)
-            if os.path.isfile(folder + ".sha256"):
-                os.remove(folder + ".sha256")
+    """Remove the pack folder this installer created, and what was derived
+    from the look in it. A folder that was there stays."""
+    folder = state.pop("made_base", None)
+    if folder and os.path.isdir(folder):
+        shutil.rmtree(folder, ignore_errors=True)
+        log(f"Removed the base pack: {folder}")
+        shutil.rmtree(os.path.join(usermod.user_dir(), "graphics_mods_cache",
+                                   "astra"), ignore_errors=True)
 
 
 def _remove_engine(record, log):

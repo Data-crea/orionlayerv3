@@ -75,6 +75,24 @@ def check(folder, man=None):
     return faults
 
 
+#: Which release an install last put into the folder. The start asks only
+#: that the files are there (WO 242), so without it a release that only
+#: repaints pictures would never reach a player who has the old ones.
+MARKER = ".release"
+
+
+def outdated(folder):
+    """True when the folder was installed from another release than this
+    tree's and its files differ. A folder no install marked (the
+    maintainer's working copy, which `refresh` unmarks) is never outdated."""
+    try:
+        with open(os.path.join(folder, MARKER), encoding="ascii") as f:
+            tag = f.read().strip()
+    except (OSError, UnicodeDecodeError):
+        return False
+    return tag != basepack.release_tag() and bool(check(folder))
+
+
 def install(zip_path, folder, man=None):
     files = (man or basepack.manifest())["files"]
     with zipfile.ZipFile(zip_path) as z:
@@ -92,6 +110,9 @@ def install(zip_path, folder, man=None):
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             with open(dest, "wb") as f:
                 f.write(z.read(rel))
+    if man is None:
+        with open(os.path.join(folder, MARKER), "w", encoding="ascii") as f:
+            f.write(basepack.release_tag() + "\n")
     print(f"Installed {len(files)} files into {folder}.")
     return 0
 
@@ -121,10 +142,6 @@ def fetch(folder, url=None, log=print, timeout=600):
                 if got > FETCH_LIMIT:
                     raise OSError(f"larger than {FETCH_LIMIT} bytes")
                 out.write(block)
-    except (OSError, ValueError, http.client.HTTPException) as err:
-        log(f"The base pack could not be downloaded ({err}).")
-        return 1
-    try:
         return install(path, folder)
     except zipfile.BadZipFile as err:
         # a captive portal or proxy answering 200 with a page, or a release
@@ -132,9 +149,15 @@ def fetch(folder, url=None, log=print, timeout=600):
         # `setup.py` for a new player (WO 427)
         log(f"What was downloaded is not a zip file ({err}).")
         return 1
+    except (OSError, ValueError, http.client.HTTPException) as err:
+        log(f"The base pack could not be downloaded ({err}).")
+        return 1
     finally:
         try:
             os.remove(path)
+        except OSError:
+            pass
+        try:
             os.rmdir(tmp)
         except OSError:
             pass
@@ -176,8 +199,10 @@ def scan(folder):
         for name in sorted(filenames):
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if name.startswith(".") or not (name.lower().endswith(PICTURE_EXT)
-                                            or rel in NOTICES):
+            if name.startswith(".") or not (
+                    name.lower().endswith(PICTURE_EXT) or rel in NOTICES
+                    # the Astra look's colours, style and mod.json
+                    or (rel.startswith("astra/") and name.endswith(".json"))):
                 other.append(rel)
                 continue
             with open(full, "rb") as f:
@@ -217,6 +242,9 @@ def refresh(folder, path=basepack.MANIFEST, log=print):
         return None
     with open(path, encoding="utf-8") as f:
         old = json.load(f)["files"]
+    # the folder the manifest follows is a working copy: never "outdated"
+    if os.path.isfile(os.path.join(folder, MARKER)):
+        os.remove(os.path.join(folder, MARKER))
     files, other = scan(folder)
     added = sorted(set(files) - set(old))
     dropped = sorted(set(old) - set(files))

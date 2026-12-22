@@ -34,7 +34,7 @@ import shutil
 import subprocess
 import sys
 
-from core import safejson, usermod
+from core import basepack, safejson, usermod
 
 log = logging.getLogger("graphicsmods")
 
@@ -44,10 +44,10 @@ API = 1
 #: with "@", so it never collides with a folder (see `_listable`).
 OWN = "@own"
 #: ASTRA IS THE LOOK (HD EXTENSION, Data, 22 December 2026: decision 106
-#: amended). When its pack is installed it lies under every choice; the
-#: player's folder and a chosen mod lay their files over it. It is no entry
-#: of the list. The environment variable shows the drawing underneath (the
-#: suite measures it; it is not offered to a player).
+#: amended). Its files are the folder `astra/` of the base pack and lie under
+#: every choice; the player's folder and a chosen mod lay theirs over it. The
+#: environment variable shows the drawing underneath (the suite measures it;
+#: it is not offered to a player).
 BASE_LOOK = "astra"
 PLAIN_ENV = "ORIONLAYER_PLAIN_LOOK"
 #: Longest field kept of a mod.json text (a hostile or careless file must not
@@ -136,11 +136,12 @@ def choices():
 
 
 def base_look():
-    """The folder of the installed Astra pack, or None."""
+    """The Astra folder of the installed base pack, or None."""
     if os.environ.get(PLAIN_ENV):
         return None
-    e = entry(BASE_LOOK)
-    return e["path"] if e is not None and e["ok"] else None
+    folder = os.path.join(basepack.base_dir(), BASE_LOOK)
+    meta = os.path.join(folder, usermod.MOD_JSON)
+    return folder if os.path.isfile(meta) else None
 
 
 def label(value):

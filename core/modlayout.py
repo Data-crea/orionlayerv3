@@ -212,8 +212,11 @@ def tree_pictures(base):
                     found.add(os.path.relpath(
                         os.path.join(folder, f), base).replace(os.sep, "/"))
     try:
+        # the tree's pictures only: the pack's `astra/` folder is the look
+        # laid over them, under the mod folder's own names
         found |= {p for p in basepack.manifest()["files"]
-                  if p.lower().endswith(ext)}
+                  if p.lower().endswith(ext)
+                  and p.startswith(("screens/", "assets/"))}
     except (OSError, ValueError):
         pass
     return found

@@ -501,9 +501,6 @@ def main():
                     help="also run every extractor below that has not run: "
                     "the texts and pictures that come from your own Master "
                     "of Orion 2 (work order 243)")
-    ap.add_argument("--astra", action="store_true",
-                    help="(no longer needed: the Astra look is always "
-                    "installed)")
     ap.add_argument("--skip-smoke", action="store_true",
                     help="do not run the smoke test at the end")
     args = ap.parse_args()
@@ -518,11 +515,14 @@ def main():
     # base pack nothing below can be cut and no screen can be drawn, so
     # setup says where it looked and how to install it, and stops.
     pack = basepack.problems()
-    if pack and not args.check:
-        # Work order 243: a player gets the pack from this tree's release
-        # (basepack.release_url), checked file by file as it is installed.
+    stale = False
+    if not args.check:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import basepack as basepack_tool
+        stale = not pack and basepack_tool.outdated(basepack.base_dir())
+    if (pack or stale) and not args.check:
+        # Work order 243: a player gets the pack from this tree's release
+        # (basepack.release_url), checked file by file as it is installed.
         if basepack_tool.fetch(basepack.base_dir(),
                                log=lambda m: print("  " + m)) == 0:
             pack = basepack.problems()
@@ -532,16 +532,6 @@ def main():
         return 1
     print(f"  Base pack: ok — {len(basepack.manifest()['files'])} pictures "
           f"in {basepack.base_dir()}\n")
-
-    # THE ASTRA LOOK (HD EXTENSION, decision 106 amended): part of every
-    # install, about 420 MB. Without it the program runs and draws plainer.
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import astrapack
-    rc = astrapack.check(log=lambda m: print("  " + m)) if args.check \
-        else astrapack.check(log=lambda m: None)
-    if rc and not args.check:
-        rc = astrapack.fetch(log=lambda m: print("  " + m))
-    print("  Astra pack: " + ("ok\n" if rc == 0 else "NOT installed\n"))
 
     missing_inputs = [(p, what) for p, what in REQUIRED_INPUTS
                       if not os.path.exists(p)]

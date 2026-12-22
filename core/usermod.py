@@ -271,6 +271,10 @@ def _cache_parent(root):
     library mod (`core.graphicsmods`, HD EXTENSION `graphics_mods`): its
     folder's neighbours are the other mods (and, shipped, the program's
     tree), so each gets its own place in the player's directory."""
+    from core import basepack
+    if os.path.abspath(root) == os.path.join(basepack.base_dir(), "astra"):
+        # derived pictures never go into the base pack: its own place
+        return os.path.join(user_dir(), "graphics_mods_cache", "astra")
     parent = os.path.dirname(root)
     if os.path.basename(root).startswith("layered-"):
         # a scratch combination (`derive_prewarm`, `graphicsmods.layered`

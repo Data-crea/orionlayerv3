@@ -158,14 +158,10 @@ game runs shows after the next start.
 
 ### Leader portraits in HD
 
-Painted, cut-out portraits (PNG with transparency) for the leaders are an
-optional download of their own, [`orionlayer-leader-portraits.zip`](https://github.com/Data-crea/orionlayerv3/releases/tag/leader-portraits-8218a046e53e) — not
-part of the base pack: they are redrawings of the game's portraits, and
-the base pack's licence cannot cover them. Unpack it into your mod folder;
-the pictures land in `leaders/`
-(`colony/`, `officers/`, named `<nn>_<name>.png` by the
-leader's number in the game). A leader without one, and every leader
-while the mod folder is off, shows the game's own portrait. To replace a
+Painted, cut-out portraits (PNG with transparency) for the leaders come with
+the base pack, and are shown on the Leaders screen, the hire offer and the
+turn's leader offer. A leader without a picture there shows the game's own
+portrait. To replace a
 portrait, or to give a leader one, put a PNG with transparency in your mod
 folder under
 `leaders/<colony|officers>/`
@@ -182,7 +178,7 @@ slot (49 x 49 with five skills); a square picture of 64 x 64 serves all.
 
 ### Race leaders in HD
 
-Painted race leaders: an optional download like the leader portraits, unpacked into
+Painted race leaders: an optional download, unpacked into
 `races/leaders/<nn>_<name>.png` (`<nn>` = the race, 00-12).
 Each fills the Races screen's portrait cell (476 x 409 at 3840 x 2160), cut
 centred, from the top.

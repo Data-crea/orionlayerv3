@@ -4,26 +4,21 @@ HD EXTENSION `hd_portraits`: the original has one 73 x 88 drawing per
 leader (OFFICER.LBX `0x15 + n`); HD draws a painted, cut-out picture in its
 place.
 
-WHERE THEY LIVE (work order 268, Data's decision of work order 262
-answering 255 P3; before it, work order 255, the base pack). In the
-player's mod folder, from their own download (`orionlayer-leader-
-portraits.zip`, made by `dev:tools/leader_portraits_install.py --zip`) —
-not in the base pack, whose licence cannot cover redrawings of the game's
-portraits: `files/screens/leaders/assets/portraits/<category>/
-<pict_num>_<name>.png` (a slot of `core.usermod`), `colony_leaders/` and `ship_officers/` (the
-leader's `type`, `core/structs/leader.py`), `pict_num` two digits — the
-identity the game knows the leader by (HERODATA.LBX's record number, held
-equal on every save by `dev:tools/leader_check.py`). The name after the
-number is for people: a picture is found by its number, so a file renamed
-with a different name still counts. Each picture is a cut-out with an
-alpha channel (since work order 275 Data's full figures of 15 October
-2026, every leader, cut to one bust window), installed by
-`dev:tools/leader_portraits_install.py`.
+WHERE THEY LIVE (work order 448, Data: one picture download). In the base
+pack: `screens/leaders/assets/portraits/<category>/<pict_num>_<name>.png`,
+`colony_leaders/` and `ship_officers/` (the leader's `type`,
+`core/structs/leader.py`), `pict_num` two digits — the identity the game
+knows the leader by (HERODATA.LBX's record number, held equal on every save
+by `dev:tools/leader_check.py`). The name after the number is for people: a
+picture is found by its number, so a file renamed with a different name
+still counts. Each picture is a cut-out with an alpha channel (since work
+order 275 Data's full figures of 15 October 2026, every leader, cut to one
+bust window), installed by `dev:tools/leader_portraits_install.py`.
 
 WHICH FILE WINS. Each source root in order (`Resources.roots`, decision
 16): the player's mod folder's `files/` while it is on — where the
 download puts them, decision 72 — then the developer mods, the tree, the
-base pack (which holds none since work order 268). The first root with a `<nn>_*.png` for the leader
+base pack. The first root with a `<nn>_*.png` for the leader
 answers; an unreadable file costs one log line and the next root is asked.
 Work order 234's set under `files/mods/leader_portraits/` is not read any
 more: it would hide every new picture.

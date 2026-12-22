@@ -35,15 +35,11 @@ pictures; how they were made is not recorded. The six ship masters
 screens/galaxy_map/assets/ships/_src/ are the maintainer's own HD
 drawings. Every picture of the pack is under CC BY 4.0.
 
-## The leader portraits
+## The leaders' portraits
 
-The high-resolution leader portraits are NOT in this repository and
-NOT in the base pack: they are a separate, optional download (the
-release "Leader portraits") that the player unpacks into
-OrionLayer's mod folder. They are the maintainer's redrawings of the
-game's leader portraits; the copyright in the underlying work
-remains with its rightsholder, and they are not under the base
-pack's licence.
+The high-resolution leader portraits are part of the base pack. They are the
+maintainer's redrawings of the game's leader portraits; the copyright in the
+underlying work remains with its rightsholder.
 
 ## The ambassador films
 

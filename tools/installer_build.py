@@ -6,7 +6,7 @@
 
 `DIR` holds what the package is made of: `engine/<os>/` (from
 `tools/engine_build.py`), `python/<os>/` (a portable Python with the wheels of
-requirements.txt), `packs/` (the two zips) and the packaging tool
+requirements.txt), `packs/` (the pack's zip) and the packaging tool
 (`dl/appimagetool`, or Inno Setup in the Wine prefix `wine-inno/`). The result
 goes to `DIR/out/`. Nothing here is committed or uploaded. Linux gets an
 AppImage, Windows a setup program.

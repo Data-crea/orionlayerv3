@@ -139,24 +139,18 @@ At its end setup reports the engine it found and whether every change
 OrionLayer needs is in it.
 
 **About the pictures.** The repository holds no pictures. OrionLayer's own
-pictures (the "base pack", about 250 MB) are a separate download from this
+pictures (the "base pack", about 700 MB) are a separate download from this
 project's GitHub releases, and the game's own pictures, texts and sounds
 are read from *your* Master of Orion 2 folder. Setup does both for you:
-it downloads the base pack and the look's pictures (the "Astra pack", about
-420 MB), checks them, and extracts what it needs from your game
-(`--extract`). You do not unpack or copy any picture by hand.
+it downloads the base pack, checks every file, and extracts what it needs
+from your game (`--extract`). You do not unpack or copy any picture by hand.
 Both land in your user folders (`~/.local/share/orionlayer/` and
 `~/.config/orionlayer/`), not in the project folder, so deleting and
 re-cloning the project loses nothing. This needs an internet connection
 once; afterwards OrionLayer runs offline.
 
-*Optional:* painted leader portraits come as their own download,
-[`orionlayer-leader-portraits.zip`](https://github.com/Data-crea/orionlayerv3/releases/tag/leader-portraits-8218a046e53e); unpack it into OrionLayer's mod folder
-(its place is shown in the game: GAME, SETTINGS, ORIONLAYER, SYSTEM).
-Without it the leaders show the game's own portraits.
-
 *Optional:* the ambassador's film on the audience screen comes as its own
-download too, one zip per race (about 60 to 95 MB each, thirteen races), on the
+download, one zip per race (about 60 to 95 MB each, thirteen races), on the
 [`ambassador-films`](https://github.com/Data-crea/orionlayerv3/releases/tag/ambassador-films-f10e3556dadd)
 release. Take the races you want and unpack each zip into the same mod
 folder; no ffmpeg is needed. Without a film the audience shows its still
@@ -280,9 +274,9 @@ part, [doc/modding_galaxy_map.md](doc/modding_galaxy_map.md).
   game, the copyright in the original stays with its rightsholder; the
   main-menu logo, for one, recreates the lettering of the game's title,
   which remains the rightsholder's.
-- **The leader portraits** (the optional download) are redrawings of the
-  game's portraits; the copyright in the original artwork stays with its
-  rightsholder, and they are not under the base pack's licence.
+- **The leaders' portraits** in the base pack are redrawings of the game's
+  portraits; the copyright in the original artwork stays with its
+  rightsholder.
 - **The font** is Aldrich by Matthew Desmond (MADType), under the SIL Open
   Font License.
 - OrionLayer is a fan project. It is not affiliated with or endorsed by the

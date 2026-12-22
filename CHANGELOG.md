@@ -9,8 +9,10 @@ OrionLayer has no numbered release yet; `main` is what there is.
 - Windows: the client and the start of the engine are in place, tried under
   Wine only.
 - A new look, "Astra": a painted steel console for every screen and a new
-  galaxy map. Setup installs it (a second download, about 420 MB) and it
-  replaces the earlier look. After updating, run `tools/setup.py` again.
+  galaxy map. It replaces the earlier look.
+- One picture download (about 700 MB) holds the screens, the Astra look and
+  the leaders' painted portraits; the ambassador films stay an optional one.
+  After updating, run `tools/setup.py` again.
 
 ## Known problems
 
