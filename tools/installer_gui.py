@@ -62,6 +62,28 @@ def working_tree(package, environ=None, writable=None):
     return copy
 
 
+def one_instance(environ=None):
+    """The lock a running OrionLayer holds, or None when another one holds
+    it: two must not set up or update the same folders. The system lets go
+    when the process ends."""
+    path = os.path.join(os.path.dirname(data_app_dir(environ)),
+                        "running.lock")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    f = open(path, "a")
+    try:
+        if sys.platform.startswith("win"):
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
 def desktop_entry(appimage):
     return ("[Desktop Entry]\nType=Application\nName=OrionLayer\n"
             "Comment=Master of Orion 2 in HD\n"
@@ -166,14 +188,24 @@ def window(package, tree, install):
             go.config(state="normal")
         root.after(100, pump)
 
+    import installer_extras as extras
+    updates = tk.BooleanVar(value=extras.wants_updates())
+    tk.Checkbutton(root, text="Check for updates at start", variable=updates,
+                   command=lambda: extras.set_updates(updates.get())).pack(
+        anchor="w", padx=8, before=out)
     go = tk.Button(buttons, text="Install", command=start)
     go.pack(side="left")
+    tk.Button(buttons, text="Ambassador films...",
+              command=lambda: extras.films_window(root)).pack(side="right",
+                                                              padx=(0, 6))
     tk.Button(buttons, text="Uninstall", command=remove).pack(side="left",
                                                               padx=(6, 0))
-    tk.Button(buttons, text="Close", command=lambda: None if result["busy"]
-              else root.destroy()).pack(side="right")
-    root.protocol("WM_DELETE_WINDOW",
-                  lambda: None if result["busy"] else root.destroy())
+    def close():
+        if not result["busy"] and not extras.RUNNING:
+            root.destroy()
+
+    tk.Button(buttons, text="Close", command=close).pack(side="right")
+    root.protocol("WM_DELETE_WINDOW", close)
     pump()
     root.mainloop()
     if result.get("removed"):
@@ -228,8 +260,32 @@ def main(argv=None):
     ap.add_argument("--setup-only", action="store_true",
                     help="set up, do not start the game")
     ap.add_argument("--uninstall", action="store_true")
+    argv = sys.argv[1:] if argv is None else argv
     a = ap.parse_args(argv)
     package = os.path.abspath(a.package)
+    lock = one_instance()
+    if lock is None:
+        show("OrionLayer is already running.")
+        return 1
+
+    def again():
+        """Start over as a new process: the program's files have changed."""
+        lock.close()
+        return subprocess.call(
+            [sys.executable, os.path.abspath(__file__)] + argv)
+
+    import update
+    if update.pending(package):
+        try:
+            update.finish(package)
+        except OSError as err:
+            if not a.uninstall:
+                show(f"An update could not be put in place:\n{err}\n\nStart "
+                     "OrionLayer again; it goes on where it stopped.")
+                return 1
+        else:
+            if not a.uninstall:
+                return again()
     tree = os.path.join(package, "app") if a.uninstall \
         else working_tree(package)
     sys.path[:0] = [tree, os.path.join(tree, "tools")]
@@ -263,6 +319,16 @@ def main(argv=None):
             write_desktop_entry(appimage)
         if a.setup_only:
             return 0
+    elif tree == os.path.join(package, "app"):
+        # only a package that can be written is updated in place (work order
+        # 450: Windows first; an AppImage runs from a copy)
+        import installer_extras as extras
+        before = _version(tree)
+        extras.offer_update(package, state["game"])
+        # a new program: start over, so that an update that did not get all
+        # the way through ends in the set-up window and not in the game
+        if update.pending(package) or _version(tree) != before:
+            return again()
     return play(tree)
 
 

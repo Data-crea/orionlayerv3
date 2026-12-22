@@ -54,6 +54,9 @@ CODE_EXT = (".py", ".json")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import basepack  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import remotezip  # noqa: E402
+
 
 def _sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -111,22 +114,81 @@ def install(zip_path, folder, man=None):
             with open(dest, "wb") as f:
                 f.write(z.read(rel))
     if man is None:
-        with open(os.path.join(folder, MARKER), "w", encoding="ascii") as f:
-            f.write(basepack.release_tag() + "\n")
+        _mark(folder)
     print(f"Installed {len(files)} files into {folder}.")
     return 0
 
 
-#: The most a download may be (the pack is about 130 MB; work order 243).
+#: The most a download may be (the pack is about 690 MB; work order 243).
 FETCH_LIMIT = 1024 ** 3
+#: Above this share of the pack's bytes the whole zip is the better way.
+PARTS_SHARE = 0.6
 
 
-def fetch(folder, url=None, log=print, timeout=600):
+def wanted(folder, man=None):
+    """(the manifest's paths that are missing or differ, their bytes, all
+    bytes)."""
+    files = (man or basepack.manifest())["files"]
+    need = [f.split(": ", 1)[1] for f in check(folder, man)]
+    return need, sum(files[r][0] for r in need), \
+        sum(size for size, _ in files.values())
+
+
+class _LocalError(Exception):
+    """A picture arrived and could not be written here."""
+
+
+def fetch_changed(folder, url, log=print, man=None):
+    """Load only the files that are missing or differ, out of the zip where
+    it lies (work order 450). 0 done; 1 when a file could not be written
+    here; None when the whole zip should be loaded instead."""
+    files = (man or basepack.manifest())["files"]
+    need, size, total = wanted(folder, man)
+    if not need or size > total * PARTS_SHARE:
+        return None
+    log(f"Loading {len(need)} changed picture(s), {size / 1e6:.1f} MB...")
+
+    def take(rel, data):
+        if len(data) != files[rel][0] or _sha(data) != files[rel][1]:
+            raise ValueError(f"{rel} is not what basepack.json names")
+        dest = os.path.join(folder, rel)
+        try:
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest + ".part", "wb") as f:
+                f.write(data)
+            os.replace(dest + ".part", dest)
+        except OSError as err:
+            raise _LocalError(err)
+
+    try:
+        remotezip.fetch(url, need, take)
+    except _LocalError as err:
+        log(f"A picture could not be written ({err}).")
+        return 1
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile,
+            http.client.HTTPException) as err:
+        log(f"Single files could not be loaded ({err}); loading all.")
+        return None
+    if man is None:
+        _mark(folder)
+    log(f"Updated {len(need)} files in {folder}.")
+    return 0
+
+
+def _mark(folder):
+    with open(os.path.join(folder, MARKER), "w", encoding="ascii") as f:
+        f.write(basepack.release_tag() + "\n")
+
+
+def fetch(folder, url=None, log=print, timeout=60):
     """Download this tree's base pack and install it (exact check); 0 or 1.
     Nothing is installed unless every file matches the manifest."""
     import tempfile
     import urllib.request
     url = url or basepack.release_url()
+    done = fetch_changed(folder, url, log)
+    if done is not None:
+        return done
     log(f"Fetching the base pack: {url}")
     tmp = tempfile.mkdtemp(prefix="orionlayer_pack_")
     path = os.path.join(tmp, basepack.ASSET)

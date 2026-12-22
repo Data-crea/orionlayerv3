@@ -1,0 +1,70 @@
+{
+  "races": {
+    "alkari": {
+      "file": "orionlayer-ambassador-alkari.zip",
+      "sha256": "e0643b40978b77ea9edae3aff19125a0c3cc9bc12279110e4ddceb21770d2b5b",
+      "size": 85397262
+    },
+    "bulrathi": {
+      "file": "orionlayer-ambassador-bulrathi.zip",
+      "sha256": "85f6653be4479c2f8da888090e048babe00f3fa17c81f5aabd79cd5d6eb10e02",
+      "size": 84205534
+    },
+    "darlok": {
+      "file": "orionlayer-ambassador-darlok.zip",
+      "sha256": "05ce08bbed733980d008e540be33fbe8c206ca5370658ed02bec13eaffda2a0f",
+      "size": 87213524
+    },
+    "elerian": {
+      "file": "orionlayer-ambassador-elerian.zip",
+      "sha256": "fdb6f848c77226c0ba3439f65fe7562e5caf1a7ef844a859bd79abd800c21693",
+      "size": 61201384
+    },
+    "gnolam": {
+      "file": "orionlayer-ambassador-gnolam.zip",
+      "sha256": "30c8541b37572c73c25c6035f86a94156b5e498eff6ecb4ad557d3f3d6cc8c8e",
+      "size": 84792724
+    },
+    "human": {
+      "file": "orionlayer-ambassador-human.zip",
+      "sha256": "735e276ebd1e7de868338e90e43832ec6bcf164f08f4253731bd896025539597",
+      "size": 77704118
+    },
+    "klackon": {
+      "file": "orionlayer-ambassador-klackon.zip",
+      "sha256": "05130ac7abb004ccb3461be2e436f14becee9939f2e960bfc7913d20e17adaee",
+      "size": 83376690
+    },
+    "meklar": {
+      "file": "orionlayer-ambassador-meklar.zip",
+      "sha256": "53f66c3cd8e8f74897f082a5f1d0be1b1801ac4782eeaf96669ac0cb82e4cabe",
+      "size": 88300391
+    },
+    "mrrshan": {
+      "file": "orionlayer-ambassador-mrrshan.zip",
+      "sha256": "c2a24382212937ab0682319023584b5b7ae31303a2eb3ff43bad2256c3b7ae00",
+      "size": 81444718
+    },
+    "psilon": {
+      "file": "orionlayer-ambassador-psilon.zip",
+      "sha256": "8055858e15b5c03a13097ba3b1c0cf719de1d7952bb1948d3f57d0fceb87a6db",
+      "size": 90449735
+    },
+    "sakkra": {
+      "file": "orionlayer-ambassador-sakkra.zip",
+      "sha256": "40741446ea16a9bdef9324d32c3426dc03b7bf272c3113196f054b29dafbfc7a",
+      "size": 87353858
+    },
+    "silicoid": {
+      "file": "orionlayer-ambassador-silicoid.zip",
+      "sha256": "b56ed3cfabc4daacd1bcdd38d87227ee7d354b2324868041249fa8a4eeae1ed2",
+      "size": 78682854
+    },
+    "trilarian": {
+      "file": "orionlayer-ambassador-trilarian.zip",
+      "sha256": "a68b1c964601174836753b4baf3d683577c76e04cb531c6d2bf8b9035b5ad669",
+      "size": 96652575
+    }
+  },
+  "url": "https://github.com/Data-crea/orionlayerv3/releases/download/ambassador-films-f10e3556dadd/"
+}

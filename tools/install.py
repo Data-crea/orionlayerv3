@@ -133,6 +133,9 @@ def deploy_engine(engine_dir, game, state, log=print, save=None):
     if paths.engine_name() not in files or \
             not os.path.isfile(os.path.join(engine_dir, paths.engine_name())):
         raise FileNotFoundError(f"no engine in {engine_dir}")
+    # the program itself first: while the game runs it cannot be replaced,
+    # and then nothing else is touched either
+    files.sort(key=lambda rel: rel != paths.engine_name())
     record = record_of(state, game)["engine"]
     state["game"] = game
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -198,8 +201,16 @@ def install_base(packs, log=print):
         return
     zip_path = os.path.join(packs, BASE_ZIP)
     log("Installing the base pack (the pictures)...")
-    if tool.install(zip_path, basepack.base_dir()) != 0 or basepack.problems():
-        raise RuntimeError(f"the base pack did not install from {zip_path}")
+    # a package that carries the zip uses it; the small one downloads
+    # (work order 450)
+    failed = 1
+    if os.path.isfile(zip_path):
+        failed = tool.install(zip_path, basepack.base_dir())
+    if failed:      # none there, or one an earlier set-up left behind
+        failed = tool.fetch(basepack.base_dir(), log=log)
+    if failed or basepack.problems():
+        raise RuntimeError("the pictures could not be installed; check the "
+                           "internet connection and set up again")
 
 
 def extract(game, engine, log=print):

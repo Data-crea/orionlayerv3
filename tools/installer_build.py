@@ -6,7 +6,8 @@
 
 `DIR` holds what the package is made of: `engine/<os>/` (from
 `tools/engine_build.py`), `python/<os>/` (a portable Python with the wheels of
-requirements.txt), `packs/` (the pack's zip) and the packaging tool
+requirements.txt), `packs/` (the pack's zip,
+Linux only) and the packaging tool
 (`dl/appimagetool`, or Inno Setup in the Wine prefix `wine-inno/`). The result
 goes to `DIR/out/`. Nothing here is committed or uploaded. Linux gets an
 AppImage, Windows a setup program.
@@ -20,6 +21,9 @@ import time
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(TOOLS)
+sys.path.insert(0, TOOLS)
+
+import update  # noqa: E402
 
 APPRUN = """#!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -59,6 +63,12 @@ Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\install
 [UninstallDelete]
 Type: filesandordirs; Name: "{{app}}\app"
 Type: filesandordirs; Name: "{{app}}\python"
+Type: filesandordirs; Name: "{{app}}\engine"
+Type: filesandordirs; Name: "{{app}}\update_staged"
+
+[InstallDelete]
+; an earlier set-up brought the pictures' zip; it is loaded now
+Type: filesandordirs; Name: "{{app}}\packs"
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -98,6 +108,13 @@ def tree_files(tree=TREE):
             and os.path.isfile(os.path.join(tree, f.decode()))]
 
 
+def build_number(tree=TREE):
+    """The commit's time: a later build has a larger number."""
+    got = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%ct"],
+                         capture_output=True, text=True)
+    return int(got.stdout.strip() or 0)
+
+
 def assemble(work, system, package, ver):
     """`package`/{app,engine,packs,python} from the pieces in `work`."""
     for rel in tree_files():
@@ -112,8 +129,14 @@ def assemble(work, system, package, ver):
                     ignore=shutil.ignore_patterns("build"))
     if system == "linux":
         os.chmod(os.path.join(package, "engine", "orion2re"), 0o755)
-    shutil.copytree(os.path.join(work, "packs"),
-                    os.path.join(package, "packs"))
+    # the Windows setup carries no pictures: setting up loads them (work
+    # order 450); the AppImage still brings them
+    if system == "linux":
+        shutil.copytree(os.path.join(work, "packs"),
+                        os.path.join(package, "packs"))
+    number = build_number()
+    update.stamp(os.path.join(package, "app"), number)
+    update.stamp(os.path.join(package, "engine"), number)
     shutil.copytree(os.path.join(work, "python", system),
                     os.path.join(package, "python"), symlinks=True,
                     ignore=shutil.ignore_patterns("__pycache__"))

@@ -135,6 +135,9 @@ DEFAULTS = {
     "language_dir": None,
     # The frame rate (work order 212, decision 79, `core/framerate`): 30, 60,
     # 120, the monitor's rate or unlimited; applied at once.
+    # HD EXTENSION installer (work order 450): an installed OrionLayer asks at
+    # its start whether to load an update; "off" stops the question
+    "update_check": "on",
     "frame_rate": "monitor",
     # The idle frame rate (work order 263, `core/framerate.loop_cap`): 30
     # after a second without input, or off.
