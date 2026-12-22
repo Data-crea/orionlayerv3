@@ -305,7 +305,7 @@ def restart_pending(screen):
     # the mod: the own folder's switch as before, and, HD EXTENSION
     # `graphics_mods`, the library's choice (`core.graphicsmods`)
     started = usermod.started_enabled()
-    mod = ((started is not None
+    mod = ((started is not None and graphicsmods.base_look() is None
             and (selected(screen, "user_mod") != "off") != started
             and not selected(screen, "user_mod_name"))
            or (settings is not None and graphicsmods.pending(settings)))

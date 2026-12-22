@@ -53,8 +53,9 @@ def main(argv):
         return 0
     tag = "-prewarm-%d" % os.getpid()
     artfilter.MIRROR_TAG = tag
-    if "own" in argv[1:]:                    # the player's folder under it
-        root = graphicsmods.layered(ident, root, tag)
+    mine, under = "own" in argv[1:], graphicsmods.base_look()
+    if mine or under:                        # as the start lays them
+        root = graphicsmods.layered(ident, root, tag, under=under, own=mine)
     usermod.init(True, root=root)
     res = resources.init({})
     t0 = time.time()

@@ -7,8 +7,9 @@
     python tools/astrapack.py make SRC OUT.zip    # the zip from a mod folder (maintainer)
     python tools/astrapack.py release OUT.zip     # tag and upload command (maintainer)
 
-HD EXTENSION. Astra is a graphics mod (decision 72's picture slots, the
-frames of `core/frameslot.py`), opt-in: the standard look stays the default.
+HD EXTENSION. Astra is OrionLayer's look (decision 106, amended 22 December
+2026), shipped as a graphics mod (decision 72's picture slots, the frames of
+`core/frameslot.py`) that `core/graphicsmods` lays under every choice.
 Its pictures are not in the repository, like the base pack's, but they are
 too many for a manifest of every file (2300 files would be 340 KB of JSON,
 over decision 6's 40 KB), so `astrapack.json` pins the ONE zip: its size,
@@ -152,8 +153,8 @@ def install(zip_path, man=None, log=print):
         log(f"The new pack could not be put into place ({err}). Close "
             "OrionLayer and any window on that folder, then run this again.")
         return 1
-    log(f"Installed {len(names)} files into {dest}. Switch it on in "
-        "Settings > Graphics mod; the standard look stays until you do.")
+    log(f"Installed {len(names)} files into {dest}. It is OrionLayer's look "
+        "from the next start.")
     return 0
 
 

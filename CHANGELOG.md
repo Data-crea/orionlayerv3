@@ -8,8 +8,9 @@ OrionLayer has no numbered release yet; `main` is what there is.
   turns, battles, every HD screen) but has not been play-tested as a whole.
 - Windows: the client and the start of the engine are in place, tried under
   Wine only.
-- An optional second look, "Astra": a painted steel console for every
-  screen. `python tools/setup.py --astra` downloads it.
+- A new look, "Astra": a painted steel console for every screen and a new
+  galaxy map. Setup installs it (a second download, about 420 MB) and it
+  replaces the earlier look. After updating, run `tools/setup.py` again.
 
 ## Known problems
 

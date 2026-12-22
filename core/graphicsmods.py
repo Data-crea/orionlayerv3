@@ -42,6 +42,13 @@ API = 1
 #: The dropdown's value for the player's own mod folder; an id cannot start
 #: with "@", so it never collides with a folder (see `_listable`).
 OWN = "@own"
+#: ASTRA IS THE LOOK (HD EXTENSION, Data, 22 December 2026: decision 106
+#: amended). When its pack is installed it lies under every choice; the
+#: player's folder and a chosen mod lay their files over it. It is no entry
+#: of the list. The environment variable shows the drawing underneath (the
+#: suite measures it; it is not offered to a player).
+BASE_LOOK = "astra"
+PLAIN_ENV = "ORIONLAYER_PLAIN_LOOK"
 #: Longest field kept of a mod.json text (a hostile or careless file must not
 #: fill the settings window).
 MAX_FIELD = 400
@@ -49,7 +56,7 @@ MAX_FIELD = 400
 _cache = {"entries": None}
 _said = set()
 #: What the running program started with (set by `resolve_at_start`).
-_started = {"id": None, "known": False}
+_started = {"id": None, "known": False, "own": False}
 
 
 def roots():
@@ -123,7 +130,16 @@ def entry(ident):
 def choices():
     """The dropdown's values: the default first, the player's own mod
     folder (the behaviour before this library), then every usable mod."""
-    return ["", OWN] + [e["id"] for e in scan() if e["ok"]]
+    return ["", OWN] + [e["id"] for e in scan()
+                        if e["ok"] and e["id"] != BASE_LOOK]
+
+
+def base_look():
+    """The folder of the installed Astra pack, or None."""
+    if os.environ.get(PLAIN_ENV):
+        return None
+    e = entry(BASE_LOOK)
+    return e["path"] if e is not None and e["ok"] else None
 
 
 def label(value):
@@ -145,7 +161,7 @@ def resolve(user_settings):
     stored = _stored(user_settings)
     own_on = (user_settings.get("user_mod") if user_settings else "off") \
         != "off"
-    if not stored:
+    if not stored or stored == BASE_LOOK:
         return "", own_on, None
     e = entry(stored)
     if e is not None and e["ok"]:
@@ -157,27 +173,32 @@ def resolve(user_settings):
     return "", own_on, None
 
 
-def layered(ident, root, tag=""):
+def layered(ident, root, tag="", under=None, own=True):
     """The folder `usermod` is given for the library mod `ident`: the
     player's own mod folder with the mod's files laid over it. A graphics mod
     changes the look; it must not take the player's own pictures away (the
     HD portraits, ships, landscapes they installed), so what the mod names
     wins and everything else stays the player's. The folder is rebuilt at
     each start from links under `graphics_mods_cache/<id>/layered<tag>`;
-    nothing in either source folder is written. Any failure gives `root`
+    nothing in any source folder is written. `under` (the Astra look) lies
+    below the player's folder, `own` says whether theirs is in the stack;
+    `root` None is no chosen mod. Any failure gives `root` or `under`
     alone (one log line). HD EXTENSION `graphics_mods`."""
-    own = usermod.mod_dir()
-    if not os.path.isdir(own):
-        return root
+    mine = usermod.mod_dir() if own else None
+    if mine is not None and not os.path.isdir(mine):
+        mine = None
+    stack = [s for s in (under, mine, root) if s is not None]
+    if len(stack) == 1:
+        return stack[0]
     dest = os.path.join(usermod.user_dir(), "graphics_mods_cache", ident,
                         "layered" + tag)
     try:
         shutil.rmtree(dest, ignore_errors=True)
-        for src in (own, root):
+        for src in stack:
             for here, dirs, files in os.walk(src):
                 dirs.sort()
                 rel = os.path.relpath(here, src)
-                if src == own and rel == ".":
+                if src == mine and rel == ".":
                     dirs[:] = [d for d in dirs
                                if d not in (usermod.ORIGINALS,
                                             usermod.TEMPLATES)]
@@ -197,7 +218,7 @@ def layered(ident, root, tag=""):
     except OSError as err:
         log.warning("graphics mod %r: the player's own mod folder cannot be "
                     "laid under it (%s) — the mod alone is used", ident, err)
-        return root
+        return root or under
     return dest
 
 
@@ -206,13 +227,18 @@ def own_on(user_settings):
 
 
 def resolve_at_start(user_settings):
-    """`resolve`, remembered as what this run started with (main.py); with
-    the own mod folder switched on, the mod is laid over it (`layered`)."""
-    got = resolve(user_settings)
-    if got[0] and got[2] and own_on(user_settings):
-        got = (got[0], got[1], layered(got[0], got[2]))
-    _started.update(id=got[0], known=True)
-    return got
+    """`resolve`, remembered as what this run started with (main.py), with
+    the layers put together (`layered`): Astra under the player's folder
+    under the chosen mod."""
+    ident, enabled, root = resolve(user_settings)
+    _started.update(id=ident, known=True, own=own_on(user_settings))
+    under, mine = base_look(), own_on(user_settings)
+    if under is not None:
+        return (ident, True, layered(ident or BASE_LOOK, root, under=under,
+                                     own=mine))
+    if ident and root and mine:
+        root = layered(ident, root)
+    return (ident, enabled, root)
 
 
 def started_id():
@@ -226,6 +252,9 @@ def pending(user_settings):
     if not _started["known"]:
         return False
     ident, enabled, _root = resolve(user_settings)
+    if base_look() is not None:     # "on" says nothing then: Astra is in use
+        return ident != _started["id"] \
+            or own_on(user_settings) != _started["own"]
     started = usermod.started_enabled()
     return ident != _started["id"] or (
         started is not None and enabled != started)

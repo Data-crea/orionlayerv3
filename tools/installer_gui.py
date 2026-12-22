@@ -6,8 +6,7 @@
     python installer_gui.py --package DIR --setup    # set up again
     python installer_gui.py --package DIR --uninstall
 
-One small window (tkinter, in the package's own Python): the game folder,
-the Astra box (off unless the player ticks it), Install, and the log of what
+One small window (tkinter, in the package's own Python): the game folder, Install, and the log of what
 happens. Everything it does is `tools/install.py`; nothing is decided here.
 
 A PACKAGE THAT CANNOT BE WRITTEN (an AppImage is read-only, and the
@@ -112,7 +111,6 @@ def window(package, tree, install):
     lines, result = queue.Queue(), {"ok": False, "busy": False}
     game = tk.StringVar(value=install.read_state().get("game")
                         or install.find_game())
-    astra = tk.BooleanVar(value=install.current_mod() == "astra")
 
     tk.Label(root, text="Your Master of Orion 2 folder (GOG or your own "
              "copy):", anchor="w").pack(fill="x", padx=10, pady=(10, 0))
@@ -122,17 +120,14 @@ def window(package, tree, install):
     tk.Button(row, text="Browse...", command=lambda: game.set(
         filedialog.askdirectory(initialdir=game.get() or None)
         or game.get())).pack(side="left", padx=(6, 0))
-    tk.Checkbutton(root, text="Astra look (painted steel consoles; you can "
-                   "switch it off in the game's settings)", variable=astra,
-                   anchor="w").pack(fill="x", padx=10, pady=6)
     buttons = tk.Frame(root)
     buttons.pack(fill="x", padx=10)
     out = scrolledtext.ScrolledText(root, height=18, state="disabled")
     out.pack(fill="both", expand=True, padx=10, pady=10)
 
-    def work(folder, with_astra):
+    def work(folder):
         try:
-            install.install(package, folder, with_astra, log=lines.put)
+            install.install(package, folder, log=lines.put)
             result["ok"] = True
             lines.put("\nReady. Close this window to start the game.")
         except Exception as err:       # the window must say it, not die
@@ -158,7 +153,7 @@ def window(package, tree, install):
             return
         result["busy"], result["removed"] = True, False
         go.config(state="disabled")
-        threading.Thread(target=work, args=(game.get(), astra.get()),
+        threading.Thread(target=work, args=(game.get(),),
                          daemon=True).start()
 
     def pump():

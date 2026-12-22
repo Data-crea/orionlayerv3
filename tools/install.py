@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Install OrionLayer from a package folder — work order 448 P3.
 
-    python app/tools/install.py --package DIR --game FOLDER [--astra]
+    python app/tools/install.py --package DIR --game FOLDER
     python app/tools/install.py --package DIR --uninstall
 
 HD EXTENSION installer. A package (`tools/installer_build.py`) holds
 `app/` (this tree), `engine/` (the program and its data), `packs/` (the base
 pack and the Astra pack as zips) and a portable Python. Nothing is
 downloaded. The rules are the contract of dev:doc/installer_notes.md: the
-standard look is the default, a pack is checked before it is used, nothing
+Astra look comes with
+it, a pack is checked before it is used, nothing
 of the player's is overwritten without a kept copy, no file of the original
 game is shipped, and `--uninstall` removes only what was installed here —
 never a save or a mod folder.
@@ -204,36 +205,12 @@ def install_base(packs, log=print):
         raise RuntimeError(f"the base pack did not install from {zip_path}")
 
 
-def set_mod(value):
-    s = usersettings.load()
-    s.set("user_mod_name", value)
-    usersettings.save(s)
-
-
-def current_mod():
-    return usersettings.load().get("user_mod_name") or ""
-
-
 def install_astra(packs, log=print):
     import astrapack
     if astrapack.check(log=lambda m: None) != 0:
         log("Installing the Astra look...")
         if astrapack.install(os.path.join(packs, ASTRA_ZIP), log=log) != 0:
             raise RuntimeError("the Astra pack did not install")
-
-
-def switch_astra(state, on, log=print):
-    """Ticked: the Astra look, remembering what was chosen before. Not
-    ticked: back to that, but only when Astra is what is chosen now."""
-    import astrapack
-    now = current_mod()
-    if on and now != astrapack.MOD_ID:
-        state["mod_before"] = now
-        set_mod(astrapack.MOD_ID)
-        log("Astra look switched on (Settings > Graphics mod changes it)")
-    elif not on and now == astrapack.MOD_ID:
-        set_mod(state.pop("mod_before", ""))
-        log("Astra look switched off")
 
 
 def extract(game, engine, log=print):
@@ -262,9 +239,8 @@ def app_version(tree=TREE):
         return "tree"
 
 
-def install(package, game, astra=False, log=print, read_game=True):
-    """The whole installation. Raises with a sentence on what failed.
-    `astra` None leaves the player's choice of graphics mod alone."""
+def install(package, game, log=print, read_game=True):
+    """The whole installation. Raises with a sentence on what failed."""
     game = os.path.abspath(os.path.expanduser(game))
     if not paths._has_marker(game):
         raise RuntimeError(f"{game} is not a Master of Orion 2 folder (no "
@@ -280,34 +256,24 @@ def install(package, game, astra=False, log=print, read_game=True):
     engine = deploy_engine(os.path.join(package, "engine"), game, state, log,
                            save=write_state)
     paths.remember(engine, game)
-    if astra:
-        import astrapack
-        if not os.path.isdir(astrapack.target()):
-            state["made_astra"] = astrapack.target()
-            write_state(state)
-        install_astra(packs, log)
-    if astra is not None:
-        switch_astra(state, astra, log)
+    import astrapack
+    if not os.path.isdir(astrapack.target()):
+        state["made_astra"] = astrapack.target()
+        write_state(state)
+    install_astra(packs, log)
     write_state(state)
     if read_game and not extract(game, engine, log):
         log("Some texts or pictures could not be read from your game; the "
             "lines above say which. OrionLayer still starts.")
     state["version"] = app_version()
-    state["astra"] = bool(astra)
     write_state(state)
     log("Done.")
     return state
 
 
 def remove_made(state, log=print):
-    """Remove the pack folders this installer created, and go back to the
-    graphics mod chosen before. A folder that was there stays."""
-    if "mod_before" in state:
-        switch_astra(state, False, log)
-    elif state.get("made_astra"):
-        import astrapack
-        if current_mod() == astrapack.MOD_ID:
-            set_mod("")
+    """Remove the pack folders this installer created. A folder that was
+    there stays."""
     for key, what in (("made_base", "base pack"), ("made_astra",
                                                    "Astra look")):
         folder = state.pop(key, None)
@@ -399,7 +365,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--package", default=os.path.dirname(TREE))
     ap.add_argument("--game", default="")
-    ap.add_argument("--astra", action="store_true")
     ap.add_argument("--uninstall", action="store_true")
     a = ap.parse_args(argv)
     try:
@@ -409,7 +374,7 @@ def main(argv=None):
         if not game:
             print("No Master of Orion 2 folder found; name it with --game.")
             return 1
-        install(a.package, game, a.astra or None)
+        install(a.package, game)
     except (RuntimeError, OSError) as err:
         print(f"Not installed: {err}")
         return 1

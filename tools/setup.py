@@ -502,9 +502,8 @@ def main():
                     "the texts and pictures that come from your own Master "
                     "of Orion 2 (work order 243)")
     ap.add_argument("--astra", action="store_true",
-                    help="also download and install the Astra look (a graphics "
-                    "mod, about 420 MB; work order 447). The standard look "
-                    "stays the default until you switch the mod on")
+                    help="(no longer needed: the Astra look is always "
+                    "installed)")
     ap.add_argument("--skip-smoke", action="store_true",
                     help="do not run the smoke test at the end")
     args = ap.parse_args()
@@ -534,16 +533,15 @@ def main():
     print(f"  Base pack: ok — {len(basepack.manifest()['files'])} pictures "
           f"in {basepack.base_dir()}\n")
 
-    if args.astra:
-        # HD EXTENSION (work order 447): the Astra pack is opt-in and never
-        # part of the default install; `--check` only reports it.
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import astrapack
-        rc = astrapack.check(log=lambda m: print("  " + m)) if args.check \
-            else astrapack.check(log=lambda m: None)
-        if rc and not args.check:
-            rc = astrapack.fetch(log=lambda m: print("  " + m))
-        print("  Astra pack: " + ("ok\n" if rc == 0 else "NOT installed\n"))
+    # THE ASTRA LOOK (HD EXTENSION, decision 106 amended): part of every
+    # install, about 420 MB. Without it the program runs and draws plainer.
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import astrapack
+    rc = astrapack.check(log=lambda m: print("  " + m)) if args.check \
+        else astrapack.check(log=lambda m: None)
+    if rc and not args.check:
+        rc = astrapack.fetch(log=lambda m: print("  " + m))
+    print("  Astra pack: " + ("ok\n" if rc == 0 else "NOT installed\n"))
 
     missing_inputs = [(p, what) for p, what in REQUIRED_INPUTS
                       if not os.path.exists(p)]
