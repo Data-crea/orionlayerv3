@@ -161,6 +161,13 @@ release. Take the races you want and unpack each zip into the same mod
 folder; no ffmpeg is needed. Without a film the audience shows its still
 picture.
 
+*Optional:* **the Astra look** gives every screen a painted steel console
+and its own galaxy map. It is a second look, not a replacement: the standard
+look stays the default. `.venv/bin/python tools/setup.py --astra` downloads
+it (about 420 MB, release
+[`astra-pack-5f2fe1de3e05`](https://github.com/Data-crea/orionlayerv3/releases/tag/astra-pack-5f2fe1de3e05));
+then choose it in the game under GAME, SETTINGS, ORIONLAYER, SYSTEM, Graphics mod.
+
 **4. Play:**
 
 ```sh

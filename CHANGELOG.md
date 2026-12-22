@@ -8,8 +8,8 @@ OrionLayer has no numbered release yet; `main` is what there is.
   turns, battles, every HD screen) but has not been play-tested as a whole.
 - Windows: the client and the start of the engine are in place, tried under
   Wine only.
-- An optional second look, "Astra", is in the code; its pictures are not
-  published.
+- An optional second look, "Astra": a painted steel console for every
+  screen. `python tools/setup.py --astra` downloads it.
 
 ## Known problems
 
