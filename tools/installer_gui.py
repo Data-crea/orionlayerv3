@@ -9,9 +9,10 @@
 One small window (tkinter, in the package's own Python): the game folder, Install, and the log of what
 happens. Everything it does is `tools/install.py`; nothing is decided here.
 
-A PACKAGE THAT CANNOT BE WRITTEN (an AppImage is read-only, and the
-extractors write into the tree) has its `app/` copied to the player's data
-folder first, and the game is started from that copy.
+A PACKAGE THAT CANNOT BE WRITTEN (an AppImage is read-only; the extractors
+write into the tree and an update replaces files) has its `app/` and `engine/`
+copied to the player's data folder, and everything runs from there: the set-up
+window, the updates (work order 451) and the game.
 """
 import argparse
 import os
@@ -42,24 +43,54 @@ def _version(tree):
         return ""
 
 
-def working_tree(package, environ=None, writable=None):
-    """The tree to run: the package's own, or — for an AppImage, which names
-    itself in APPIMAGE — a copy in the player's data folder, copied again
-    when the package brings another version (what setup extracted stays)."""
+def _build(app):
+    import update
+    try:
+        with open(os.path.join(app, update.BUILD), encoding="utf-8") as f:
+            return int(f.read().strip())
+    except (OSError, ValueError):
+        return 0        # no copy yet, or one that was never finished
+
+
+def _digest(package):
+    import update
+    try:
+        with open(os.path.join(package, "engine", update.ENGINE_MARK),
+                  encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def data_package(package, environ=None, writable=None):
+    """The package to run: its own, or — for an AppImage, which names itself
+    in APPIMAGE — `app/` and `engine/` in the player's data folder, brought up
+    from the package when that one is the newer. A copy an update has taken
+    further is left as it is; what setup made in it stays."""
     env = os.environ if environ is None else environ
     app = os.path.join(package, "app")
     if writable is None:
         writable = not env.get("APPIMAGE") and os.access(app, os.W_OK)
-    if writable:
-        return app
-    copy = data_app_dir(env)
-    if _version(copy) != _version(app) or not os.path.isdir(copy):
-        shutil.copytree(app, copy, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("VERSION.txt"))
-        # written last: a copy that was interrupted is made again
-        shutil.copyfile(os.path.join(app, "VERSION.txt"),
-                        os.path.join(copy, "VERSION.txt"))
-    return copy
+    home = os.path.dirname(data_app_dir(env))
+    if writable or os.path.realpath(package) == os.path.realpath(home):
+        return package
+    import update
+    copy = os.path.join(home, "app")
+    ours, theirs = _build(app), _build(copy)
+    # equal builds: a rebuild of one commit; no update has touched the copy
+    # (an update's number is larger)
+    if theirs == 0 or ours > theirs or (ours == theirs and (
+            _version(app) != _version(copy)
+            or _digest(package) != _digest(home))):
+        # a loaded update is offered again if it is still newer
+        shutil.rmtree(os.path.join(home, update.STAGE), ignore_errors=True)
+        # no build number until the whole copy is made: a copy that stops
+        # half way is made again, whatever its files already say
+        if theirs:
+            os.remove(os.path.join(copy, update.BUILD))
+        for part in ("engine", "app"):
+            update.put(os.path.join(package, part), os.path.join(home, part))
+    return home
 
 
 def one_instance(environ=None):
@@ -103,9 +134,19 @@ def write_desktop_entry(appimage, data_home=None):
     return path
 
 
+def refresh_desktop_entry(appimage, data_home=None):
+    """A newer AppImage may lie elsewhere: an entry that is there follows."""
+    base = data_home or os.environ.get("XDG_DATA_HOME") or os.path.join(
+        os.path.expanduser("~"), ".local", "share")
+    if appimage and os.path.isfile(os.path.join(base, "applications",
+                                                "orionlayer.desktop")):
+        write_desktop_entry(appimage, data_home)
+
+
 def remove_launcher(environ=None):
     """The Linux side of an uninstall: the menu entry and the copy of the
-    program in the data folder. Both are only ever made by this file."""
+    program and engine in the data folder. All are only ever made by this
+    file."""
     app = data_app_dir(environ)
     entry = os.path.join(os.path.dirname(os.path.dirname(app)),
                          "applications", "orionlayer.desktop")
@@ -113,9 +154,12 @@ def remove_launcher(environ=None):
     if os.path.isfile(entry):
         os.remove(entry)
         removed.append(entry)
-    if os.path.isdir(app):
-        shutil.rmtree(app, ignore_errors=True)
-        removed.append(app)
+    home = os.path.dirname(app)
+    for path in (app, os.path.join(home, "engine"),
+                 os.path.join(home, "update_staged")):
+        if os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+            removed.append(path)
     log = os.path.join(os.path.dirname(app), "last_start.log")
     if os.path.isfile(log):
         os.remove(log)
@@ -274,7 +318,22 @@ def main(argv=None):
         return subprocess.call(
             [sys.executable, os.path.abspath(__file__)] + argv)
 
+    sys.path.insert(0, TOOLS)
     import update
+    if not a.uninstall:
+        try:
+            home = data_package(package)
+        except OSError as err:
+            show(f"OrionLayer could not be copied to your data folder:\n{err}")
+            return 1
+        if home != package:
+            # an AppImage: go on with the copy, which updates can change
+            refresh_desktop_entry(os.environ.get("APPIMAGE"))
+            lock.close()
+            return subprocess.call(
+                [sys.executable,
+                 os.path.join(home, "app", "tools", "installer_gui.py")]
+                + argv + ["--package", home])
     if update.pending(package):
         try:
             update.finish(package)
@@ -286,8 +345,7 @@ def main(argv=None):
         else:
             if not a.uninstall:
                 return again()
-    tree = os.path.join(package, "app") if a.uninstall \
-        else working_tree(package)
+    tree = os.path.join(package, "app")
     sys.path[:0] = [tree, os.path.join(tree, "tools")]
     import install
     if a.uninstall:
@@ -319,9 +377,7 @@ def main(argv=None):
             write_desktop_entry(appimage)
         if a.setup_only:
             return 0
-    elif tree == os.path.join(package, "app"):
-        # only a package that can be written is updated in place (work order
-        # 450: Windows first; an AppImage runs from a copy)
+    else:
         import installer_extras as extras
         before = _version(tree)
         extras.offer_update(package, state["game"])

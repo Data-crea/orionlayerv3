@@ -5,9 +5,8 @@
     python app/tools/install.py --package DIR --uninstall
 
 HD EXTENSION installer. A package (`tools/installer_build.py`) holds
-`app/` (this tree), `engine/` (the program and its data), `packs/` (the base
-pack as a zip) and a portable Python. Nothing is
-downloaded. The rules are the contract of dev:doc/installer_notes.md: a pack
+`app/` (this tree), `engine/` (the program and its data) and a portable Python.
+The base pack is downloaded, or taken from `packs/` where a zip lies. The rules are the contract of dev:doc/installer_notes.md: a pack
 is checked before it is used, nothing of the player's is overwritten without
 a kept copy, no file of the original game is shipped, and `--uninstall`
 removes only what was installed here — never a save or a mod folder.

@@ -6,8 +6,7 @@
 
 `DIR` holds what the package is made of: `engine/<os>/` (from
 `tools/engine_build.py`), `python/<os>/` (a portable Python with the wheels of
-requirements.txt), `packs/` (the pack's zip,
-Linux only) and the packaging tool
+requirements.txt) and the packaging tool
 (`dl/appimagetool`, or Inno Setup in the Wine prefix `wine-inno/`). The result
 goes to `DIR/out/`. Nothing here is committed or uploaded. Linux gets an
 AppImage, Windows a setup program.
@@ -116,7 +115,7 @@ def build_number(tree=TREE):
 
 
 def assemble(work, system, package, ver):
-    """`package`/{app,engine,packs,python} from the pieces in `work`."""
+    """`package`/{app,engine,python} from the pieces in `work`."""
     for rel in tree_files():
         dst = os.path.join(package, "app", rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -129,11 +128,8 @@ def assemble(work, system, package, ver):
                     ignore=shutil.ignore_patterns("build"))
     if system == "linux":
         os.chmod(os.path.join(package, "engine", "orion2re"), 0o755)
-    # the Windows setup carries no pictures: setting up loads them (work
-    # order 450); the AppImage still brings them
-    if system == "linux":
-        shutil.copytree(os.path.join(work, "packs"),
-                        os.path.join(package, "packs"))
+    # no package carries the pictures: setting up loads them (work orders
+    # 450, 451)
     number = build_number()
     update.stamp(os.path.join(package, "app"), number)
     update.stamp(os.path.join(package, "engine"), number)
