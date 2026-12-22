@@ -210,7 +210,7 @@ def extract(game, engine, log=print):
         "(a few minutes)...")
     proc = subprocess.Popen(
         [sys.executable, os.path.join(TOOLS, "setup.py"), "--game", game,
-         "--engine", engine, "--extract", "--skip-smoke"],
+         "--engine", engine, "--extract", "--skip-smoke", "--packaged"],
         cwd=TREE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
         errors="replace", env=dict(os.environ, PYTHONUTF8="1",

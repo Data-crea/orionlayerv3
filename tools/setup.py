@@ -503,6 +503,10 @@ def main():
                     "of Orion 2 (work order 243)")
     ap.add_argument("--skip-smoke", action="store_true",
                     help="do not run the smoke test at the end")
+    ap.add_argument("--packaged", action="store_true",
+                    help="run by the installer: the engine came with the "
+                    "package, so nothing about building it or starting by "
+                    "hand is said")
     args = ap.parse_args()
 
     print("OrionLayer v3 setup\n")
@@ -606,7 +610,7 @@ def main():
             # the command. Setup only has to make it visible.
             print(f"    absent   {what} — run: {cmd}")
 
-    for line in engine_report():
+    for line in [] if args.packaged else engine_report():
         print(line)
 
     if failed:
@@ -616,6 +620,8 @@ def main():
         print("\nCheck only, nothing was rebuilt.")
         return 0
 
+    if args.packaged:
+        return 0
     if args.skip_smoke or not developer:
         print("\nRebuilt. " + ("Smoke test skipped." if developer else
               "Ready: python play.py (python main.py without the game)."))
