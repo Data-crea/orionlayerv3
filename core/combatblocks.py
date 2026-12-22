@@ -11,7 +11,7 @@ position where it was.
         (`ext::g_combat_live`) and the battle's serial number.
     "CMBT"  53  the battle's state: turn, sides, the acting unit, the view
             origin, the turn order, every unit field by field (the packed
-            `s_combat_data` without its picture pointer, 309 bytes), and the
+            `s_combat_data` without its picture pointer; 314 bytes as the engine lays it out), and the
             acting unit's legal moves as a bitmap over the 81 x 68 grid.
     "CMSL"  55  the ordnance in flight: each live `s_missile` (26 bytes) with
             its index (`gs.ordnance`).
@@ -288,7 +288,7 @@ EVENTS = {
     # its four hits — the numbers the original shows over the target
     # (cmbtspec.cpp:1060-1084), named as every other hit's pair
     25: ("converter_hit", ("source", "target", "past_shields", "absorbed")),
-    # open fix 96: the percent chance a beam volley's shots hit, from the
+    # open fix 136: the percent chance a beam volley's shots hit, from the
     # engine's own hit chance and range modifier (cmbtfire.cpp), sent just
     # before the shots' CEV_BEAM_SHOT events
     26: ("hit_chance", ("source", "target", "weapon", "chance", "range",
