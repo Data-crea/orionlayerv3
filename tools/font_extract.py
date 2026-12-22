@@ -72,7 +72,7 @@ def main():
     parser.add_argument("--lbx", default=None)
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
-    path = args.lbx or find(paths.game_dir(), LBX_NAME)
+    path = args.lbx or find(paths.lbx_dir(), LBX_NAME)
     if not path or not os.path.exists(path):
         sys.exit(f"{LBX_NAME} not found. Point --lbx at your own "
                  f"installation's copy.")

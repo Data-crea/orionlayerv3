@@ -49,7 +49,7 @@ from core.config import BASE_DIR, load_settings  # noqa: E402
 #: `MOX::_settings.language`'s own order (jim.cpp:339-342).
 LANGUAGES = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4}
 
-DEFAULT_LBX = os.path.join(paths.game_dir(), "BILLTEXT.LBX")
+DEFAULT_LBX = os.path.join(paths.lbx_dir(), "BILLTEXT.LBX")
 
 
 def entry_count(path):

@@ -100,6 +100,17 @@ def game_dirs(environ=None, settings=None):
     return [base, data_dir(base)]
 
 
+def lbx_dir():
+    """The folder the game's own files are in: the game folder, or its DATA
+    subfolder when the marker is only there (Steam's Linux copy)."""
+    base = game_dir()
+    try:
+        here = any(n.upper() == GAME_MARKER for n in os.listdir(base))
+    except OSError:
+        here = True
+    return base if here else data_dir(base)
+
+
 def data_dir(base=None):
     """The game's DATA subfolder, however it is written. Steam's Linux copy
     calls it `data` and Linux tells the two apart (work order 455: the

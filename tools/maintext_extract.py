@@ -39,7 +39,7 @@ from core import paths  # noqa: E402 — work order 229 D: the game folder
 from core import maintext  # noqa: E402
 from core.config import BASE_DIR, load_settings  # noqa: E402
 
-INSTALL = paths.game_dir()
+INSTALL = paths.lbx_dir()
 
 
 def find_lbx(explicit, language):

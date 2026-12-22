@@ -72,7 +72,7 @@ from core.config import BASE_DIR, load_settings  # noqa: E402
 #: Spanish, Italian — the same list `mox2.cpp`'s error strings use).
 LANGUAGES = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4}
 
-DEFAULT_LBX = os.path.join(paths.game_dir(), "TECHNAME.LBX")
+DEFAULT_LBX = os.path.join(paths.lbx_dir(), "TECHNAME.LBX")
 
 
 def split_block(blob):

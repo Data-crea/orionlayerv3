@@ -67,7 +67,7 @@ def message(entries, index, language):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--lbx", default=os.path.join(paths.game_dir(), "KENTEXT.LBX"))
+    ap.add_argument("--lbx", default=os.path.join(paths.lbx_dir(), "KENTEXT.LBX"))
     ap.add_argument("--lang", default="en", choices=sorted(LANGUAGES))
     ap.add_argument("--out")
     args = ap.parse_args()

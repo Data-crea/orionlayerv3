@@ -35,7 +35,7 @@ from core.hestrings import (  # noqa: E402
     FORMAT_VERSION, HSTRINGS_COUNT, LANGUAGE_FILES, string_file)
 import estrings_extract  # noqa: E402
 
-GAME_DIR = paths.game_dir()
+GAME_DIR = paths.lbx_dir()
 
 
 def main():

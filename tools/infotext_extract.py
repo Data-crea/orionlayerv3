@@ -45,7 +45,7 @@ TOPIC_ENTRIES = range(1, 17)
 TOPIC_TEXT, TOPIC_SIZE = 80, 84
 RACESTUF_FIRST, TRAIT_NAMES = 8, 32
 GROUPS = 26
-DEFAULT_DIR = paths.game_dir()
+DEFAULT_DIR = paths.lbx_dir()
 
 
 def _find(folder, name):

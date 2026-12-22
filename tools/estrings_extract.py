@@ -54,7 +54,7 @@ LANGUAGE_FILES = {
     "es": "ESTRSPAN.LBX", "it": "ESTRITAL.LBX", "pl": "ESTRPOLI.LBX",
 }
 
-GAME_DIR = paths.game_dir()
+GAME_DIR = paths.lbx_dir()
 
 
 #: The entry's own header: `total_count` then `element_size`, two

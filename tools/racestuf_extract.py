@@ -28,7 +28,7 @@ from core.racestuf import (  # noqa: E402
     FORMAT_VERSION, NAME_COUNT, NAME_ENTRY, RACE_COUNT, TRAIT_COUNT,
     TRAIT_ENTRY, string_file)
 
-GAME_DIR = paths.game_dir()
+GAME_DIR = paths.lbx_dir()
 LBX_NAME = "RACESTUF.LBX"
 
 

@@ -38,7 +38,7 @@ from core.skildesc import (  # noqa: E402
     DESCRIPTION_SIZE, FORMAT_VERSION, LANGUAGE_FILES, NAME_SIZE,
     RECORD_COUNT, string_file)
 
-GAME_DIR = paths.game_dir()
+GAME_DIR = paths.lbx_dir()
 
 
 def find(folder, filename):

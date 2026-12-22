@@ -70,7 +70,8 @@ stops at start without one) and your own copy of Master of Orion 2.
   You build it yourself in step 1 below, which needs CMake, Ninja and a C++
   compiler — and, on Linux, the development packages of SDL3, the library
   the engine draws and plays sound with.
-- **xdotool** (optional, Linux), so the start can skip the game's intro.
+- **xdotool** (optional, Linux): the start skips the game's intro with one key through it; without it the engine
+  is told to leave the intro out (`-skip-intro`).
 
 On Debian or Ubuntu everything but the game comes with this one line (the
 build tools, git, Python's venv, xdotool, and what SDL3 needs to build):

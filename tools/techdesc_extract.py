@@ -31,7 +31,7 @@ from core.techdesc import (  # noqa: E402
     FORMAT_VERSION, LANGUAGE_FILES, RECORD_SIZE, SPECIAL_COUNT,
     WEAPON_NOTE_COUNT, string_file)
 
-GAME_DIR = paths.game_dir()
+GAME_DIR = paths.lbx_dir()
 
 
 def find(folder, filename):
