@@ -49,7 +49,7 @@ FORMAT_VERSION = 1
 DEFAULT_OUT = os.path.join(ROOT, "screens", "combat", "assets", "gamedata")
 DEFAULT_SEARCH = [
     paths.game_dir(),
-    os.path.join(paths.game_dir(), "DATA"),
+    paths.data_dir(),
     ".",
 ]
 FILES = ("CMBTSHP.LBX", "MONSTER.LBX", "CMBTPLNT.LBX", "CMBTMISL.LBX",

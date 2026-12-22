@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -76,7 +77,33 @@ def game_candidates(platform=None, home=None):
                 rf"C:\Program Files (x86)\GOG Galaxy\Games\{name}",
                 rf"C:\Program Files (x86)\Steam\steamapps\common\{name}"]
     return [os.path.join(home, name), os.path.join(home, "GOG Games", name),
-            os.path.join(home, ".local/share/Steam/steamapps/common", name)]
+            *(os.path.join(library, "steamapps", "common", name)
+              for library in steam_libraries(home))]
+
+
+#: Where the Linux Steam clients keep their own folder, under the home:
+#: Valve's and Debian/Ubuntu's package, the link both set, Flatpak, snap.
+STEAM_ROOTS = (".local/share/Steam", ".steam/debian-installation",
+               ".steam/steam",
+               ".var/app/com.valvesoftware.Steam/.local/share/Steam",
+               "snap/steam/common/.local/share/Steam")
+
+
+def steam_libraries(home):
+    """Every Steam library on this Linux: the clients' own folders and the
+    further ones each names in `libraryfolders.vdf` (another disk)."""
+    roots = [os.path.join(home, rel) for rel in STEAM_ROOTS]
+    for root in list(roots):
+        try:
+            with open(os.path.join(root, "steamapps", "libraryfolders.vdf"),
+                      encoding="utf-8", errors="replace") as f:
+                roots += re.findall(r'"path"\s+"([^"]+)"', f.read())
+        except OSError:
+            pass
+    seen = {}
+    for root in roots:
+        seen.setdefault(os.path.realpath(root), root)
+    return list(seen.values())
 
 
 def find_game(candidates=None):

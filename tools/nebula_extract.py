@@ -56,7 +56,7 @@ GAMEPLAY_THRESHOLD = 5          # geo.cpp: pixel_data[...] > 5
 
 DEFAULT_SEARCH = [
     paths.game_dir(),
-    os.path.join(paths.game_dir(), "DATA"),
+    paths.data_dir(),
     ".",
 ]
 

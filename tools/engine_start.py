@@ -276,10 +276,11 @@ def _state(pid):
     return out or "gone"
 
 
-def _engine_pid(launcher_pid, deadline):
+def _engine_pid(launcher_pid, deadline, proc=None):
     """The orion2re PID: the launcher itself, or its child under the
-    inhibitor."""
-    while time.time() < deadline:
+    inhibitor. None at once when `proc` has ended: an engine the system
+    cannot load is gone before it is ever seen (work order 455)."""
+    while time.time() < deadline and (proc is None or proc.poll() is None):
         for pid, ppid, _ in running_engines():
             if pid == launcher_pid or ppid == launcher_pid:
                 return pid
@@ -461,7 +462,8 @@ def _start_once_locked(log_path, timeout, inhibit, out, engine, guard,
     env = run_env(real_desktop, out, port, slot.get("display"),
                   slot.get("extra_env"))
     proc = subprocess.Popen(command(inhibit and bool(real_desktop), engine,
-                                    slot.get("extra_args", ())),
+                                    (*slot.get("extra_args", ()),
+                                     *intro_skip.engine_args(intro))),
                             cwd=paths.game_dir(), env=env,
                             stdin=subprocess.DEVNULL, stdout=handle,
                             stderr=subprocess.STDOUT, start_new_session=True)
@@ -484,7 +486,7 @@ def _start_once_locked(log_path, timeout, inhibit, out, engine, guard,
         # never found, the wait below never runs, and the TIMEOUT line must
         # still be printable (work order 194 met it with a renamed copy).
         text = ""
-        pid = _engine_pid(proc.pid, deadline)
+        pid = _engine_pid(proc.pid, deadline, proc)
         if pid and slot.get("on_pid"):
             slot["on_pid"](pid)         # registered as OURS before READY
         if slot.get("start_lock") is not None:

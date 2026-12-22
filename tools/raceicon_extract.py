@@ -143,7 +143,7 @@ COLOUR_SUFFIX = "_game"
 
 DEFAULT_SEARCH = [
     paths.game_dir(),
-    os.path.join(paths.game_dir(), "DATA"),
+    paths.data_dir(),
     ".",
 ]
 

@@ -13,6 +13,7 @@ AppImage, Windows a setup program.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -114,12 +115,31 @@ def build_number(tree=TREE):
     return int(got.stdout.strip() or 0)
 
 
+#: HD EXTENSION installer: the newest glibc the Linux engine may ask for —
+#: Ubuntu 24.04's. Built on a newer system it does not start there, and
+#: says nothing a player sees (work order 455).
+MAX_GLIBC = (2, 39)
+
+
+def newest_glibc(program):
+    """The newest `GLIBC_x.y` a program names, or None."""
+    with open(program, "rb") as f:
+        found = re.findall(rb"GLIBC_(\d+)\.(\d+)", f.read())
+    return max(((int(a), int(b)) for a, b in found), default=None)
+
+
 def assemble(work, system, package, ver):
     """`package`/{app,engine,python} from the pieces in `work`."""
     if system == "windows" and not os.path.isdir(os.path.join(
             work, "python", system, "Lib", "site-packages", "truststore")):
         raise SystemExit("the Windows Python has no truststore: a fresh "
                          "Windows could not download (tools/winroots.py)")
+    if system == "linux":
+        need = newest_glibc(os.path.join(work, "engine", system, "orion2re"))
+        if need and need > MAX_GLIBC:
+            raise SystemExit(f"the Linux engine needs glibc {need[0]}.{need[1]}, "
+                             f"more than {MAX_GLIBC[0]}.{MAX_GLIBC[1]}: build it "
+                             f"on Ubuntu 24.04 (tools/engine_build.py)")
     for rel in tree_files():
         dst = os.path.join(package, "app", rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)

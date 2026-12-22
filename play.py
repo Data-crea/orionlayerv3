@@ -33,7 +33,8 @@ What differs from a tool's start, and why:
     would hold the port and could still play music — nothing the player
     could close.
 
-Needs `xdotool` for the skip; without it the start says the intro will play.
+Without `xdotool` the engine skips the intro itself (`-skip-intro`, work
+order 455).
 
 OrionLayer ITSELF still starts no engine and stops none (work order 176,
 smoke check 006e: main.py, core and the screens launch and signal nothing).
@@ -276,8 +277,8 @@ def main(argv=None, out=print):
         return 2
     windows = sys.platform.startswith("win")
     if not windows and not shutil.which("xdotool"):
-        out("WARNING: xdotool is not installed — the original's intro cannot "
-            "be skipped and will play, with its sound, for about two minutes")
+        out("NOTE: xdotool is not installed — the engine is started with its "
+            "own -skip-intro instead (tools/intro_skip.py)")
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     if windows:
         import winlaunch

@@ -97,7 +97,19 @@ def game_dirs(environ=None, settings=None):
     """The folders an extractor looks in for a game file: the game folder
     and its DATA subfolder."""
     base = game_dir(environ, settings)
-    return [base, os.path.join(base, "DATA")]
+    return [base, data_dir(base)]
+
+
+def data_dir(base=None):
+    """The game's DATA subfolder, however it is written. Steam's Linux copy
+    calls it `data` and Linux tells the two apart (work order 455: the
+    set-up did not find that copy)."""
+    base = game_dir() if base is None else base
+    try:
+        found = sorted(n for n in os.listdir(base) if n.upper() == "DATA")
+    except OSError:
+        found = []
+    return os.path.join(base, found[0] if found else "DATA")
 
 
 def _has_marker(folder):
@@ -106,7 +118,7 @@ def _has_marker(folder):
     except OSError:
         return False
     return GAME_MARKER in names or (
-        "DATA" in names and _has_marker(os.path.join(folder, "DATA")))
+        "DATA" in names and _has_marker(data_dir(folder)))
 
 
 def problems(environ=None, settings=None):

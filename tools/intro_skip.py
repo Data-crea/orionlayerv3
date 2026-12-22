@@ -14,11 +14,22 @@ change, so the key is sent instead — to the engine's OWN window by id
 it is no hotkey of the main menu (mainmenu.cpp:126-138: C L N M H Q), so
 a key that arrives after the logos does nothing.
 """
+import shutil
 import subprocess
 import time
 
 LOGOS_DONE = "mox2: logos drawn"
 SKIP_KEY = "space"
+
+
+def engine_args(intro):
+    """HD EXTENSION: without `xdotool` (a fresh Ubuntu has none, work order
+    455) the engine is told to leave the intro out itself, orion2re's own
+    start option (startup_options.cpp "skip-intro"). `intro` True: the
+    caller wants the intro."""
+    if intro or shutil.which("xdotool"):
+        return ()
+    return ("-skip-intro",)
 
 
 def skip_intro(pid, env):

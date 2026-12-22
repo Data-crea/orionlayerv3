@@ -51,7 +51,7 @@ DEFAULT_OUT = os.path.join(ROOT, "screens", "ship_design", "assets",
                            "gamedata")
 DEFAULT_SEARCH = [
     paths.game_dir(),
-    os.path.join(paths.game_dir(), "DATA"),
+    paths.data_dir(),
     ".",
 ]
 #: DESIGN.LBX entries of the five arc pictures.

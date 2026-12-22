@@ -40,7 +40,7 @@ DEFAULT_OUT = os.path.join(ROOT, "screens", "audience", "assets",
                            "gamedata")
 DEFAULT_SEARCH = [
     paths.game_dir(),
-    os.path.join(paths.game_dir(), "DATA"),
+    paths.data_dir(),
     ".",
 ]
 #: Each group: (folder, the entry of race r).

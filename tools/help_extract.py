@@ -68,7 +68,7 @@ CHAIN_NEXT = 0xFFFFFFFF
 
 DEFAULT_SEARCH = [
     paths.game_dir(),
-    os.path.join(paths.game_dir(), "DATA"),
+    paths.data_dir(),
     os.path.expanduser("~/.wine/drive_c/GOG Games/Master of Orion 2"),
     ".",
 ]
