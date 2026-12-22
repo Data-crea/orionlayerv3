@@ -116,6 +116,10 @@ def build_number(tree=TREE):
 
 def assemble(work, system, package, ver):
     """`package`/{app,engine,python} from the pieces in `work`."""
+    if system == "windows" and not os.path.isdir(os.path.join(
+            work, "python", system, "Lib", "site-packages", "truststore")):
+        raise SystemExit("the Windows Python has no truststore: a fresh "
+                         "Windows could not download (tools/winroots.py)")
     for rel in tree_files():
         dst = os.path.join(package, "app", rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)

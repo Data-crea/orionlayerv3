@@ -28,3 +28,5 @@ pygame>=2.6.1
 numpy>=2.4
 Pillow>=12.1,<13
 scipy>=1.18
+# Windows: downloads are verified by Windows itself (tools/winroots.py)
+truststore>=0.10; sys_platform == "win32"

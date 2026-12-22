@@ -29,6 +29,8 @@ import sys
 import urllib.request
 import zipfile
 
+import winroots
+
 FEED = ("https://github.com/Data-crea/orionlayerv3/releases/download/"
         "update-feed/update.json")
 FEED_ENV = "ORIONLAYER_UPDATE_FEED"
@@ -96,6 +98,7 @@ def check(package, url=None, timeout=4, name=None):
         return None
     url = url or os.environ.get(FEED_ENV) or FEED
     try:
+        winroots.use()
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             feed = json.loads(resp.read(1 << 20))
         info = dict(feed[name or system()])
@@ -116,6 +119,7 @@ def check(package, url=None, timeout=4, name=None):
 def download(part, path, timeout=60):
     """One part of the update to `path`, checked against the feed."""
     got = 0
+    winroots.use()
     with urllib.request.urlopen(part["url"], timeout=timeout) as resp, \
             open(path, "wb") as out:
         while True:

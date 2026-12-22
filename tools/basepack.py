@@ -185,6 +185,8 @@ def fetch(folder, url=None, log=print, timeout=60):
     Nothing is installed unless every file matches the manifest."""
     import tempfile
     import urllib.request
+    import winroots
+    winroots.use()
     url = url or basepack.release_url()
     done = fetch_changed(folder, url, log)
     if done is not None:

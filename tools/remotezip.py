@@ -14,6 +14,8 @@ import urllib.request
 import zipfile
 import zlib
 
+import winroots
+
 #: Wanted files closer together than this come in one request.
 GAP = 256 * 1024
 #: The most one request asks for (a single larger file still comes whole).
@@ -35,6 +37,7 @@ class Remote(io.RawIOBase):
     def _get(self, start, end):
         req = urllib.request.Request(
             self.url, headers={"Range": f"bytes={start}-{end}"})
+        winroots.use()
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             if resp.status != 206:
                 raise OSError("the server sends no parts of a file")
