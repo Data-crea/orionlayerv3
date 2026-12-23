@@ -97,8 +97,8 @@
       "3fbede5684a781b85991d64d94afdf9b926f068f2757fc3ec939ac64870fcad1"
     ],
     "assets/shared/hud/galaxy_frame.png": [
-      1254651,
-      "f50cc92bef3232d12590d5e870d21c41f99a31940d47485760d38cb1a40c33d2"
+      1313787,
+      "76b11f4c5d82d307b59213a0ccff4027ac0ff998c65ccdc48d03480c3afa0433"
     ],
     "assets/shared/hud/galaxy_hud.png": [
       7362694,
@@ -113,48 +113,48 @@
       "a18b5138c2639a3de5485cd9b9c49cc2a46e294f7a7164f035486d212ae70235"
     ],
     "assets/shared/planets/arid_surface.png": [
-      2791799,
-      "c821f7e0b92308a7cf0d3051bc69276d69cdd8d9c30c7000243f9328e39b08df"
+      2345553,
+      "d6e850aaf4e731e71360d7ce5bfe056d693121106e1ede63b68c954ba9ded42c"
     ],
     "assets/shared/planets/barren_surface.png": [
-      3087339,
-      "0b4fea7c4b97cb9511dff76f7d0286dd2af99cf3b3db366e0c8e0848fb8c072f"
+      2066511,
+      "3ed31566f4235af24bac009c609fc156e56a2bef5b6ea8bf63a82b0e5740738c"
     ],
     "assets/shared/planets/desert_surface.png": [
-      2546952,
-      "7275303708930afa93ca495c9083d4780b18cdfbd92186f7a4ee5ebf8f0632e4"
+      2255558,
+      "91e3ace180c6a5d64f02c75dced4a8edf2933d18730d62d4968a26a1b152ae92"
     ],
     "assets/shared/planets/gaia_surface.png": [
-      2692518,
-      "afdf5bf3633e60bbf791367a6c77c235eb4a00ca01eec3604499336da1a31887"
+      2400912,
+      "908163f54ac940169bc0fee2405585b4545044c3bb2fd61b2e5ebe8beaa2c29b"
     ],
     "assets/shared/planets/ocean_surface.png": [
-      2635858,
-      "52f9feb56e92372a7f5c4c95ae743d1a240ef27d4aea000b4e7d8b87ef1bb8fc"
+      1695105,
+      "df212d12be85642d69bfac99f30fb9b11c4b35a48c31c98bdef85e2eb5256db3"
     ],
     "assets/shared/planets/radiated_surface.png": [
-      2735098,
-      "4e6a57f831fef71e8a6040b37645e04e5e2816f3b4860ace26d3fec5622a1f37"
+      2644660,
+      "7a669360cf622a8b0df89df3efb2d38c4910d7f63a8be2051d150549304a30e8"
     ],
     "assets/shared/planets/swamp_surface.png": [
-      2785963,
-      "e4d190e1a2245e1549e46189bc438b8129249d1fd46af1b338a3e0eb3d3f01f9"
+      2095295,
+      "ec2531c1f402be81c3c20295e1d11dc1c44f76881cb729a919a58f7e1ee71f82"
     ],
     "assets/shared/planets/terran_surface.png": [
-      2831674,
-      "c29cbdadd9bfcd264b700621968a1375202981593ce16ad4c1413e47b7d95480"
+      2245118,
+      "c78521bb88108b06692e4ffdaf7d5f1d43ad9a161e4023d3febcec64c3b36666"
     ],
     "assets/shared/planets/toxic_surface.png": [
-      2578046,
-      "1aee38cf7e9f10cd9ce92f8b08e853a069a8cf69c08d726908ccd4f9d9b4304f"
+      2245008,
+      "a82e80ac61de45a2a353405c519a3af459055889708f9c75755c65ec7c587f34"
     ],
     "assets/shared/planets/tundra_surface.png": [
-      2933454,
-      "ae69f8a6381661905dd66750569a3dbc715cfacc72ab3438a1dbb920eff1991a"
+      1900719,
+      "9f69aee1dc2c365862054ef06a4d67effda3c71d8f8f561e62875244794c69e4"
     ],
     "assets/shared/planets/volcanic_surface.png": [
-      2941681,
-      "519cba6979003f855afdec6db54ca69947b65ec9bc7025675d64bf175bfc978a"
+      2580005,
+      "f89268e4c7288a0ab3301a8661d24a717fa263f437b342b249a7c50639e532f7"
     ],
     "astra/backgrounds/galaxy_map.png": [
       1758455,
@@ -964,86 +964,6 @@
       109836,
       "7ea7edb1c1b49f7dc65493d5fbec6e3a713cfb9d4e96751e28fc06b3cf83f02e"
     ],
-    "astra/combat/gamedata/monster/25_0.png": [
-      195227,
-      "5f03102eb70359f9b92e73977582137b447830b2ed8593d69d0514b9cb3a7b68"
-    ],
-    "astra/combat/gamedata/monster/25_1.png": [
-      200218,
-      "3daac52b17ef668fe703e1144e607a23f79ad4fd4b4cfffb35b6150c2cc45899"
-    ],
-    "astra/combat/gamedata/monster/25_10.png": [
-      223920,
-      "335e9e9dc35fb6fb976c48ae89ea940d00b74bbad42a9ae93005ebf5107c1fcf"
-    ],
-    "astra/combat/gamedata/monster/25_11.png": [
-      224481,
-      "7fb00d8ef1ae39098c3d043ef5b5717dd27e89276c5b250bc6a1092575dc6ce7"
-    ],
-    "astra/combat/gamedata/monster/25_12.png": [
-      208217,
-      "6487e3ec8feb4285775db43b9f483010043060ff72bdecb442ce72b44fa906f7"
-    ],
-    "astra/combat/gamedata/monster/25_13.png": [
-      214405,
-      "fa22329094ae4cc657dc844b795c0f0e3b3f5ec6bd393f0b4aa616bb8c21926a"
-    ],
-    "astra/combat/gamedata/monster/25_14.png": [
-      215383,
-      "97d323295e2b9c40caebadbf906d746e9c3fc3968191716d9a45c799a58baa49"
-    ],
-    "astra/combat/gamedata/monster/25_15.png": [
-      216397,
-      "5678124e8ea536993e990050f670f11617460b55aaa8a458b9004f4d2c6ab3ba"
-    ],
-    "astra/combat/gamedata/monster/25_16.png": [
-      195223,
-      "b37203a9c88454e6ad4c5107c74c9a4d1e0d20915ca605482ed82343cdc8c0cb"
-    ],
-    "astra/combat/gamedata/monster/25_17.png": [
-      199100,
-      "79356cf5d6f133cc1b9cc3efa3e57ff18ae0097b7c03f80d2c3b9ff08c8c20d9"
-    ],
-    "astra/combat/gamedata/monster/25_18.png": [
-      199596,
-      "f4ecd644bb135483f610066026f709769c6c94f8d2aed0475fa41dd0c28b41d4"
-    ],
-    "astra/combat/gamedata/monster/25_19.png": [
-      201297,
-      "60e9e1b00a3985ec9e0b126e82f70b7b4c8caab0dc0a90fcf267af7f69722288"
-    ],
-    "astra/combat/gamedata/monster/25_2.png": [
-      201070,
-      "f901f7c4190409bcd4c97b56b7e068d05a196cedb7ac10b0a414291ce7da9494"
-    ],
-    "astra/combat/gamedata/monster/25_3.png": [
-      202489,
-      "6b0a291f9ab37b0a9c75efd7bdbe061a1683fd8e327afa1fd392342c31b765bb"
-    ],
-    "astra/combat/gamedata/monster/25_4.png": [
-      208651,
-      "c35c7670c586d9be00155ff872fdbb99e8456c8dce533b2a6040527304c19e56"
-    ],
-    "astra/combat/gamedata/monster/25_5.png": [
-      214955,
-      "8be47e166c1b41753d2a927caa11e26483f511cc53496ba1dd090bc9c60b0ec6"
-    ],
-    "astra/combat/gamedata/monster/25_6.png": [
-      216410,
-      "a7657a05ee69f756dc85e2bf49008429816090038b89ff2a04814330a59979fa"
-    ],
-    "astra/combat/gamedata/monster/25_7.png": [
-      218183,
-      "204156353ecf6d2349c285fd453a1096c315a96c27a4e7949a037d529f4e7a4d"
-    ],
-    "astra/combat/gamedata/monster/25_8.png": [
-      216195,
-      "5073af75efea157413d0d00adf39409db8f1cb3b8ab8c7dd845d6318dd189028"
-    ],
-    "astra/combat/gamedata/monster/25_9.png": [
-      222177,
-      "775ee47998ce5209479c4f4fed5b1f400d994a5a5533a2b3c57627a5bbf6dd6c"
-    ],
     "astra/combat/gamedata/monster/2_0.png": [
       134301,
       "bab4026a21f201c769bec124602850bf7cdf5dc2b3b4a5fe17888cb9066d329b"
@@ -1364,86 +1284,6 @@
       433418,
       "88272f77e67e35888cfb16fad436ea73ab3f02c132a1abda68bceb2292881cbd"
     ],
-    "astra/combat/gamedata/monster/6_0.png": [
-      416906,
-      "de8747ebad509015db9c1cd9201ca58bf93b985bddb904131d1da0175551f44e"
-    ],
-    "astra/combat/gamedata/monster/6_1.png": [
-      416906,
-      "de8747ebad509015db9c1cd9201ca58bf93b985bddb904131d1da0175551f44e"
-    ],
-    "astra/combat/gamedata/monster/6_10.png": [
-      436650,
-      "3c5e4321493162ce6796cc5a18478567d80d80190e4f3a060feb47153b0c3a08"
-    ],
-    "astra/combat/gamedata/monster/6_11.png": [
-      436650,
-      "3c5e4321493162ce6796cc5a18478567d80d80190e4f3a060feb47153b0c3a08"
-    ],
-    "astra/combat/gamedata/monster/6_12.png": [
-      429982,
-      "669cb8df396b1d066e99f4d9fe58f40d81857fa59c6e403bad4c6a78622190c4"
-    ],
-    "astra/combat/gamedata/monster/6_13.png": [
-      429982,
-      "669cb8df396b1d066e99f4d9fe58f40d81857fa59c6e403bad4c6a78622190c4"
-    ],
-    "astra/combat/gamedata/monster/6_14.png": [
-      429982,
-      "669cb8df396b1d066e99f4d9fe58f40d81857fa59c6e403bad4c6a78622190c4"
-    ],
-    "astra/combat/gamedata/monster/6_15.png": [
-      429982,
-      "669cb8df396b1d066e99f4d9fe58f40d81857fa59c6e403bad4c6a78622190c4"
-    ],
-    "astra/combat/gamedata/monster/6_16.png": [
-      418897,
-      "f26641fa11addcb68737c9253e129fd76b045175424bffc9b8f7bfc00cf69bd2"
-    ],
-    "astra/combat/gamedata/monster/6_17.png": [
-      418897,
-      "f26641fa11addcb68737c9253e129fd76b045175424bffc9b8f7bfc00cf69bd2"
-    ],
-    "astra/combat/gamedata/monster/6_18.png": [
-      418897,
-      "f26641fa11addcb68737c9253e129fd76b045175424bffc9b8f7bfc00cf69bd2"
-    ],
-    "astra/combat/gamedata/monster/6_19.png": [
-      418897,
-      "f26641fa11addcb68737c9253e129fd76b045175424bffc9b8f7bfc00cf69bd2"
-    ],
-    "astra/combat/gamedata/monster/6_2.png": [
-      416906,
-      "de8747ebad509015db9c1cd9201ca58bf93b985bddb904131d1da0175551f44e"
-    ],
-    "astra/combat/gamedata/monster/6_3.png": [
-      416906,
-      "de8747ebad509015db9c1cd9201ca58bf93b985bddb904131d1da0175551f44e"
-    ],
-    "astra/combat/gamedata/monster/6_4.png": [
-      433382,
-      "ef18cc6f7ac3c1561e2617d34e5a44fdaf079c3b7aea70f8f45a3f86f8d54c0b"
-    ],
-    "astra/combat/gamedata/monster/6_5.png": [
-      433382,
-      "ef18cc6f7ac3c1561e2617d34e5a44fdaf079c3b7aea70f8f45a3f86f8d54c0b"
-    ],
-    "astra/combat/gamedata/monster/6_6.png": [
-      433382,
-      "ef18cc6f7ac3c1561e2617d34e5a44fdaf079c3b7aea70f8f45a3f86f8d54c0b"
-    ],
-    "astra/combat/gamedata/monster/6_7.png": [
-      433382,
-      "ef18cc6f7ac3c1561e2617d34e5a44fdaf079c3b7aea70f8f45a3f86f8d54c0b"
-    ],
-    "astra/combat/gamedata/monster/6_8.png": [
-      436650,
-      "3c5e4321493162ce6796cc5a18478567d80d80190e4f3a060feb47153b0c3a08"
-    ],
-    "astra/combat/gamedata/monster/6_9.png": [
-      436650,
-      "3c5e4321493162ce6796cc5a18478567d80d80190e4f3a060feb47153b0c3a08"
-    ],
     "astra/combat/gamedata/monster/7_0.png": [
       296232,
       "8fa46b0a089f19b591a262708355558f22de24feb79a00641f461ac3ad9b3c6d"
@@ -1696,10 +1536,6 @@
       7420,
       "d95b9ff426644bb442852fd4e1713eb134acc556c8af1783928084467d8c39d9"
     ],
-    "astra/files/assets/shared/logfenster_astra/filter_gesperrt.png": [
-      5819,
-      "ea11993f92761018b98db586fefca797cefd5266e02a79c1ef26c941f5ae47cc"
-    ],
     "astra/files/assets/shared/logfenster_astra/filter_leiste.png": [
       3153,
       "7f0a9cd5b0bffecb87a168c3db4394567581b9a4568e584ee95f227e8a999d1f"
@@ -1736,10 +1572,6 @@
       42040,
       "58f6ec5b95763a60fe326f6cc0edc2146a2ff957b51b98ec0fb1ab86f122ad1d"
     ],
-    "astra/files/assets/shared/menu_astra/menu_taste_gesperrt.png": [
-      20767,
-      "f2e172fa5aee98eb36dd9167f4dd9a8987db85cca601ccad507b5964f0a02400"
-    ],
     "astra/files/assets/shared/menu_astra/menu_taste_normal.png": [
       56974,
       "284b392b913d4854adfe59ed77c062f788c7e0d3b501675365344525e3bce456"
@@ -1763,10 +1595,6 @@
     "astra/files/assets/shared/popupinhalt_astra/klein_taste_gesperrt.png": [
       13770,
       "ca08c4a1c6de188620d76befb9a6e8034e6fd2d8075504b48a50906ebca77e05"
-    ],
-    "astra/files/assets/shared/popupinhalt_astra/klein_taste_hell.png": [
-      36916,
-      "b157630cb0e1de4a766b620a3659b21ab6f4baf551feb46053d6aeca53828189"
     ],
     "astra/files/assets/shared/popupinhalt_astra/klein_taste_normal.png": [
       38753,
@@ -1815,10 +1643,6 @@
     "astra/files/assets/shared/popupinhalt_astra/zelle_gewaehlt.png": [
       24044,
       "854e1356f91164f0bf7ba7d30e60a97e648eed1072e3c21b33428eaaa1add564"
-    ],
-    "astra/files/assets/shared/popupinhalt_astra/zelle_leer.png": [
-      15993,
-      "362f8882c826eb79ad25181e8ad643a5b1bdf9b83d1797e864f90c0d700b010f"
     ],
     "astra/files/assets/shared/popupinhalt_astra/zelle_normal.png": [
       21472,
@@ -2148,58 +1972,6 @@
       34645,
       "47fe07c2bbe44858668d61eaff6a628e81ef46412bf221dbe8107e001b97aa1e"
     ],
-    "astra/galaxy_map/gas_giant.png": [
-      13793,
-      "cf53112f4634450f21fc075352d75d1b1dd3abdfa0cbfa227d9e9eced0022125"
-    ],
-    "astra/galaxy_map/nebula/type_00.png": [
-      1879872,
-      "ef673f144861ee37762a0b36630397441c9d5b5e2d5ae61a0801e171d5dedf46"
-    ],
-    "astra/galaxy_map/nebula/type_01.png": [
-      2550513,
-      "753af83a4b00d705d72f9fa3575f89977ac8ad6f39ce995decbdb4fe8f394688"
-    ],
-    "astra/galaxy_map/nebula/type_02.png": [
-      2266380,
-      "15f8039c02361c3fe4c6565446f8bae28661754630dfbd80c740c30f13a0a17b"
-    ],
-    "astra/galaxy_map/nebula/type_03.png": [
-      1607431,
-      "7810b70d7c9fc5e9bfddd62ab65052f8e08d41c01cf99c9c6a15b40102df3625"
-    ],
-    "astra/galaxy_map/nebula/type_04.png": [
-      2271408,
-      "25e1225cae73959e356c7536c6b23dab0f022853f7b232716cd88303c0fc1e99"
-    ],
-    "astra/galaxy_map/nebula/type_05.png": [
-      2585201,
-      "2de5ca57e2b10f71ffdf0d11a822232cc9d55901df1cb631134dcc2f91c447b8"
-    ],
-    "astra/galaxy_map/nebula/type_06.png": [
-      2389288,
-      "ad98a7ea64abe6085c11ef35fff6f3675bf534ee2e6e216e08329fd66ff04199"
-    ],
-    "astra/galaxy_map/nebula/type_07.png": [
-      2267503,
-      "37a82e3978602356ed8d91cfecafaf133b3bc9b95e8a13c1909daf25dfc73651"
-    ],
-    "astra/galaxy_map/nebula/type_08.png": [
-      2015650,
-      "1ce2ee8ca2f10b32cf33efa5ed90bb6fcbab1db178edbd716ae6dd4ca5d75f5b"
-    ],
-    "astra/galaxy_map/nebula/type_09.png": [
-      1995006,
-      "10ac8f3f7ac4129206af9033ef66b61375cb6e3df6d02ed47cc5e5faa6fb0d53"
-    ],
-    "astra/galaxy_map/nebula/type_10.png": [
-      2202111,
-      "dfb8877eb8fd62bac631e94692f9c0d0e99946cf73cb427f4abe11b286c87543"
-    ],
-    "astra/galaxy_map/nebula/type_11.png": [
-      2784968,
-      "b818402d976ee02f40a1261990e4f53db51a10807c34d606df1ce553c8e3f29f"
-    ],
     "astra/hud/icon_command.png": [
       36320,
       "dad5a246e71e575c956f30f57c62a18a8320fc16fae113e35831969bd287623a"
@@ -2228,81 +2000,33 @@
       1135700,
       "62108863bf9f55a39ded84cc69f0c00bbca1857a598c5068ba93686be682adc4"
     ],
-    "astra/planets/maps/arid_surface.png": [
-      2345553,
-      "d6e850aaf4e731e71360d7ce5bfe056d693121106e1ede63b68c954ba9ded42c"
-    ],
-    "astra/planets/maps/barren_surface.png": [
-      2066511,
-      "3ed31566f4235af24bac009c609fc156e56a2bef5b6ea8bf63a82b0e5740738c"
-    ],
     "astra/planets/maps/desert_clouds.png": [
       1148743,
       "798c0b98ad0f9bfea081c5663035f74373e0bee8008cb73d1b4176d6f926880f"
-    ],
-    "astra/planets/maps/desert_surface.png": [
-      2255558,
-      "91e3ace180c6a5d64f02c75dced4a8edf2933d18730d62d4968a26a1b152ae92"
     ],
     "astra/planets/maps/gaia_clouds.png": [
       1292379,
       "7df46f66f7816463730dd94fa4d59e4da957ee38611a53972a968764da936401"
     ],
-    "astra/planets/maps/gaia_surface.png": [
-      2400912,
-      "908163f54ac940169bc0fee2405585b4545044c3bb2fd61b2e5ebe8beaa2c29b"
-    ],
     "astra/planets/maps/ocean_clouds.png": [
       1287763,
       "d3c780d871d73d2668a9e9bfb6f34a432043d1866575112279168d421b67ba32"
-    ],
-    "astra/planets/maps/ocean_surface.png": [
-      1695105,
-      "df212d12be85642d69bfac99f30fb9b11c4b35a48c31c98bdef85e2eb5256db3"
-    ],
-    "astra/planets/maps/radiated_surface.png": [
-      2644660,
-      "7a669360cf622a8b0df89df3efb2d38c4910d7f63a8be2051d150549304a30e8"
     ],
     "astra/planets/maps/swamp_clouds.png": [
       1149592,
       "3fe7d1feb74f60672c1d7d1ae1a45cd83691b9d8e229876a496d3c22bf0b96a1"
     ],
-    "astra/planets/maps/swamp_surface.png": [
-      2095295,
-      "ec2531c1f402be81c3c20295e1d11dc1c44f76881cb729a919a58f7e1ee71f82"
-    ],
     "astra/planets/maps/terran_clouds.png": [
       1276156,
       "2174370229ff73dcbc0edae302458a70e2b6625eb5eec1a0cde753cca0b72b38"
-    ],
-    "astra/planets/maps/terran_surface.png": [
-      2245118,
-      "c78521bb88108b06692e4ffdaf7d5f1d43ad9a161e4023d3febcec64c3b36666"
     ],
     "astra/planets/maps/toxic_clouds.png": [
       1272780,
       "bc07bc966d4c325229301bf05d1f4e3b64b3e3ef5d5f2762dffc00b0252935a8"
     ],
-    "astra/planets/maps/toxic_surface.png": [
-      2245008,
-      "a82e80ac61de45a2a353405c519a3af459055889708f9c75755c65ec7c587f34"
-    ],
     "astra/planets/maps/tundra_clouds.png": [
       1207111,
       "e2683b95aad31f87b8c0dab91f035618d2ddb97d5c42cba84e97272c1a35e5a3"
-    ],
-    "astra/planets/maps/tundra_surface.png": [
-      1900719,
-      "9f69aee1dc2c365862054ef06a4d67effda3c71d8f8f561e62875244794c69e4"
-    ],
-    "astra/planets/maps/volcanic_surface.png": [
-      2580005,
-      "f89268e4c7288a0ab3301a8661d24a717fa263f437b342b249a7c50639e532f7"
-    ],
-    "astra/shared/hud/galaxy_frame.png": [
-      1313787,
-      "76b11f4c5d82d307b59213a0ccff4027ac0ff998c65ccdc48d03480c3afa0433"
     ],
     "astra/ships/battle/0_0.png": [
       23169,
@@ -38252,150 +37976,6 @@
       108760,
       "a329227c3ab0f5a57312bcb1ccb3dc14cbc1510836b62336bd1151cdc8281188"
     ],
-    "astra/stars/blue/0.png": [
-      46494,
-      "27ce92076f867b70a21eeab961b64d7c951da7788364f735889a561f3d63284e"
-    ],
-    "astra/stars/blue/1.png": [
-      32584,
-      "7aea7224639f82761f8657ce2e1a340d3723585566bbbc49768f769f1378039a"
-    ],
-    "astra/stars/blue/2.png": [
-      16890,
-      "1361f0666b000add389b10d204968191c41587e6dfe527ce9ba5b35df895638f"
-    ],
-    "astra/stars/blue/3.png": [
-      9419,
-      "d9633157bd2b23e9a48f1c46fdc9c9616bd716a1d7a744cc32e67fbc2e206ca8"
-    ],
-    "astra/stars/blue/4.png": [
-      4413,
-      "657a6a4dc15d8f995742307c02bf3a28b69dc4a21e0f5b77936c4ebba8339ce8"
-    ],
-    "astra/stars/blue/5.png": [
-      3135,
-      "8988c6c83d5a80c012994479985c2c257d386468a796a4bcca8d63d2e681d1a6"
-    ],
-    "astra/stars/brown/0.png": [
-      50490,
-      "98cc61afad32a7f4721100db09d30e01f7424f7ca4b47ed4db1ca60e6516cd50"
-    ],
-    "astra/stars/brown/1.png": [
-      30258,
-      "cc03b65ff45b5a544f78170be17fcde66e90c6b61a41b9c6db368b93512bb67d"
-    ],
-    "astra/stars/brown/2.png": [
-      14643,
-      "6120335140bc0c61654afd6d99c96931419bc795eded434f44647bc9913461b9"
-    ],
-    "astra/stars/brown/3.png": [
-      8075,
-      "d447fba7b735d3610019c8d9c5b2361467182e78dd1ee1eb2c8fa462cbf47dd7"
-    ],
-    "astra/stars/brown/4.png": [
-      3951,
-      "c6c8c5d1516c12f360daf36e340e931743cf29f012c8cbbf8a8b030d584781cf"
-    ],
-    "astra/stars/brown/5.png": [
-      2888,
-      "5bdb474c1778b2e5219a7450b7d4b7fbc28e0a38d9cac1e874cf7a7ccf4e442e"
-    ],
-    "astra/stars/orange/0.png": [
-      50795,
-      "f0ca2e45dd0f58c57221b255d46578244504e83c1bd03db17b6e5685a3a7802a"
-    ],
-    "astra/stars/orange/1.png": [
-      31703,
-      "ded40fd0f6fd0a068f6a92e7743a6aa875432b4291c6cd60ab890c9b1ef954e1"
-    ],
-    "astra/stars/orange/2.png": [
-      16254,
-      "8f330a2c09602cca91c96a26cd0be04a26e472f0c30fd954580257c77114b9c4"
-    ],
-    "astra/stars/orange/3.png": [
-      9129,
-      "15b8f1b61efdf2f2efd92efc41f1f8e337a259cc6f83201fb2b89636efe012ea"
-    ],
-    "astra/stars/orange/4.png": [
-      4652,
-      "6ba48e9bc40a2d736bf4e78a91024fcf838f45c766a41da1021950b45c56c720"
-    ],
-    "astra/stars/orange/5.png": [
-      3062,
-      "97a55fce3b16f3144099da0b903c1940c5b073654dcd6b98a4f9032376670b89"
-    ],
-    "astra/stars/red/0.png": [
-      50714,
-      "f6eefff14227611a556edb24330398eaaeb05c651038b2958ba64c34d696775b"
-    ],
-    "astra/stars/red/1.png": [
-      30805,
-      "1fad488999afe1fbebd8ef2afa48a4be6dc87666e635688177fbaac60202f0d7"
-    ],
-    "astra/stars/red/2.png": [
-      15656,
-      "5ca936f761cd105fef85a9d639f4ba4a0b6557a33e9bbff8353c738c0f11a7fc"
-    ],
-    "astra/stars/red/3.png": [
-      8709,
-      "e2adcc156c171078f2d13f16a2a6964ce0667852787a34e2c3db8b713e3643ab"
-    ],
-    "astra/stars/red/4.png": [
-      4169,
-      "cbba4c0bbfd3209dd03530f1a8bda45f0325fea6cd954f88911cec8a30b92f42"
-    ],
-    "astra/stars/red/5.png": [
-      2887,
-      "c0c64beadc7b721bca0ddb4b9bbfc6d151f1bb437b586bf699238be8df73225c"
-    ],
-    "astra/stars/white/0.png": [
-      52898,
-      "0e0edb38e26b3ea58ed183db3aac5765bd921fd4e23290159b207a2751bf666c"
-    ],
-    "astra/stars/white/1.png": [
-      33698,
-      "5f4b45788ee7d609cacc9947b6611af68756279c4f6451218aadad124e9b81f7"
-    ],
-    "astra/stars/white/2.png": [
-      17708,
-      "370fb53b88e890ae17007b2f76d602d37fa2e271f264a4522987397ed00961fb"
-    ],
-    "astra/stars/white/3.png": [
-      9408,
-      "71da0f8cb1d8e43931e7fef4df8f0eae67159c96f449a8e988c66745ae3c6cae"
-    ],
-    "astra/stars/white/4.png": [
-      4706,
-      "66be336165c448ded2b4d2c64fe2079d56414214d66dc98d6a553988d98c0907"
-    ],
-    "astra/stars/white/5.png": [
-      3271,
-      "e7f873d6cc9fa047c23e598b7defb28e2637de9163464fa02894cb2a15c4716e"
-    ],
-    "astra/stars/yellow/0.png": [
-      51445,
-      "d76d3c245317e223cea164c21893432d3a7ac51f470297a920e1098f61bc24cd"
-    ],
-    "astra/stars/yellow/1.png": [
-      31641,
-      "339b0c29192442f8dd2c195ac45cb33c8e34c075652b6b190e808fd02afbc28f"
-    ],
-    "astra/stars/yellow/2.png": [
-      16276,
-      "667fb7cbb6e93b23b2baa4bef2728872d571bac4cce72083f3749f288a869e5f"
-    ],
-    "astra/stars/yellow/3.png": [
-      9097,
-      "6728ea4dc62debee46eb797618aaf9e0389fb5dea23956e2f352dcd4e227bb80"
-    ],
-    "astra/stars/yellow/4.png": [
-      4582,
-      "1653024d0574b40109f8d32219bfe64df6d221ffc7cdaf4898298ef42d5cca3f"
-    ],
-    "astra/stars/yellow/5.png": [
-      3242,
-      "a8daeee4f62e686ad86469dbad6da836235a847aa65e7ab64f0491c858c35c8d"
-    ],
     "astra/style.json": [
       1101,
       "01017b8c4dfc030669363b89d9feae529da16ea778546aec5f0b47192cf4d110"
@@ -38461,1792 +38041,1792 @@
       "0092f48571ff247d74af7d718c797f1055489a549ca561a17811f01c7e5612de"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0.png": [
-      27932,
-      "baed647e3ac5895fc640de2aa4cef8f31ae3d0b4ca7bbd6d9c83628af6232053"
+      21455,
+      "961a84fa567b41bc674e41ed82662da2064184e4fec23786b4cfd5f08d03a310"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_engine.png": [
       3933,
       "af172c72ef7ad40f7adfabd9b1daf3df8b7898bb88b91fdb7a63a50b5a7a63a0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_light_mask.png": [
-      3753,
-      "58f6596b2f60d047f7fc4b5469d653d68683c3a80a80d554a7c872f95ac2d8a6"
+      8246,
+      "e31a0b3848a7c5792e903911620040743528f582c2487d6f8bc23fe4dce75125"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_light_mask2.png": [
-      3183,
-      "cfffadc8ee91a6fd46b6790b7e819773303a770f8148c18aa5b503af00e4d203"
+      6936,
+      "425d141a4e4fa9d194bb049c441a84fade0312c1a8c70d079e3058ad9b0f8067"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_mixed_mask.png": [
-      3973,
-      "f3389322e3096a25d7c7ad8a588a465f5d8c2b3737d69897092e25d75711bf7d"
+      8973,
+      "8cbd8604ec55f19a685432aa5bf4d34e3612f70549382ec1211bfadc543bcce1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_mixed_mask2.png": [
-      2763,
-      "a1ccdabdbcf3ca4cdf0fc1679eae554cf58cfeb6681daa581b89bc4b7ff4a0d7"
+      6281,
+      "0e2a1cd5fb6ec2611bb3db76be68d2ca2414e033d995658bc01bff1994a95201"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_outer_mask.png": [
-      3763,
-      "dbd316060c7f5f25048f13ae9337afb8b5c437273250a9a362bf5cdfb3111d11"
+      7132,
+      "fa2537e6aabb26ec8ef30a5c28bf8a3fb89c4adba900d289ea2df023199d4343"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_outer_mask2.png": [
-      3172,
-      "5b4c5190659c55b0b27b12ec0e43c68744e9794aaaad0d8f0702aa2cb9596cb0"
+      4671,
+      "3b247c46b48c6be10e1b4ee1e30047a899bb679119f69964325398c19d2857b5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_stripes_mask.png": [
-      3918,
-      "228aa4fc1bd9dfd1935b5611b876498e01d4bea68e37cba38761675dcea7612f"
+      7380,
+      "57469de725bdd2542238f5cf43e803fea6e41505e9a292bd18be4dafa2bd8acb"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_0_0_stripes_mask2.png": [
-      2914,
-      "7b245910d98df450757c8c433e1e169e09895ac2cd3da5c139f438670be64fe7"
+      5789,
+      "0697274ad41395757f407d6bc8583776c3ed1f6f982809e9cf95a84ed2266519"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0.png": [
-      70571,
-      "53a2c569a0673118368c47ac5234e99a0debf1e5f20ed8695e017b935ce8f263"
+      52797,
+      "e7de58316bb93df82cab4f41b5e354e21bbcf30de73d44e896fd03dab7848670"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_engine.png": [
       6416,
       "c7f823075b2e642ad42fb0232f6a5381d0fe4db440adde18ffb818c9b3bf168b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_light_mask.png": [
-      5622,
-      "837983701758ae29ecd4b946d20e383e6f3869bd6be5518620f994692c874bd6"
+      13003,
+      "337d43bd3b49c7d29153a67c86cc82df36da22c9ffe69d89a91d0e5f72ffc004"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_light_mask2.png": [
-      4062,
-      "991a0cabfe8cfdfbc60fab4e67a28866a05f20794c1e80e546dbe2841ef630e7"
+      13499,
+      "df2c0874ede3b21b0b89dbc66992cefb7f44065b47b153e369ad72bdc7179b04"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_mixed_mask.png": [
-      6401,
-      "65a7683dcc04d405db72fd05b8fd0f093bd96e2354f5ac2cebcf94515641a827"
+      13592,
+      "3e1a81f20a3bd03a928ba2a745d3ad8a6c5f6eb4ef721c54ebcf19475ea80c27"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_mixed_mask2.png": [
-      3211,
-      "ae40914e77b1d78cdccff4057153460c2cf8fbfdfdb6c4feae091aeff2b1c6d1"
+      10617,
+      "58f0592d683f813115994230d7f59c2bfda794389587c74d8fd0e2f9ef1e4fdc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_outer_mask.png": [
-      5534,
-      "11976be15109264e7290c3457fb351344dabf8bad8d9d0d297df55d50b9daacb"
+      12605,
+      "8eb1c30edf84607a546f2cc054883b9313d2d1ee4703457f6f82ef5f79f7f427"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_outer_mask2.png": [
-      3980,
-      "5b99625e8b98a7cb53387773424720770cb139c7bfb7dcc1dce4abe2192af719"
+      6387,
+      "cf445af172f1b88591171325b1edd0d134cf500fc994040d8ed890aef0966a50"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_stripes_mask.png": [
-      5419,
-      "0e5abb23a388dcd81b50a8eded1db7f40ab1ac34d6e8b2a0cab49f803fc66cbc"
+      11173,
+      "b436db88afafffd61e760c5c50229869d7a4dcf4b5c121db4ee3d34374d511bc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_10_0_stripes_mask2.png": [
-      4006,
-      "cfc78e99e83daeb8dcd037c313d5f915a0530bc98b12cd2563dd342a1a018abc"
+      10759,
+      "768cbb698ffff0593ce55264b9ea6e89eff61a51f1b16da82aa647ce9078f893"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0.png": [
-      67996,
-      "504470c13161d624da8bba4d515e4dfbff25dd5bbf5032364113dbe34ad73786"
+      50232,
+      "c0352d5a60ef771a44376c5657ce07434c3cd38585e4a2ce5f396f21122385f7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_engine.png": [
       5378,
       "3c6e97586b9b551251cec3bbece632e2562d24b490568d31b10afa3b84bc3185"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_light_mask.png": [
-      5816,
-      "4f28962d0229ccf2e096b0903fa9d74f3cd4518ce305a4e8b7979e642e922a74"
+      13769,
+      "0dc86418358e495d4e626b3ce83a3c22a2adb2dbc96fa9ca8d42b2fbc5c1c954"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_light_mask2.png": [
-      3879,
-      "02ae19ec6788445383c44e64ea9a338c7a34758f6bb412646590edc4a2560989"
+      12905,
+      "f78d4cc309e6474efec093066b2e2fe7d37ec960bdc882afe38af644b15c1eae"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_mixed_mask.png": [
-      5935,
-      "8e14558a3ba6e7623e6db2cf5cb1e23fde00d35a2e0e409697f43fd055180a29"
+      12767,
+      "c79eb8b292c9e10406e83fed8e35b078cd736bef1a591f40e3d75d6eca737a90"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_mixed_mask2.png": [
-      3681,
-      "1eba683a5ff59fcb39c52e9245e8bd3d9801628758b03b5ac4f57fe8564adeb5"
+      10343,
+      "4452b3de038338974d4ebf52b4003d12ce5ef0e815a5db88d8e186fb9a7bed00"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_outer_mask.png": [
-      5837,
-      "8e7cec2414c21c290f66b41ec4ddf431cb35bc91551018a41737d1da55f3420d"
+      12609,
+      "f7acfc8343c1ee1447142ddd35d00b6334e675d1360cac17dfcb7c1c7c0a6218"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_outer_mask2.png": [
-      3486,
-      "397a626307faefdd775cc1c96f53fd4e1338037a738712692dde6ee429f264f3"
+      5700,
+      "c0a681893e6b500b2877012de10cdbdb8f2914620bffe6b8e189c473e5de618b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_stripes_mask.png": [
-      5865,
-      "fe88f5a0a63daf2b7b67a331398e19f0ce0e20433196b865934de191e841b99e"
+      11836,
+      "fea0a22b20c942babf78fe21871dcad94b318b7b85bc7a2c04ad8a2a18a6d0d7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_11_0_stripes_mask2.png": [
-      3676,
-      "428ed7cb3f13f84f79e74b892da641ecea99b467a2075c320aa82dbf43621630"
+      8930,
+      "50d7445eccb2e8917939be2cd5763f104aa8b3ea5fa33b0fda6457e7a840e29b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0.png": [
-      71184,
-      "a2d607abbafd69b6cec7a2aee790d3cf9735504060c05d20a66903d599d839fa"
+      53208,
+      "d5c5535e17194e56b5944ea7f501b34b101da5d13279f9b8205e3cd3f7409a0d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_engine.png": [
       5701,
       "a2141cfce942443ac6caf430d4d8871d8fea9e38c9250f999a77b4700cbe043d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_light_mask.png": [
-      5784,
-      "8b06f78a753d3a55545a77c8e2f00b22994d62e91b45ae89eac12e6a7c537cbd"
+      15749,
+      "a1af8520c61b73e18bedb5969a32e427e7f38be2237bbb2fa46e8bfdd6e3f76a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_light_mask2.png": [
-      3883,
-      "08d5806b34a297ceedf2104496f984b5977ba4db41373a0e11839dc458ce5391"
+      11258,
+      "33c1a159be41d7f3084ea3e4d0e33c0670149be3a684dda8bde558f77f42bd32"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_mixed_mask.png": [
-      5824,
-      "744c00fcc7903db76d5a11b86c1feb68dfaea6319627597b9a556ba69598b90b"
+      15810,
+      "be6f0de2307a9cdc3c1ed31e66937203fe3bb7b5b1ad563ddf16a154e2a28f7d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_mixed_mask2.png": [
-      4100,
-      "8f229e06968fd826a9ea93a55ec08cd0c12899580c5e40ded0f303a44e0bf30e"
+      9276,
+      "726dbebb31b05a822a00e5da12fb0c6ad8e092e04d25b447ed055e72111f28dd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_outer_mask.png": [
-      6002,
-      "0907ce5ce463dbcb7aadaeb61aba110bcb3c87349d20ec0863b434503ceddf0e"
+      13228,
+      "a44ce3c2a7d9bdfd02b4bafc902b326286eafb426d965b50224c747cb9194cb0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_outer_mask2.png": [
-      3756,
-      "5a5942ac17eb83e9f4eac2e4dd4e2b061dbd6776f94a45980d1cf5c23d3edbd7"
+      6702,
+      "8452bfdf18ef872bb357c5a39cc920ec63bcf7195918b89df0dc2f70761da9a3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_stripes_mask.png": [
-      6341,
-      "3128e83742e669b4d518beea3d108ed5f6232cd1a4362ceb5654f933fc186b18"
+      13972,
+      "edeb2fa36688fb0a5c0093a200c92bf90fdcfa40880eff38673b097006602d2b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_12_0_stripes_mask2.png": [
-      3513,
-      "da8c3804796396d55db60399ab79dffd41e9c4f48fc06f65e9ef1fea53fae6e5"
+      8095,
+      "cdb4ac9e6aea6c4246c5adf6aee3980a021e6b02db155704ef87d54b287bfc9e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0.png": [
-      75320,
-      "7d87b7d94c4ce9128c71200010ecffdc2403ee2f5686f55f15cb9e4e54bb1198"
+      58173,
+      "a634133d449f1cec9e00b59b991d3ddb7f3eaed6b73609279d5019695e910073"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_engine.png": [
       6389,
       "52066ae633575b504a4f2f6a5cc8a900757095f59c8f51dc76293f6bc39dde58"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_light_mask.png": [
-      6603,
-      "b022c3086870eda64b71896b04c1a94987268d923d33dfd5e5dad0c21b3413c7"
+      15852,
+      "1989ce675c93cac49c7b834a021bafacc5d400606d6355390873cc079ebbda64"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_light_mask2.png": [
-      3781,
-      "9bec7f0ff31f8579d098c2f9c38fa727aabbde4af8fa59798c2490c6edfef1fe"
+      15208,
+      "4c411858250dfef7d4311344fd2c0c51e913e72f78e17e819231a5432ab14e5c"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_mixed_mask.png": [
-      6252,
-      "6451c8b6f31a7a837988791fc1623a92649e77caa92f889937b7f5c6f37ab9a8"
+      14066,
+      "c2c8d3bd444ebe64fd5b08d86f28e26502624977a79d0483bea7bd98e610e235"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_mixed_mask2.png": [
-      4235,
-      "f8a780e3f86cc0f0f5509678427a93e603f4b32c538270863e11eda0eeae3dec"
+      11466,
+      "d058f3db40b7cef2ec098535f21bed251c8d5e11031ce9359101f39d88e25547"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_outer_mask.png": [
-      6457,
-      "365f608bb21f0fc2aa9f9c2869a734e6947dcb75b35f6cb89a34c7d4f502affe"
+      11374,
+      "5a88c00ac3f3e174ba95e15749ed3781aadfdefb60ee8426a54fa2ceddd48169"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_outer_mask2.png": [
-      3920,
-      "ed4fcc87e65ecdaa26f27f36d2e2126d0d66fcf70e52d78ca72fbcc080b8e6e2"
+      10400,
+      "f811e8fb128dfc31faef28bd775b63677a3f9574e76934cb6c5bbc15664c5cc7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_stripes_mask.png": [
-      6366,
-      "5d92390a1e253a14805d3330e5c30a928918f2ccef855038c1ec54480c4bcc1f"
+      13419,
+      "33ebfd83d7f27c94904117c80c41984b430d3390975b6602b4e1ccbf28c6ed54"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_13_0_stripes_mask2.png": [
-      4101,
-      "1e86d657ae765616aff149558b33c3dd131ace4222b289d7a18965eb96c9efff"
+      10328,
+      "861b63b639b96bf9c3928e3583f9f57cb29f07a86cdb0537d174ab6a022a2da1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0.png": [
-      68004,
-      "ed652ae71cd006a432f2c250423c4a86083a7d3560d24fe740260f384a597588"
+      51882,
+      "727d165dd1cd1a497ec4ffcddf8d1b45406dd4263c737ced4682ce303d0d90c4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_engine.png": [
       7023,
       "07a94add4052168e8b882c4ac713cf3b13656e1d0db90dc2c198ff7b9ba07710"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_light_mask.png": [
-      5633,
-      "fe4140cf935b26913622ea4479ecd0ccf815650a949a9677cd778b652115531d"
+      12961,
+      "9afc24522c15e4d0f65f09144cc873200ae50aa384e805bb7da789027a2e49ea"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_light_mask2.png": [
-      4213,
-      "7485e0f09e1dffae3fb15595d486c0157bacfba64216e0f21cfce48829d11c12"
+      12108,
+      "c79c6a033efea30ec224b02cf17cf4cfe768fc3db1faa03a65e932c43793a996"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_mixed_mask.png": [
-      5906,
-      "7b3dbc36947ec79f71c5c7c0a068c3d0c5e6a7d20d92bcb9e5039d5266976eaa"
+      11126,
+      "e27647f5ecc43a55ecdaae77930d18d908d0bae4f0c558b28649274801842ad3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_mixed_mask2.png": [
-      4029,
-      "660f4f9d8d6c54a36b2234c2f5b5ddc99fe28f8638f269a857f9d59fcfa5d7ce"
+      9884,
+      "1d1ab9c1df55b368dd94e7357c8202a47aa29dfe1039c2a3d476602a747e0894"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_outer_mask.png": [
-      5725,
-      "12e7f196f31cd6ecdf91e0911221131e1806a55547a144aa613e4948a60595d3"
+      10614,
+      "8e2992dfca96d035161e3addf6696788b591bbed7bba0656bee4259f187e06ed"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_outer_mask2.png": [
-      3916,
-      "6233114ec3c4e7c26e315d592f6ce30f2349d168e64d67695e8bb7d3689c3bcb"
+      6461,
+      "ea442d9bcbc13ccdda44ac6e0882e8b74ecbebaaa23ca788f729e792a235cf73"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_stripes_mask.png": [
-      5950,
-      "2fb2f415268e05d94a00327fb9c8c946420c9492f30af66e9de2196923bd3867"
+      10536,
+      "4d50746859c33e1f930fa6f4cf5cf813b8cbafd6759477605a5e692d85fbd3a6"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_14_0_stripes_mask2.png": [
-      3879,
-      "d2eed432e30cfe083c02da027753eb6b571e5d61983ae372b1a76744ad89c3be"
+      8136,
+      "af8090ec65664111dfff72e37452f2a62f7501c45a8b80b1211056083ec8f5ca"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0.png": [
-      74421,
-      "8cad57355688f8cc7c9ba0bc5445cba0eebbd55f239ca9b6f7763835726b638c"
+      49026,
+      "76fc82ba133b31b8f83cbafafde77893e40562cb6611a8a1633c1037e078065b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_engine.png": [
       7542,
       "fa7394ebcdf42db82eedfd2fba698fcb2a7e30f4bc74a04ae0a3e53a58c9867c"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_light_mask.png": [
-      6214,
-      "8004b526dd357693ca12c0fb6efce6260b93b1fb420a3adcb597cf4ec26ded15"
+      14728,
+      "76f9486f5d4908190caa3f7dadbfc668dc2e365f62e5ba504ac0513fe67e945d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_light_mask2.png": [
-      3900,
-      "c18a0ed24dc45f1af6219acaea7e809061fbc139980d8bf78e6ff4e9aec5325c"
+      12726,
+      "536fe05549fdaeb022d6055537c30e00e233a950d4593c02b0a11d57ff299c08"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_mixed_mask.png": [
-      6267,
-      "fe58ba1495daa029c0e25c4d64d06d384ee96c7f1565b85a5ff5bc7a7cae0b1d"
+      14220,
+      "198514453df51a7d7f8f2864bc9be185c0bfb494fa8606aae84893d8625c79db"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_mixed_mask2.png": [
-      3934,
-      "335491022545bbfa3c683d9b7f4aaef45cd55f2b65f841af0b58f819a43536e7"
+      9216,
+      "5538e2ce45f3221a20382e192de4b2ad255d8b825f52e41a764c519ddb958ded"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_outer_mask.png": [
-      6310,
-      "98de0776aafb6dec4edfc8fd384ffef097cfc859874d6ceb3d4525e20e7d4cbe"
+      12712,
+      "5852b9a27fa7a933f41d93f711e7d19ac04b33eceb839eab86c53a6f3bb4cef9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_outer_mask2.png": [
-      3740,
-      "54e900b077606aefb7fcc486223077542aab8a742e6f14a2ee0667fdef0ee3ae"
+      6097,
+      "e9e83d500a61da4239c1ff78bed8b2d327898eb2b696642bc8823541bd90f230"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_stripes_mask.png": [
-      6309,
-      "f8bffbcccf49dc577eea5537e8274d1f1ea9b6e1fcbd6c0080bf87bdb440702e"
+      12007,
+      "98ccea00a55824332fc111c2695f439b989733ce748263e47f574184b01574ca"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_15_0_stripes_mask2.png": [
-      3837,
-      "27a4727ce881d8ee1822b65f8473d2e0c0e7629f4ca1ff35d4a16bb357021a6f"
+      9338,
+      "dd9fd9167af238301f9bb1fbe46f99983557103f9b126fd3d619972eac23aaf5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0.png": [
-      92734,
-      "44481dd175a1daaf5e816029887abb4db522fd4dcf160a885f64a53bedcbc037"
+      82009,
+      "8fb5a8a4555edc27f38f0161df020069f0ccecbd3fa10e1e8c3ffda08be2af26"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_engine.png": [
       4431,
       "e0e7ec2f671227b1bb6dfa45a986568a961d0323c045b35f4847410bde72d025"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_light_mask.png": [
-      7233,
-      "1d87232bb0c3e13aeff91f3b43fba1f69bf8354411ae735b1d55e5e5803df3d4"
+      21248,
+      "2e805795c5244ad19d00a9c1b814864141a98a0214245df1e073eb3644f59c43"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_light_mask2.png": [
-      4712,
-      "348cf644ded2e6836dd46e97f97b718cc18c00c98b0239a6bfd308d676216d41"
+      19145,
+      "0b2f28512101455307bf79b1411bd7178903e2e29686d31b310af6a492877e4a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_mixed_mask.png": [
-      7541,
-      "566713d0704ad5f168e3f3743719b9df42bafe85dce62636e99363e52bc6b7ea"
+      19647,
+      "c805b8f8dd39e6ed82295efed312ec7fd37cb84f00990e411aad25219d53ebc6"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_mixed_mask2.png": [
-      4365,
-      "97dc6e9dbe09c1bceee08b4dde0988f7b0409d4c6927f28683f08b8a471ab1e8"
+      14369,
+      "2b6c05abd6736b38252c5cb956200b6765b4d55512aa3d6a8c819327a10069b1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_outer_mask.png": [
-      8121,
-      "410d63b82847a5d3d02b3f39e44a6e67cda40240ae19524d90906e956792f123"
+      18379,
+      "47f087c514d293280beaa4175fde3d40da07369621179d6b28d2d563d3ec23b8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_outer_mask2.png": [
-      3737,
-      "352a33d92d203d9388467b5a296dd0ef2c808b57b420643cb6a5eb2ed44a9ce5"
+      8435,
+      "4feb9b87b26e78fd4e80f5047775534559113891e5e71688132a431824b756bc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_stripes_mask.png": [
-      6972,
-      "dd825851fdecc621d18fc185b612ca35e45100c386d877db5e6f3d8b05364654"
+      17830,
+      "16705dace6db9158dc0be33316f5ca054dfc92f52e3727814e7185077c7ddc46"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_16_0_stripes_mask2.png": [
-      5180,
-      "8e6ce966a08df102068209f77cd58e699e53168dc559020a7fb1f3926794ec41"
+      12267,
+      "6feb6d8d7dc9c640d7ba050cef3faccb9a4a07625d7c5a840aee88bbc053f866"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0.png": [
-      105485,
-      "f171edb69fc527a181e983e649b2d3878e55fe077e1037c58fdf26944768642b"
+      84871,
+      "df0e57873d188c93bf36979885972ab2d5c15fbea2b40016ac20329ecb21da2e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_engine.png": [
       7532,
       "ef930c5694ae243033b25e011b7c9c8b41524a9b36cc487a5664792b3a60aaa7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_light_mask.png": [
-      14602,
-      "0fb74fe968444ff474ad2eba031b20d95de162ac3a2ecf023458da2c1dd2ebd0"
+      21123,
+      "d57d1d8642ab6b7cc541236c3df5e0091adf6463d0b868c02d71a32dfb768339"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_light_mask2.png": [
-      8587,
-      "a073359209357e6231f53835d0b6fda2f5edcceb7ef2b8215eba00c6b40dc9d4"
+      18187,
+      "f2b1b572709e0097ecccc7b52774d58dcc3a3abe068091af5c039f0eb5abe893"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_mixed_mask.png": [
-      15273,
-      "a33c7110bcc50274658fd480c32629884025c2d3a932218cb0f0469ec2c13fa0"
+      18712,
+      "16441e7c4a38f71cca89160540b5c7d113890ef2a683d3c17968ee0bf8f189d8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_mixed_mask2.png": [
-      7593,
-      "a34d8a69ccb0d27e97ccdb648af5ec7776fa88b2ebbc05263becc8a67254d2ae"
+      15529,
+      "5225c95e85990af868c6e3a56e549e02d8a36d2ed642cc7eedb05498df950d33"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_outer_mask.png": [
-      14684,
-      "74d75c2139fd6a031eb21396f9589fc01db07a8c994e20338a16fbd2118aea32"
+      20527,
+      "0dab045d4f92120b017e6b2459230714b07499fee4b4735572fb46410c1a29da"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_outer_mask2.png": [
-      7027,
-      "bb422c2ae4c61c281f178aef56b38358c98c3424c117f6fd1644f8560e3b91e2"
+      6530,
+      "669b354c932f8ad65ffdd9242134e55f195fe8e705dd465b9032aa19a1225cc8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_stripes_mask.png": [
-      14199,
-      "e4562ac2b239f497089308b40de46600c1c7b7625368bf476de7ec5bd2dd604c"
+      18452,
+      "f9595daac7e26ab26521c9052da8cc7048974927b2dd812d416950779d08f1d7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_17_0_stripes_mask2.png": [
-      7975,
-      "88f545f4d16f6a6b03fd2a96db90652907c07fa51cd4c6214803bf2852a8152d"
+      12456,
+      "18ff8269d8c37385c8ac99384e4d3d1ba6211139ddc72e18d0da742b66f5dde0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0.png": [
-      94595,
-      "e31bf10ffde76fc0bed8db627852aff95db6d550859e08effadb3e97ea822dcc"
+      81883,
+      "77f54a2b1dfc7f0959a55abd7726a2c31f303b9da9baefa5d3aa8d15050b8be4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_engine.png": [
       7179,
       "6838a7803ae7e3e1dbf43b7d9a1cdf83b78f91b362c3c23a222284646e8528be"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_light_mask.png": [
-      10384,
-      "4c343ec26698abd1454496a14e785a6b5de553fffd1fa9453be900f853edf79b"
+      17190,
+      "a846791165cafe730a8159d8e6bb3e84ab7492d01547c45d7362ff2532b9fb63"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_light_mask2.png": [
-      6455,
-      "3073300673e7307a6192f1d3bfc38ba7d37c350e0e06fd03406e667a534ee93b"
+      16500,
+      "ddc3ad3eccbeb3f4efda177efca44a8517ad24e05a4f692a379392f562e655db"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_mixed_mask.png": [
-      11834,
-      "ee08f80657493e1d9114425d84bc594c65e47ae9ade7f4969c4a0ff8104ebc4f"
+      16546,
+      "25ba9e9630dffdf56b4b5e6437d44ebeb506df5654acfc91a8c330a737278ff3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_mixed_mask2.png": [
-      4368,
-      "cf8a53abdccc4e2bab74ed5a6459e7363da440af796062053d5fd1b8b4db6a34"
+      13758,
+      "86a352f193fc55342b6f8cb78952849dbf06046d6f78dcab60eae482e5d870e3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_outer_mask.png": [
-      9754,
-      "2daea462afcb0027c58f5cdf0c4ee3ebb690597afd05af756e0e69b1b1736be3"
+      14599,
+      "f7e509f1269c62b8f8f49b919bf78a6269f08261eb6931f9deb89864a5277f0a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_outer_mask2.png": [
-      6734,
-      "1e421f3cdfad63ca02e2f0e5a48a1f0e8e20073babbd9f8857cc19d5c25f1eb0"
+      8120,
+      "11680e4d70c44edb65c8b30c26c29b74d7e76afdde7384a72e1a281f72ee8f5b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_stripes_mask.png": [
-      9880,
-      "4be5b3952986952585c5658869bc5ce03cb9e078b7bac92284536081782154b6"
+      13792,
+      "5fc3ec75b2ed9ed31384c773782254276be7c9811dda574cb16514b6413674ca"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_18_0_stripes_mask2.png": [
-      6694,
-      "df391d589ea1fc784217118faf1a0e244d5cd0ca30273a5c5825895b41baee45"
+      11880,
+      "16ff709339eca1ab73e9e0e22ee26654d36e330c71374defc295ae68b5a84454"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0.png": [
-      93544,
-      "551a38a640c6a72767cba9542cfba1e2a2eae9b142c9b090dffed6f2b1b3a443"
+      90298,
+      "db366cd1669d57cd293b5c3f9d052f83654f320299af9dcd50f018275ea00469"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_engine.png": [
       5567,
       "0f89a8a0f902f83dd4bded71b3b0db24e2241042a00c2f70e7b3fda84f1a7aca"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_light_mask.png": [
-      13004,
-      "de9547e775035ee4c646b281e23bddd513d78c3aa4f7d2b8ad69c3e80ed825e5"
+      22108,
+      "349ed3a3486f57267202bc578d070dc8e72f0d142051be497fd72f220db58e57"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_light_mask2.png": [
-      8152,
-      "9b5debb9a63be301b21127bea03bd29c9d3434e761fad24128634b71c96ccca7"
+      22042,
+      "343870a94f445cddf0583d524ed69d78db9142ff63bff61fc0ae10ec961ed8ae"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_mixed_mask.png": [
-      13678,
-      "74ffe8f6111b7b4ca7daa026254da629e082d6a04e0df7b675a0f7cae39936cc"
+      21521,
+      "2c68cc55b1445a29d1869b3b5ed67903b524dc25f9ee70b61756d97e5b181c96"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_mixed_mask2.png": [
-      7614,
-      "9e03f0d887ac0d630104a68a410960fd57ec53389ccb3143dbf3181547ba0412"
+      14700,
+      "dd6bff484df7aec477c992b0a090c26b7e973f7580ae039bced68227d0880960"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_outer_mask.png": [
-      13800,
-      "f96e68f3134544eab09880b4833f00d1cb6fc2c80ecb875815157b6abcc4a016"
+      21192,
+      "086328afa5e9cc4ec389f1cade97b0d7aa2dd1fb367116153bcebb97beb90539"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_outer_mask2.png": [
-      6283,
-      "b701d54f9265b5f6cd7101d2545485f265ca358a664bc03fedd62615efadd549"
+      8467,
+      "4124966b95cc7f7b2945bd1285288cbc322260030304af83ee7091163f37ec1b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_stripes_mask.png": [
-      13341,
-      "79689e24244c562d9caab1ae9f1beb7d7b029bb4b8043742392f5dbeeba9003d"
+      19276,
+      "6cddcd67c8b6cf2e9f8c34c233907f96954504061669e868b6c95cbf365985e1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_19_0_stripes_mask2.png": [
-      7499,
-      "3dc1821f0b3a388cff7e2a8ddea18ed264dcb3b7ca51e54374e47c88a2f268b8"
+      13982,
+      "f5e06d8cf33afeb33c1289e59dd81df51febe0050ffdf492ceb5129e8c782ec7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0.png": [
-      33184,
-      "12293f10d407f2ffc9d1391e46348a78ca99d08a5b6a56fb6a073f05ad8adeca"
+      23071,
+      "8be458e7062571457d75e14797d1d7a5091556885e207a3b6bc40a98db01be68"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_engine.png": [
       4932,
       "3a4d46e66d1325cbb865d66f49cb9f5bae7836273f056ebac306d1f1737bd639"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_light_mask.png": [
-      4318,
-      "749967eb66f892605a99940d9ed0200d2742c0cb3e8df1fc2383d816fdbb0d9b"
+      7300,
+      "d5bc4d02eb45f9a5291068964a8f5390be2d6625440c6c733b4cbca4ad2ec73b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_light_mask2.png": [
-      2947,
-      "2fc84046cec99329875bd081d1fcef02a80b4f618f618a0c8f3aa40bb9cd65e1"
+      8787,
+      "515f4616f4373d1b5763885a9c963d7b0519a99dfadec3bab7cb3ad086d9d96d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_mixed_mask.png": [
-      4373,
-      "9192e2b458d8e9a50e806fb815a4c4b6a7ce3fb84de55c05981c8bde583ab009"
+      8184,
+      "2eac9c3365060764b389ffe766801f50b52d652eec8688d006e4b231b94f7db8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_mixed_mask2.png": [
-      2822,
-      "f522300dcbc230ca454f9806b1db66b38d92123181197028e97f8e6f8063dbe3"
+      6499,
+      "36c0667f38e60505e9c84596bba4574c11da39252528b554b4a48eddda83010e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_outer_mask.png": [
-      3954,
-      "dae77161b8830c869399310cce03d1102a20b20fb3a47490ce2421d8ab4b944f"
+      6805,
+      "9541c5a8c907735d706724e1d1c06618d4dff36edb2621cde02badcb34bfe207"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_outer_mask2.png": [
-      2996,
-      "4bcf2144e1bd32a635680c96f11b3de7d908a8c8672b57bcfb723b5334c07a42"
+      5317,
+      "095c1e8e68c5720342a1de9c5f462be60d259ab8427cec14dbc35fb635a07968"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_stripes_mask.png": [
-      4398,
-      "fdab6bf818f81b1ae962a7b2d0a818de16a43c485c7970144379d3bb6ed87b2a"
+      7065,
+      "b7cae8e5e97ef604b7f77864e314266b948299985190f0212c14b97abb2557e6"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_1_0_stripes_mask2.png": [
-      2628,
-      "8049ad274497a83312943b4c36a33d1181a8216e99db59b7dcfdc8a467abd53d"
+      6263,
+      "3d2ea64d3c846ecd79a43e06f9ba5abf9dfc59d9df08ac8439f217b257995069"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0.png": [
-      94226,
-      "f7d6f03dc835bf76fa302fbb53d7d40dbc596c78967f9174ebb7fd52a8ddb0e3"
+      79786,
+      "f4df0ac6b73e984b0b55b6203d2e028313a4c5494aefd34ac10613371fa2be60"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_engine.png": [
       6316,
       "48dd3636ab4ad8299deed98b19115498f91a374440ce96d902a46f71a9742c15"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_light_mask.png": [
-      11997,
-      "3e578d5bd4be4e7aaab45be4af56678e2372f15b41ff34ef54b62f562c92651b"
+      18974,
+      "2b6b84de4b7cfbc597000c3f2160e940be541e1b525d1f020034b7fa2ab71c62"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_light_mask2.png": [
-      6132,
-      "a352e9036b2862452705e30604e0f5e4ee67c4c7dc18381d3f54a82b56e630d0"
+      19319,
+      "0f6abf1d6b8826684590d1152108eedab720bb19c5394d8c853f07c44b64b062"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_mixed_mask.png": [
-      12849,
-      "ac3f7ee9c3e479ae928669826cfec5b77c693916277a24b75570eea84dd6af1e"
+      18076,
+      "ac7fbb1be5057a6b576740d6e2d922eea4a35b3bb66703fa4492e798e73e5632"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_mixed_mask2.png": [
-      5105,
-      "a06b82ba0225a100e14b5ad5f01c0e5f489e979311fbbc89366a5d90f52aadd2"
+      14221,
+      "6dffd5cc4f5a21573150c5f6b1275026c9822bfaaacd7223bc2bd3898604e576"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_outer_mask.png": [
-      11847,
-      "cc82219e65f4862450f2f9ee88213fede27cccd59bfc0d4cef3dfe0ffb367994"
+      17554,
+      "56dc251a7971801f5799247cdf359137fd31f6074180fda8486118a21587d20a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_outer_mask2.png": [
-      5721,
-      "55af3d4d29ed6511663501d2d8feb794e45d39bdabe40fc1581f9baa5845f5bf"
+      8614,
+      "7e9ff052b57721052e724d1adc3a0d4778c62eda31def115e6c1cf0c6ddf377a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_stripes_mask.png": [
-      11568,
-      "0e3261eb923c53fcb2b91941d1ccc21379d7934e4571433403321fc514c1db98"
+      16409,
+      "7d4af000c2ebc1699f357ec6d4da3dfb4a2ddbfd7ad3cc49d2c968be94f8cb91"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_20_0_stripes_mask2.png": [
-      5831,
-      "d8fc81f0c5ef1418a3b3675d288744f4930d089b19f0afeb6dc0eb1ee936bf42"
+      12657,
+      "edd9b16e614bd2a2275b49ca8452f6bb05cdbd4ab8f228e812f629564c5f15d4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0.png": [
-      107475,
-      "63b6fbee780eb1a1c1d008d4eea5cabf6a179cfa8bd202888c74eb324580aeb9"
+      73219,
+      "145be59b5ec3624f4b2817945d111ee8dd0e10b899268e148d7214cbafcc0dc7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_engine.png": [
       5840,
       "ccda1f414f422e2f737aeaa8d37049457bedd33adbc015eaaa4501cde76455c5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_light_mask.png": [
-      15880,
-      "b58cee741667940c0419f8dfb6ba560cef28bf60fde1509cacb9a267e1b99dcb"
+      15773,
+      "8fad0267fbd125f0c1038835fbe9754444c0e24e9a86dc92e6bedb1144f36c03"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_light_mask2.png": [
-      7040,
-      "f5fddae2b5a800b67145242251fb09735bfa9a553dacb71a5e23eed0f8403eee"
+      17421,
+      "6622771bbd84421e5ed739664209d4f704819458f0c75c4b039eb7e5efbe8de0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_mixed_mask.png": [
-      13530,
-      "00d60ff0d378b714dd779f27c26aa5c9edc20b02d05351f7b3e190edc8c781f4"
+      15636,
+      "1075a5cbac35f7c6b18387cbfbc58c068a1e64b34e2b7526bbd3c1191f7d7bdf"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_mixed_mask2.png": [
-      9753,
-      "2d665da57ac3f17e92f944464dc266bd039208cc60496085f824dfb960f1d034"
+      12760,
+      "ce97c9b21f50a1be40d458844fe12e07eae56c669d5a4afe1595674c5bc31123"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_outer_mask.png": [
-      15635,
-      "3779fa6b6b6c07a4cb1d380dce50d833d40f72a903a81379a5e4fb975a0f0239"
+      14242,
+      "d85287b155b39b425002b0affd52838c7369bd70e45eeaa5e3da911b92c621d1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_outer_mask2.png": [
-      6338,
-      "0a809bf5c95f3a9bfa95248c3acdae3e8243d458f67ee6bf98d4840bc71563b3"
+      8232,
+      "ee787721243d00a058427b3ac9e2e1fc882317cb0c52bff00132217c02169788"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_stripes_mask.png": [
-      14876,
-      "82c261863873c5ee543849a6e448c01a708b4acd0a3e1c8c802af08b7bc939db"
+      13105,
+      "c73c3f5d83296d04372bfebc42d6b08ff4a67dbff0b46d8c222309566006ad99"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_21_0_stripes_mask2.png": [
-      8026,
-      "ea40af7578003ef85ca5482bfb1dcdc859da2b7aab40d947f1838d672a39c1bc"
+      12384,
+      "33c5e8177c9ee87787f0f1249df7cb05033f1c0ed7b056232a0c0ae342a1b220"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0.png": [
-      96256,
-      "72a8c4aa9cb63b5d8b6e53cd8dfe8ab296d243e6623570f734dfaee645353229"
+      78656,
+      "743facea1b58e672c3da419ff386e06586f0d2395e037fd62f7bf373bb727625"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_engine.png": [
       7067,
       "65058b05d3b803dde8ff2354c02410aaf55c55f92d6df62991aac2a1936d8101"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_light_mask.png": [
-      15692,
-      "6b1ce1ade1457137dcef395739f8696d3fd647e2870a93f3a85b818c49201da6"
+      17738,
+      "aba677b43848ee61eb11ca29d05a797bc29960349bea9411d4c3216e0b561016"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_light_mask2.png": [
-      9155,
-      "3e6578bf45b72343552c282ffeb77cbb4eb1acafd01763072288f14870d3a68e"
+      18663,
+      "38d7a2e3673bacac76b2924bb87bf37d94825e253371f0c7effdbd10632b62ab"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_mixed_mask.png": [
-      15999,
-      "c157946cb1426d342dac7dc3ab5d35c4ab308b1fbd2c7aa325ae66375f5b5344"
+      16025,
+      "3d760c10715866cbe6bda302b57e0671e43ecbabfb027e66420b4df80cd23800"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_mixed_mask2.png": [
-      7904,
-      "c081cc4eb6d66583dd4a799b9f124926ec84fd9b43d67a91338f61afc3075364"
+      14243,
+      "0049d79f792acd238a93228489ffc26cbbfc63c21bcf0f4b0df346d03040b373"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_outer_mask.png": [
-      15215,
-      "4cbe0bd8a2659233ccc0259bbfb52652b50b55e7b2856467f7323970e7cdd6bc"
+      15230,
+      "b2001b26e6370469c0147a61cbaf155294ef9032fe8dc33e97a74979d5161c11"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_outer_mask2.png": [
-      8349,
-      "1612dfaee3669361ba615139d8d80ff5b3c5927ee009e8bea8d571c9b8136d42"
+      8447,
+      "a62d4010158a249926182964035ee029385dcf356d601bd7bfa10c4d26774aee"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_stripes_mask.png": [
-      14796,
-      "41e7f77e114d8c79f9099f1c92be52d91ac16cdd0f84af389b65e311775816d1"
+      14978,
+      "91e50ccca236c9d10ec0ced3adee5826a8edd92d75ee1536d82c0027a38bd4ac"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_22_0_stripes_mask2.png": [
-      9550,
-      "b1512467451e3f2c6b1649956fbe1f81fff79e93c5567b866d3701741cce856a"
+      11633,
+      "08f800049af9817569cd3d6333448f96a2409a0f66872f57d352bfd5ad9a8c1d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0.png": [
-      104882,
-      "d55f8134a4afbc15cb176502e92d966a0f6f9a6835e2b11d27698feddaf4efec"
+      82963,
+      "c2c3db643e15f5b8e499661527f63cae58d0efa5eab06c51fab6a61453bb6718"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_engine.png": [
       5391,
       "6b461d3c8b1ce2584728d778f8ea5c6a185114f651e450be3ed7674a7c40fdd9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_light_mask.png": [
-      17316,
-      "497d7444493e8f15c203d4d473e85230ee79203d8b3ce98c26865f0598f62374"
+      19211,
+      "3a536f8229f8105aa3be0a88984d159da0ba3c5657e9c7d87ff75b962bfa612c"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_light_mask2.png": [
-      8102,
-      "27778b4f6df9ce09593ed3bb2820511ebc1b968232d46de9b194468eb79952c5"
+      19909,
+      "a6f1cdb95747af802fb4de3b2a1ec7378716aa5f7a8deafbd3efeab1b4fca1e1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_mixed_mask.png": [
-      15823,
-      "d51c5bebd122cb45fc16615602bb18727c367b9cb28f9edbfd3e227478c0d1c1"
+      18466,
+      "00f5f35d8c5d12f87ad55d061b4695b457aa0dae9152b36dce2bbf584e569fa5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_mixed_mask2.png": [
-      10015,
-      "363bb0fd06923492aa62f5f7d8610488c6bdf27d03f4fe18857b653aa902e642"
+      14980,
+      "b91844eecac64aab3f48f27e37d17dcf74d5739ac147768680da0feba3a8f2f8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_outer_mask.png": [
-      16510,
-      "6fa6d4b45151f2916fa855b718c22900a57f464c7c8d50d655756bc6f0a17062"
+      17969,
+      "77fae585109c021851d32047b11b63a32857efd1dbffc13b250d56030c67795e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_outer_mask2.png": [
-      8668,
-      "ca6802495a8befd513bfab327124353da62a83680a41b692641ec3c595bb9d79"
+      7712,
+      "c98c5442f12cbe9dda5eb01a7a0a2079124dd11ef3c9a70ea264d67337b32205"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_stripes_mask.png": [
-      17561,
-      "86d6ca529b86b98c66176ffa87211070bb144aefcf1d423abe09aa1b3129233c"
+      15035,
+      "d3b26f0e2b4334dcf8b6829ec77b809f8d2006607bb0aedf3f7f8640182bd87d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_23_0_stripes_mask2.png": [
-      7805,
-      "24b25f085e23c0ab892706d007380d03c9ae747201b89cd62e11d6979d4ed8c1"
+      14133,
+      "5b76bd29ae24352c360dd29db7b1cea1a3e99eaa8e46849cfa56b1408e83cd50"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0.png": [
-      164832,
-      "1efd9abd490afe76f79b22c332b9f82aff8c6be8d99b82c29c5f67986f810b39"
+      170009,
+      "ec35695f73934920d6757b1874371ee6870233777761d133f7bd1f148d880d94"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_engine.png": [
       9613,
       "45ad56b6beb9794e12351ecb8835c6030be33fbd97f5418322da0e32928189f9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_light_mask.png": [
-      22656,
-      "e541ba3ccc61141f69d9f69830f7fd1f1bf3939b1a6ec3a347c6d733640b2713"
+      30020,
+      "86221aa7e40e1b95b5372c9397fbd97073a93f5fb2cd4aba4c7b18fb4e1084e1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_light_mask2.png": [
-      13847,
-      "959dc84b6d50e5d1bc1f52d89ab9135ddd8bcc8a5799bf5c0bc8215c9d3f9e91"
+      29761,
+      "7de394f24c7e0a0047dac378505210bc5a2e67fbde1907d5b43b9a0f87b6caa5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_mixed_mask.png": [
-      24686,
-      "f8610b111169d02d49ef38262a8d8535de10eb9470205cca70b38514f53661ca"
+      28013,
+      "f8264a843f3d5b4bfa3823e485b1978d94dc9e56b2bad53bb07c3239aaecb9c7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_mixed_mask2.png": [
-      10737,
-      "5c2be7a4c23b85954473683230a096bc330af25593cbb44d28a59f9c85c1721c"
+      21939,
+      "c74641d0d01c60b30ac33a6c8d676bc93e0c8fd1a2ee5df0bbf99ce7ab35ee7a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_outer_mask.png": [
-      22741,
-      "0fe1557c74fce2debda0a0877e2d4d270f2a08676feb78307830aef41ad347bc"
+      28464,
+      "f1dbc4a1a29ba6a4694d52debe7a1bc7abd7add8c2607142b6dde416b7c2fe3f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_outer_mask2.png": [
-      11107,
-      "d861ce9586823c7b85c8890b59810d18fc79a6902011a524bdacead0f4658ba9"
+      11737,
+      "ac9156c7498e22688ec512ced1198a9d3f0ed95520b0d602c578cd3fe6a82549"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_stripes_mask.png": [
-      22318,
-      "7a8a1a0e7b0dd5d2146f2cf562fa6bc05aaf774aec7eaa83f4a7a27fda099cd9"
+      24270,
+      "60e4dc0a8311c07d6d26c0f6faf408ee09fe0bfb6665b04eeea1c88222296a83"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_24_0_stripes_mask2.png": [
-      12799,
-      "034295f789db42f8617131aa601e182c175caa5dc32230069ca6f0e66fe3f092"
+      21204,
+      "c780d9a811a411b335a5a579b98b13b2c299d3f29d371838b1cf625d12dab57d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0.png": [
-      151470,
-      "27ee18e0f0274a8c795dfc959237e3788a31916d8927cbadf02635206cf9614e"
+      158410,
+      "e10cafb22336a969fc1558f2f24b2b9ef89a7c60df10202f9d246e9ce5776734"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_engine.png": [
       7900,
       "7bd2475b9be86a139c399e09ed491b979a24bd7433aacd91f121fb749c307847"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_light_mask.png": [
-      26648,
-      "86762dfe28d0441d2793ffbc917cce767ff13ed58cc00364d9a82a5d802c52f6"
+      28900,
+      "834a40e9b65589912b9105014a3b2f04d36c3505392ebbc8f60e1810cdc49638"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_light_mask2.png": [
-      12602,
-      "58042b1900a30c7eb06a9e6c66b60a7a538cdcf6730f15050027472c9f7aef1e"
+      27788,
+      "98800de9f9bf2166c648417682a04203b18207add4b2156ca1ad3bde2c72ff4b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_mixed_mask.png": [
-      26176,
-      "1842427bdb56cda4d43c10ea96f195502aff1cf1eb9815789b478263a645d318"
+      27216,
+      "6e5c7b21590914dcd14f2ed92b702fe9bfa16f2e30bf0ad007e7722e107fedcd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_mixed_mask2.png": [
-      12822,
-      "e4d5636ae1749de0912d3b330ac86c484563c3cc10063a276cf5b25a4858444f"
+      22176,
+      "9bba811684f275cd6e77dcdd6eba4084c34f327fe14f7bc9b2128b0ab00e4c4e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_outer_mask.png": [
-      25778,
-      "1b4126e2eb8aca20664e0f2883908ce5330aa7260e15718d32f8c76caf390c2d"
+      25611,
+      "3c4d0531a8f94e6ffc267f8fad48557ba266b53279191aec9f98beeba25d9c43"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_outer_mask2.png": [
-      10732,
-      "e34b6dcee8f9e25a16f55e665d9a100a1c6f2f53ac69220fb42019735cca3aaf"
+      13771,
+      "79d1de4534702e494aca73dc571616ad2c62876dd3b848a85a2e7e6af4963e6d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_stripes_mask.png": [
-      26099,
-      "320c465247caf99b4c79af00d38e3a887e2027d4f4ed02ce41c95082a6321c08"
+      24452,
+      "d6609c9769dddb8d9fd253d563b87be9640645762abc54cd43a5f2e4f96d58c5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_25_0_stripes_mask2.png": [
-      13073,
-      "0533c8da637c53ce24c8528e37a14ee623137e71147ba736d0bb4c4eb4334b4c"
+      19674,
+      "b38aaa81877ef0148e1375ddb8855c398a47e74764b630924c5e16809f17ee90"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0.png": [
-      145773,
-      "680bdc32d016aeb7930ba076f09c71b83015984bae7506cb5c7ba0d98d7a4d90"
+      142583,
+      "488d53c84942c3f66df0c1a59c427e0acc54d53cb80a99a775d52289d0b5b9ee"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_engine.png": [
       4992,
       "43f82ee0e500fcd7d28b102402b4d00a5aeeffb3e1a58e8164fdcd5c4b06d5a2"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_light_mask.png": [
-      26995,
-      "b3d206f0502f227d6e0c50080bcd17456d60633daf327f018e23e6a6fa1f866c"
+      26247,
+      "f352352a59dedcbeacc178f72aa41acfcd8fd1b626f1ace55dda49798ab2f412"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_light_mask2.png": [
-      10924,
-      "791a0bc2e0afab28ca04b3a3217dd2fc24aa993385aca1b6058734c455bf08d1"
+      25052,
+      "ff0ed8c4697fab88a350c92a09688532ecd84f9497ae88ae210c3906d4bc6291"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_mixed_mask.png": [
-      25605,
-      "50fb6f2f26b2a07d86f76b98e94d0e135a272755ff08100708326a3092f24803"
+      24365,
+      "6f4e8da3136a387a2bc57b693cb8b915416165e8286bf98323e1a3e7adc3f792"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_mixed_mask2.png": [
-      12831,
-      "aafe9bbe4496d3efb74ef20887bbb13b0c806e205e850df4b7ecfd7b6baa9144"
+      19312,
+      "f534805494596e75b230533ad2f16402ea48536e5ce3276789ac09ed71db8686"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_outer_mask.png": [
-      24598,
-      "889a1c2d386fb1233d59ab36368ed9d01a06e33f8c0ce455d8b022eaf5f6f840"
+      22218,
+      "577a2cdd230e042880bbba1c7744e53a701edea955cc1ed7d892aed041dceac7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_outer_mask2.png": [
-      12417,
-      "e041b1051a7e661642086b44a732fa43d39beae7f5036f6ef459425771eb9464"
+      11564,
+      "78c65a2a547bea4729547a8198a548a2cce4a1a9ebf74182327979004181c99f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_stripes_mask.png": [
-      25686,
-      "d970e60596739d828ee49fd8d298b8538b7525b353cb20aba4e9786fa560aef9"
+      22173,
+      "fa667c9d342aeedfde8c895fb4e88261c1d184193d12634961b1a7da6ae92c5a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_26_0_stripes_mask2.png": [
-      11184,
-      "80085b9cce8ffe28e5ec2e2f7b06d6fb42c447d85ad6e963273541aa941a128e"
+      16229,
+      "1f7c892270298bcb3f32e3892e1213591575809618e7fc360359f03d80b48ce5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0.png": [
-      159613,
-      "1640ea21b2070f814c7a2e5cbb87598eef8b6ff443ef4acb9466683625f61a74"
+      170314,
+      "02341d71c92f6151564e2029081761e010a4a38cbdb88a7472413a865bfb2065"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_engine.png": [
       11244,
       "ac441851d4ceddc54f096d7522998c152e18cfb63e672bec0ed2cd65cd9a00f4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_light_mask.png": [
-      22853,
-      "499bad5da78739d96bc7490fb1015a34efd0ade9ecc0ce36a37ff92972559905"
+      31362,
+      "24e004b90ce29fcd7f79d53af2ea04663261d8efdae0084657912d7de2c7fb21"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_light_mask2.png": [
-      11141,
-      "b06838e059e1000478f3e040aa2895b2b48a880284549b59cc931ddb4dd79dac"
+      34841,
+      "ca371da01acee5bc5fbb38392b8caaa1d211b23217ad7767789931f8fca689d2"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_mixed_mask.png": [
-      23285,
-      "c699175c61eb95f30be8bdac7df9cc2d8650da4a69b118be96c6b36f6158389b"
+      28471,
+      "50fd82182fecb1d69be7bb9b623c79c11f86fb3213b0d3db9c039e45aa3b93de"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_mixed_mask2.png": [
-      10550,
-      "33162d39276519fbd4c4a64d38f7e31594f727132e4333c6bfc9e67b9ae16b51"
+      25470,
+      "26d61864234b371976f8a39b6f9143b2f6f68b2c820b9491baa7f5ec83c9e7dc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_outer_mask.png": [
-      21711,
-      "cf1922de7990b01146c8d7906478e5442a64c66fffd604507dc39e69acf136aa"
+      25904,
+      "9c8b32f228b2c2000e81ca262cbdcd5cca2af53dbc092723f553f8ce3c9769f3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_outer_mask2.png": [
-      11734,
-      "3452c2a46aba795924926232718d7ee67779c6b677867bb3438cd13f2773f42c"
+      18583,
+      "6801045dffa509ff89729db8cbc90eb40896f901d79264ae4b7bd717e747b7ea"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_stripes_mask.png": [
-      22244,
-      "3e9d2f85138a59c8ed60f1273fcc8cd28a7da47070352c9726519ffb5ec485ce"
+      24936,
+      "ce32591a8aa809afff31ffd99e53b7f36435f8850d3e04099492605be10e1995"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_27_0_stripes_mask2.png": [
-      12114,
-      "fdd65080486ee6695a27e3b9dee17341de8d58b49834b7aeb93039119e5e58d6"
+      25788,
+      "88d1194bab40d9287b72b97919b55230c34e0185ce609f47dd96e6245a4aa3c6"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0.png": [
-      147405,
-      "2d631b297c6871cff211007cf25d97d5915c2e80192b9f618b5094aa206dbd47"
+      136498,
+      "84af8fd0535d787d23c232bb1e5502f613bf27380bde1dcddb1cd5bc374afbb5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_engine.png": [
       5734,
       "af84beb63a2779e49458237314981c2ed22ccfc867d1b6fda1d71cde3d5ca2e5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_light_mask.png": [
-      25938,
-      "e8073722b26ce14a36d37c092e104f465ed4ceb495c978ccc23338d293c31b84"
+      30163,
+      "3e33e31eeb4cae3c4ac2dfa75ec42aa624215d74d7fdb059f0922dd850611a1b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_light_mask2.png": [
-      15808,
-      "8613d7e9ca7f51371e8b0e47b92f9cba83b3d31d686ef2ecafa661f91d00aa55"
+      23576,
+      "33a2a4857f42b00f8504a1242cb6fdcbd9cd52b96a7c23636096278ecd5a6921"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_mixed_mask.png": [
-      26101,
-      "0a51042e288154d795fd80048b014a7c5f8b647da55a26a8185736c46103e516"
+      28173,
+      "08faa846968cca5a7a14d04964eb86831e1d65f9ffdf49c5758c312d351b18b1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_mixed_mask2.png": [
-      14663,
-      "6ccccca235c47cea03f99f9ca6df7cd72cce714e1c989a9218def6c5032ab649"
+      18834,
+      "16b758e26f11b9a5b24929a43115b36d1187fa3235de5b7f07d0f357a64bb4d5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_outer_mask.png": [
-      26534,
-      "10c09bcc5c97aa4658b746449ba423cb9bbbc13db74cf6a6567fb28c0a045eb2"
+      26357,
+      "8ab580e400a83a0a1910469041a47f2faddd54a3a6fb34cf71ac7404df96981f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_outer_mask2.png": [
-      11545,
-      "0d9c038542febf3818a3d1d90ca964574b09940ef32e259288442d5843f783ec"
+      11965,
+      "127afc99402a19e2223fe98edac0875d696a9ac8a1543b2a774f51bd701bfa1a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_stripes_mask.png": [
-      25887,
-      "7bb506921997b17cd1de2049c78e773c5bcfce65ed1fd4971cb48223abdd721f"
+      26784,
+      "42084e67b2f9c7561a1d84732c3e0fc2847c4db0921f68ec9a321e7374d1fe24"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_28_0_stripes_mask2.png": [
-      13333,
-      "85df77a3e7bb0ae320e3ee9f044fd9b29c97e83547996d3f27d6d8b83d2dfee6"
+      15866,
+      "1a64add3908593ff1cc8a27ca0bd8e2796839b4c0148a06c518dc2a49c1089dc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0.png": [
-      144677,
-      "a7fc9e50e3cf1190ccb79ab7a63dd2d34cb315a1dbc8351683aff1cf88662957"
+      157515,
+      "22ff444606c09068b97aa365fdd7c5c4385d6835ddaae64faa754b3b3fe822ff"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_engine.png": [
       7956,
       "9d2c92d61854a3f466b09333eb8753391c89b5a5e45f989bf8e47a908d192aaa"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_light_mask.png": [
-      23677,
-      "da3ca49978db3acf3c155c9498d486d53a1728281fd8e6ce03d776e5e7ba19e4"
+      26352,
+      "2e6c7045440129459129d989b08964ec1d7047c05e5231f3415d2471ae91e2ef"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_light_mask2.png": [
-      13725,
-      "462dc9eaf643881e69c34ecdc8b51be1a21289af8188952a8ae1455e62dad225"
+      26979,
+      "25a64a4afda337c9c0473af26cd8355011a4be029e0c955c71a29487a851bf58"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_mixed_mask.png": [
-      24008,
-      "683b9c094cde912df27ead7c1b03f6cbaae138f615fc31c3eaf02b97a10b4a07"
+      23109,
+      "c48360456fa74a5c69dd670b355c374d56f769f03c60c2b4b60b3212368cd393"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_mixed_mask2.png": [
-      12897,
-      "68b9fb46d8cb52a6a70f665305b03eb7ab932551aa103e32d6ea7f4602736ffa"
+      20757,
+      "66ef18e453ee2f316a679fe926e6dd3814b750a95926edffcc7bd9209e570659"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_outer_mask.png": [
-      24040,
-      "4eceddd97b9a4b91c1c591ca52a124f16a8c6779035dd78e9b869f7df4eea2ef"
+      20623,
+      "c7ff6a8729da779e9cc5f445db2b56e35b9cdeef743617e7396271961ac233b0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_outer_mask2.png": [
-      10916,
-      "8a36a09895d5df524390d1da344466cf6c23f12527f584015ce5ae5a17117af4"
+      12970,
+      "d2f0f7c62952e138defb8db189bf64b3c50451416481d6fa1ddca1b4484f4382"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_stripes_mask.png": [
-      24630,
-      "32a0a273a47de4edb2d157124aa9a4c54205360162c9686350a4010af2aea3f6"
+      20542,
+      "a680248d72072c71f4def9826fe56f168cde150b10f5c8310f4e401eab5f5f76"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_29_0_stripes_mask2.png": [
-      11685,
-      "bdec9e163e5ba772819df1e04dfb4c6fb8d4e6e378d0f59e5e82ea1578586ce8"
+      17712,
+      "a1c0cb818c5b426d82a630e136c310d3045823b0e95e5033fd6a2a4e1c01384d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0.png": [
-      27671,
-      "2bb8f65b8907c4be03ebceac38caca124b5c5b838fa70266f22aa302527345f9"
+      26982,
+      "98a9de0005d3ea8e80533bf37e6ff0f69e5963503db158cb7bbc6c1f16168499"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_engine.png": [
       5315,
       "523d0680492e190adfe4b24891e0ce183f7d8d3ce88772aa6bbc0d969864906d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_light_mask.png": [
-      4023,
-      "21f62bde90e67c98288430f00b08fa29ffabe0f4766641885c849f3c07fff91d"
+      8716,
+      "6b068dc7b03d0227a181c10aefd63d5ab472e0de1668603947e4b03ba14e4f79"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_light_mask2.png": [
-      2753,
-      "4b4228a064e3876645ba5b83dc068eccd58ae0c3d82d52fde4ca126aea820f68"
+      9053,
+      "f84c04e415b38acff2c08a36c5ade36ff7208991d9100b399d5301c39cbddd35"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_mixed_mask.png": [
-      3967,
-      "8f66f7e1e4f94226115812b42d92e460113e100c2e23442b6357c2bbb44788e8"
+      8941,
+      "b489703434b705371956392e47e7c9d08fc15150e67765d120c9a3a2abe12248"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_mixed_mask2.png": [
-      2717,
-      "21a811616f8171397c6be757557e7a3185e28a06acd72ad6bfa59a682f8bea0c"
+      7270,
+      "87e9c97529ccbde60ce4e469e7b9edd88f9fcfd8e3052e8bdfb0f2abeb50eeb0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_outer_mask.png": [
-      3574,
-      "5d53133e3fa6b91301b77930cdaa95a0efe3f118cf51be743fe36f0d8d104cbc"
+      7941,
+      "2056581547ce86d3b4e5597fe1da5c5c00e7e4c349c1a97fab1b859ef966142f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_outer_mask2.png": [
-      3074,
-      "6acb3b49bd6ac9a8d6bc23d98ff269441c307a1df15fbea114ec9534e90f1522"
+      5375,
+      "4a6e7dbdb6c4e4c4306e8997540365bf9b1114fad8782a7108af7b0ae3bfe53d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_stripes_mask.png": [
-      3416,
-      "5e72f5fdf08a7d853d29be65655cd3bfc8e1e9b1d18f839cb3298e4cb8083b96"
+      8434,
+      "ed5408817cc2be1b8e7443ee24d5414ce5ea7c89707beda853e3e8f569775f34"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_2_0_stripes_mask2.png": [
-      3265,
-      "8b03f6a18983909402ccd9d2a63694126f8df5ea26ef81993e284849bb23cd57"
+      6510,
+      "b5ab8c880f420aedbba645af7b6416c0c3b492d5f2b52d3db728ccf951761735"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0.png": [
-      173307,
-      "127bea31cb2723fcbd8912f7a90aab0d984dc426eecb1f9da1e75ff017af48c3"
+      142011,
+      "bef95e58ae50295f5283b3f7b0922b8f856e1fcb0acdfeb33bbf164d1a9801bc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_engine.png": [
       7915,
       "fbfde27b83ad779b7b23547d2881ad34a46da84738b3276054bd202833cf176a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_light_mask.png": [
-      29950,
-      "1fdb24186d237379144f017a9bc6f7ceba7c3f08ad3b08a99b37056699883ae7"
+      26802,
+      "b30b24ee9bd6b3fa9c267809b418e1a8975a7bd1910858ac4a63e8201f363ecc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_light_mask2.png": [
-      13146,
-      "9433498f6c49e1983a9d7068c9c0ef2b5acaee1fae9d5374f6d02f6f31002212"
+      26111,
+      "7cbd5af6dbf88606c9fe3c7f1faa5c5903ea7cd5111c49751c2dc8b6b6d92998"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_mixed_mask.png": [
-      28553,
-      "2f8e0bd3155267e4a6a2a449d31c25c8bf07478b1324e55c02b800b869ade267"
+      24816,
+      "5a51e24a76ebf8760e38e2744daae0f35060a3e2b9eecf9ffb52fcb82695a1fd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_mixed_mask2.png": [
-      15078,
-      "b73cc61911cc6e8bb35c65b7dbced28e874d0f837ee88dcbea51b65402c6481e"
+      20332,
+      "b76d4048d17f8c2b18a174876c5246034fdd53607442c4e0d29ccd031c5dddcb"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_outer_mask.png": [
-      28409,
-      "a20c8370721295cb191789a57fdd9c7b9e665cc975e3c7eeae71cabf757d7f89"
+      21518,
+      "210fd0f0483dd8b74a9ddd1814d261bf363da1402490a4e2c931379713812b41"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_outer_mask2.png": [
-      13216,
-      "a5716dd77894c29d893a3432af1c7f9ff010afa8169346756c1b01b260ed99ef"
+      13949,
+      "aa3b33a04db66179d200582522c99f5f0761b5e1e22f4f4bae6e7d54185e912a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_stripes_mask.png": [
-      27405,
-      "2e27ea97720b8605d3851e4009b20602d2d75c4802d58771f40920fa89c887f6"
+      23554,
+      "7c9d1fc7307ccf6770fce71a6f8b0e20e0b2bc3b891103f951699664ddf208e9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_30_0_stripes_mask2.png": [
-      15163,
-      "8265defc33e4cf94d501b881c970996102ca35c59d580d570d902a580fb8914f"
+      17005,
+      "fc3d16be1adab14ffbe26f5f7b17a63c1c13a694e4aca99bc351c02516720976"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0.png": [
-      165933,
-      "b21dd193e06e2914e7fdbdb5b29964fb7c24193284b553a695fc28f115a01601"
+      134319,
+      "bb20443a588f7d49ff6827e565a2b77e0135c9420de2c244963f8a0e0361ab06"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_engine.png": [
       5206,
       "1b54cfdaaa6a61adbf6b2eb998b51d9482526fe33eee7960bfc106818acf301d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_light_mask.png": [
-      29632,
-      "eb46b989325910f25dfe26f7e7536661ddb8d05e8cadddf2e291dda0ef5b4d7d"
+      24936,
+      "4de6f718af0a3afc48b49118136bdf4ac2b861ee6e49f939047c1d135c52ba39"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_light_mask2.png": [
-      13643,
-      "89791c146374e046f40f6fa4b25ccf75f4bc2dc5a55a7e5b490f9a01f81a29b0"
+      24433,
+      "7f35465fb4d41cbc6c25144ab4044fc9cf9a42500f99b712ab5485ea528efc63"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_mixed_mask.png": [
-      30760,
-      "ee6e50f2b15866577ff8209dd0a60f05b0bdd9f6b77b83981f3a5e1bfdcda1f3"
+      24529,
+      "90a2c2826bb83fa58f275be8ab0081a3dc9512335bbf7c343c7a129c3b4db9a8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_mixed_mask2.png": [
-      11936,
-      "f0cb12823ff3414658603085f730fa85c979853494bfe850588bc8fd232d4fa2"
+      19655,
+      "052ab21da0d7d125508ca29151f4f962ed489be68a1d08e392bc7c2bb4c7b5ee"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_outer_mask.png": [
-      27664,
-      "db5c1c34759fb30e61b03c073ea65fc673637f897b9e4279cda3cf3ba66c1c9a"
+      19119,
+      "324d6f8644bb6ca63e8f9be20d5a432a47b308824814556970d07a3429160646"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_outer_mask2.png": [
-      14712,
-      "32fd77ff84ba51322a0c1441cec52a333d6ddf7fd12515120e5b46d618431105"
+      15190,
+      "5508deada487525adb13bcf0f292c6bce874a824809c64e4cb9e2232a849a78a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_stripes_mask.png": [
-      28926,
-      "be59aae7179120f7c07d2eb1840b5d7eadb3b843756b12ea69131d2037c9093c"
+      21413,
+      "d226e459f3b360c9d6e1b768e12cda3d8ac087683242e32e5e2415535acf2e1d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_31_0_stripes_mask2.png": [
-      12959,
-      "36059831924960bf44c17632078e21f71cdc1efe8e246d0ccb571884e37690fa"
+      17327,
+      "36271ae7293ab3ee5fdc2fd9d64860550fc704d5c1f967847b9341972f155b11"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0.png": [
-      183105,
-      "65c49bc3987ac68b23a7b1da72e64e0051a21e4479bb66d723b162eb4248d2f5"
+      257554,
+      "92c5ec077d7cb604cd2e93b1261090c8e764ca986763309e4220301e16e98d53"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_engine.png": [
       5717,
       "2f0a9f8ccbcf48b95f1a9c938a81c37c321efa077884b29c6209066567e80385"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_light_mask.png": [
-      33117,
-      "f35c2ab95aeea1dd4428ea0c19de944557385693835db030a1661bf7eac8f56f"
+      43140,
+      "507dd3e23ffbed4969fb4b7c3d1095b494b0124149e14016e92cd4853e1823ab"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_light_mask2.png": [
-      19904,
-      "fa0f81c13eec3e216cd2ff02e74eb55c83c1f77cea34822280c33bbda64e2bf9"
+      43248,
+      "850e52b6cff50ea64bab8eb203e954859cf4a8f27beb79772d5ec2c67eb9e161"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_mixed_mask.png": [
-      35166,
-      "eb42cef148f536b77b7c973991f2e06976abf41323e4a8d863220d33f4ab69bb"
+      40434,
+      "7546d37b4c82d17fda2d32342dc8b36afa77fadd3493029347abf1286101663a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_mixed_mask2.png": [
-      16868,
-      "740d67bf454170394df8072fdcf8457fbb240f5394c83145f4a825539702c8a6"
+      31914,
+      "3b0cf1b39898ac8a61f7a140239c9f415041c4b9ec5d8ae9317c024db32ed0db"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_outer_mask.png": [
-      33472,
-      "8d3388155fbd896f7c98dedee1f8f4b178b13335eaa608d7b8751b8c38654879"
+      36433,
+      "e918ac16feb2e63f8a40d335c6ab19a7cc22060b69a5ff393a7b4f104b8a2fd4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_outer_mask2.png": [
-      16120,
-      "0f872832f05b48446ab756f5e5c784dfad8c9069806a63ba9b9d18a516e3d347"
+      20949,
+      "7b6a849935ed149e474ab85dfb690b713edcb874af649a76e2fd17df044179f5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_stripes_mask.png": [
-      34491,
-      "70eea56c848ccf4292ef60739232c272bb05dfbfe87232d62b240840e737f7ec"
+      35743,
+      "bd412ddf2287b3eea85c6858813d23fc7cbb8922d923db71221182ddb6a5494d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_32_0_stripes_mask2.png": [
-      16950,
-      "74ed792fc24bc956fbffbb3ac73bde407f70efc09fe934f5a21262ee7fbabced"
+      30319,
+      "24ff6605ae9dcf713330f9135829f2cdfa4e6220c9a27e7bc816d8bbf2870421"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0.png": [
-      184478,
-      "5dfdc9d225ee7c03e277fafd86289f60a04e934d5311febbc432fd406ddca778"
+      231069,
+      "f87285df98140371bc401f5a60fcf14e4aaf7175bdee68b0db2e631f14f505b9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_engine.png": [
       5225,
       "9bce0f58324d24690015c5a6376d3e2951aa432712d9c7e41ff683d3945b1bc3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_light_mask.png": [
-      33032,
-      "7ab9b1009075f7d591991d1ab36224ee10e2dcbd9f4e4a83858e853b611f2432"
+      37723,
+      "b2877bd42b3cb9aa53ea40464f2ad1d090e6030df8466a4d1cd0f6f1234d1cf8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_light_mask2.png": [
-      19727,
-      "2d687de149a404512659c38c7b003cf580e35c7d5ff4e32374c6dbd61bf16ad1"
+      42483,
+      "e37270e318a589fb9f817cc4ba9c278122f086fc185b2aa35a67d5080837cc78"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_mixed_mask.png": [
-      34716,
-      "021837c507578cb097feb164bda35f9975ad1d7a31744f47d4f9acb3f6fbf2a0"
+      33363,
+      "e4220a596d447e3c2a2f71437859899347c256b7ea7083024e015ec09cbe2a1d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_mixed_mask2.png": [
-      15911,
-      "497b78fb95ac22089ea1768b88c0b14801df1f8b862bb0bf0bcf0a9ce0aa4c4f"
+      29327,
+      "2b093bcb2112d14e943649a675b4d0d0c295e3ec8f041183cadccdd3684c43c4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_outer_mask.png": [
-      33160,
-      "b640a558efc6141b8faf70387bc9bdad8fb9c2d5d9d258ac6377524369eeee36"
+      29675,
+      "61b1d8aeff8153f596ce2d0ab7f18e029c6997923faa64c3e45dad25ef2e13f3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_outer_mask2.png": [
-      17008,
-      "e598d0648695007ea4ac0ff3c6f0cfa8d36020dc18491ad12b0266c0603f84da"
+      20831,
+      "403a17dcbc11227360eb63dd7461d38a2b76a699f100a6cfe4c5bdd026635f1a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_stripes_mask.png": [
-      34713,
-      "66d01b427f3998a259f4e0c12ccf84b1b0bcf3b152150f2b600603ebd7ffece3"
+      30351,
+      "0b81d07e773fa7d09a3703acbdb059c72bd15d846b635aa29f1c5aa0e216cae7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_33_0_stripes_mask2.png": [
-      16419,
-      "ef6693e188968c7f920b0dd4f72c5e021f86c2eb7b7dd9f7019329579b624f74"
+      27007,
+      "34472974de812e53c1d5cf29ac8a753234fb583436f2c2a6b1a742b96501a7ae"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0.png": [
-      187421,
-      "c946d008c278c817aab0240951e374a8910c1fd13ed249495ba5d9ed9a8e9f6b"
+      233438,
+      "4ca8f0ef4651555ba4e0f4e951056108d9f95b74afb533acba4f1970fb754202"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_engine.png": [
       7880,
       "b791fd24207945db0d6f7bf759d675c1ca2c6ccdf8316ba4532a60ff8eda2044"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_light_mask.png": [
-      36515,
-      "0ca17baf1becca9e4fa989a8ad7a0a4e6ace873fa9b134985b594f91103b9885"
+      39927,
+      "a6d5bb64b568968811f142ad99c01936b90f035605b3ab76ba11ea7e9536751d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_light_mask2.png": [
-      17726,
-      "03172f4b773cf69f20dc2f32c0b7df4f3dc6ae371d2915df5589a7a808ddd596"
+      44837,
+      "cd878c35eea3ca4ffd35a0464204a57e50c183ff3d91832297d312729854b6ad"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_mixed_mask.png": [
-      35503,
-      "b428e253574fda906ba613e502e1cf22bf014babfe598dfb79c606439720414a"
+      38748,
+      "264f5760262ab4b168b201038ab029b3aaf09269681d63a618c95a84c7d3317b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_mixed_mask2.png": [
-      18565,
-      "9bcd27b893b34ff31b382c5a3d0dc3437a15d4c924c68608bc9b0ab3bff9c0f3"
+      27526,
+      "9e9f864c8d6ca9a4bf2e2ccc8746c889812ed49507e2077ddfbad673ce765605"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_outer_mask.png": [
-      34570,
-      "493944b6c9e76a82f1237e81b7c31d4e5d00938a3aacac0ee48d494bb4146c15"
+      33344,
+      "df701f6ee55c8867c7fea827e51291bfe517ce07a90344f00a09a1dc94ede24e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_outer_mask2.png": [
-      16956,
-      "1f3395070067e0433d561d80d041312a55d7d8462de12250e0054dc44e48cd6c"
+      19511,
+      "6440eb45cbfe2f612364819b374fb663f4deaeb29fae638ebf30a89560ac94a1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_stripes_mask.png": [
-      34803,
-      "2be414c9be3b771439901c9e7a45525adeb6c11d3511742909eaaafb5716bedc"
+      35129,
+      "857ec4842b2971f032b61084616c8b4b61ff41b1eedc94869ee15a8c95784416"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_34_0_stripes_mask2.png": [
-      18683,
-      "01b5190d28b8102ad943dbe14b7270c14825577ce8155e960c293ad946bc7c0d"
+      24703,
+      "ccfb7f228999988bd4ba304dbe58c0677b37cfc293ec06cdd5403067a4762854"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0.png": [
-      229495,
-      "643b07107f2f53f9f18efb3d41fc10f4b16621a2a7d2bc6bfa25e2cfd64e361d"
+      234678,
+      "75017baf58aacebbbc4b41d887252e61cd761c7b19ca4eab992a6b972c1eaa7a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_engine.png": [
       9171,
       "fe2e8039e3ad7a997d2d8c460fde165ee405b9285a94bbe3c980a1ddc9a2c9b0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_light_mask.png": [
-      34616,
-      "9210a9867628e71a139d6275c64b4750b8e9fbfb5de02499bba28db03f65eadb"
+      38416,
+      "672f74d72283e7d09524a0ed7c64eabf4622c1745179fb1ce67e226aa0624b9e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_light_mask2.png": [
-      19739,
-      "b56efbef5dff481963c9c52ca702ae957f41ad4fd89d599769929b5bdd69736f"
+      42640,
+      "1ede75f898294455309c6237f4f9977771a7472ede2be79024a1f78e619c7fee"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_mixed_mask.png": [
-      40857,
-      "7be41d4e8543d98f5ef900cc19f3687154df8a9e0385cde14d4be7a76407de02"
+      38710,
+      "31db07ad8710252b537bcf2df3757759e0d47f43c16c6798367ac7ff0116ef5d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_mixed_mask2.png": [
-      13760,
-      "1efcb717889f87dc7660143fefc77471fdfa98f75f555c9b84a3f06eadf78476"
+      25647,
+      "9a72a15e0596177cf330c6669f6c681b8ac0e755df8ddaae55237031fc98e0e2"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_outer_mask.png": [
-      37720,
-      "03e40c8fd60ea39b9a9e959d21cf64a196144e00ed8f9ee7cce8143b324ac566"
+      35944,
+      "cf7cba28f1468ace9e556ebe465f849c63e7a6f69a4ad55704810106058ca7a3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_outer_mask2.png": [
-      14513,
-      "c430efbbad6b42d3e09ab27ec22a510050198b54a1b9d44d7eaf7628a5a5352b"
+      15283,
+      "1b94e9cd505d30144a59b69068d5b2f5b247f70b2b682f81a267fd30740192b2"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_stripes_mask.png": [
-      38089,
-      "6890df755a85218847236ae2bd99724ea2b3fa00d6666483efd37b8fdb0060ec"
+      34655,
+      "1273f8f7b4d49689e4f85acc215e11c8569c33943ea5e1dcdff3a0a539799be7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_35_0_stripes_mask2.png": [
-      16684,
-      "fda083c29a0682e8455b421e4331ee90c1c6b95bd3630b68817cc7a48b6c24d9"
+      23493,
+      "2862a5d4f623300f432e2fd260bd16ba45a772ab0755fe4b3af3e89160cff307"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0.png": [
-      203852,
-      "ba503fbf7f2d07bb2bb5ba253d7e600113891760ab784e15d03ed85a32521698"
+      243643,
+      "1634af31c164c0930967dca94a16a40cfb87be71aff3afd8c6c41259a59b991b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_engine.png": [
       8413,
       "c2fd11df538f7ebeb737f2c129e482a0dee9edad9b6ecc3a3b3fc4b35d9bce93"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_light_mask.png": [
-      36195,
-      "a6faf840bfff09807f9b3d3d6f68bfc74c752d2ac250f4b59b387f8f728770b9"
+      39652,
+      "502fbf1526a219a808d750efb321916272083537c994aff2c66b10b5684b3a0f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_light_mask2.png": [
-      24726,
-      "d676089ba62034c94312c5050a90b09a611a4f34a0c3060d20cf939ca33d7ff1"
+      45000,
+      "276249eafa507decb962fb97c6ffd222fa84e656b3e0431bab3f20e9ccf8211b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_mixed_mask.png": [
-      39904,
-      "870be832c063c766ea1beddff129a1188cc2e70f4073bff8de1d4a97a8a1b567"
+      36535,
+      "368e7310eb9b564e3b9616992d65ad4028c148d2451b6c8d52f921e91815d1f5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_mixed_mask2.png": [
-      21413,
-      "2b7677bb788ce146e8492bf9c85299c25ba05f967ebdebf3430ca351d370af0c"
+      30498,
+      "6cc358edc3e1e2070aa97c7b566b10ac7b3504b07e9451a04c8ef26c8716780e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_outer_mask.png": [
-      41258,
-      "21c1fbb0a50734a64e468cde0e77d7c95ed621de46aef5a234c8c9d430a43b1a"
+      31322,
+      "f060b1628796d514f1f206e9950d043ecd5656d5e419ad077778b299ce03cf9a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_outer_mask2.png": [
-      14459,
-      "1fb29ba7e3ff93cd787c92fc1e35f17d2b10d4e3b5378886c3dec02ed4484ffc"
+      21996,
+      "b0a8c1092e6d5d8cb71ed50dab3588552152ffc83e744ae9a3e15831f17819e4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_stripes_mask.png": [
-      39550,
-      "32b1312ae8b468256e37055f01db7de278cc466349b5efd3897a851215fc98d6"
+      32697,
+      "652f6849c3b36820f7547b4b5243b01a903f13f955be16e4a5e4e3a736eed019"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_36_0_stripes_mask2.png": [
-      21779,
-      "6725ef9d213f7a96a15cd42d8f7fbbc8041042be5e5d1a2f4cabbcdbecb7eff1"
+      28472,
+      "519b1e3e370a966ba1a86b7f42a6a854a4fdd16fcf8c040c91d45fd874c61b53"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0.png": [
-      185819,
-      "c7403c611f6b3a672c997f059dd83b1a502c39082864d21ec347de8a66444ae9"
+      201440,
+      "3f2adf6d4615da1e7ed80eb6886db6132e5a08d7b661362c4f4e2a78f5a33699"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_engine.png": [
       6401,
       "54fb03a675e43679f7c1ea6515638d1aaff9732e1408b3f5eb3246d04feb9735"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_light_mask.png": [
-      35091,
-      "97f631d2d93d3a231183e2fe2c494e33fcf7e0c45082ea5ab1633593b8e121ed"
+      34215,
+      "99d7bf3008ee4896f327fd8f2ed9de0c4e923ed9a777c5592eb5dc1193a76355"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_light_mask2.png": [
-      17231,
-      "4672a1d229594cd3e08e915e59bc4352111584be0e28204c56bba8286398237e"
+      28404,
+      "13d8d1118ac2939eed8675245f6f98d3395f3287efe24d42cc2fb37f80ec1bc5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_mixed_mask.png": [
-      36004,
-      "15caa844f7313594cfb10b18e9d0b5397a2f373ce68c6f9c786b66b735ab08a2"
+      30652,
+      "03b7a4472e4988c3a165a3d1a2823e915df33e7745fb3da104259212a0aed711"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_mixed_mask2.png": [
-      14571,
-      "5132ff0375311a8e22e88ce87012d5066d3df4bcf66cb70801b93cd1457ac507"
+      22964,
+      "3c1efaffbde7de09aa01eb805378a6ca3d88382b63181f4b0a2422fc795f461a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_outer_mask.png": [
-      32592,
-      "c89655343520acafda592192625c125e8949528e9785a402d3cfd90d6debb69f"
+      29759,
+      "cf1192b708ad65579d4bae45fa047f0b194ad6406fd7d5687161162b75e8cf66"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_outer_mask2.png": [
-      15089,
-      "a4e319df59600eeba28ad04a44544b16be4ce9d1ec33aa0ab3765e5b2c6f55ca"
+      11275,
+      "9f131a39da1afe7b21aff05d6bb1534aa1b7b8fb13dbd46fafafd3b53edc437e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_stripes_mask.png": [
-      32743,
-      "38d8b52600f55556da17f1b070aa295c8f455b3ffd1349d75a6caca16e6a2f85"
+      27512,
+      "9ff81d46a1b1b4708c35c823bb697253666480f845968f47d5541aef098f9e75"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_37_0_stripes_mask2.png": [
-      17983,
-      "d86618896211b4be22111ba3fa0db43d55bd91ffecf9f284eb60dd1f8a89ed25"
+      20406,
+      "1909c220bc868b10584be556d119ffd1f6476cf877707ed58975f8b612fb4edb"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0.png": [
-      177845,
-      "0d57a5b921c4d8a9293fa61b79731ecd4dd08562f175f8a13aff275c73b6d999"
+      218854,
+      "9d99317d66b1fc247ca58cbc28c5d38cff2abaf9d8bce2c3c6a7bb675cdc9835"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_engine.png": [
       8107,
       "e8b1fe9977d2a38983c4f1749c9c72c661a417a3ea189a241625c0edad7adf92"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_light_mask.png": [
-      32721,
-      "ea4688d71d5999a65af82ab0603bbcbf99ca83f8840e9f69039415238225d38a"
+      38016,
+      "4964fe13642b9de575701de32dd3f78aea59119d63e6e30f68d938a33de0b255"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_light_mask2.png": [
-      18620,
-      "405f5c89fba64fb8ad07daf7ed96400202695b33a5605bee3aeafdda5bc583a1"
+      35548,
+      "7e7ade7bf28670f708d18d710853b6acf2fc2206893f6abfe3240f78eb59cccd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_mixed_mask.png": [
-      34038,
-      "d56d56f2c22a54c7395f8ec76455c9e6636f0e19fb6e0123b3cd8effb8f2d764"
+      34559,
+      "39f226042d37b3412b1a8591ec66071c95b1e44815fb1d2021ee6abc9dce7a37"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_mixed_mask2.png": [
-      16731,
-      "bb0acd0265da3c97745a216e831795d5f5053b4848497ca5d5f4461b3705d4a4"
+      24924,
+      "787ff8dd5bc1200bd89cae22451e40a544e5f484ec17d8a9462da1054690c47a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_outer_mask.png": [
-      32022,
-      "535ea5a8bc2acacf2c61203e81f32507b8ad4b39e8637c8f325e47e2e58dec5d"
+      25434,
+      "f73822f3e73a5bb491a54827e0ac1bfe6cef2aa22bc6cd08d24dfc2c982ce53d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_outer_mask2.png": [
-      16800,
-      "0fb5b14f4634e3ca1f07206790341496b0de27eb73a5bd9fcb394df063d72cbb"
+      21526,
+      "e2cf3124b39ad56166171b0e262e7bb556a56246c3e5edf17c28af2e2e6427bd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_stripes_mask.png": [
-      29324,
-      "8cc3024e273c2a61cab7ad6b4e1d9bea226da33fe29ed33657422c173bd6cc3c"
+      30349,
+      "3fe94ac6f81f1a0e1b2745c48d816a38f84fb1d7075fc9abafba0b2d23eebf24"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_38_0_stripes_mask2.png": [
-      19452,
-      "e38054670d4749ac3c793aebbe935a6b36529bb83f3b7e8ed4ecc8add158d1b1"
+      23233,
+      "4ef65bdfcc214b5d8308341042aad30b95e74623cad9cdf627f174c758bae596"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0.png": [
-      217250,
-      "38982a6366a63951bde67512f69244982a3e2e25ad06803b2ab1df08ea8973c8"
+      225519,
+      "ad2b2afbf94229dcca1c5a01ded5db48c28a697e8f42489a6710a79f0a91ed15"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_engine.png": [
       8018,
       "04462a67bfbbe00300f021f993357471194e2cb4f533e600422689b8875695b5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_light_mask.png": [
-      35238,
-      "20eb55fcc19a54576ead8fc0d76ead8264d5d8ddea27f2d5429f5ee8d35e0ed3"
+      33354,
+      "0e017ce7cd2e04515b6c675f7d2c7b890f237da197441c7abeedb196e4d70147"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_light_mask2.png": [
-      14318,
-      "7edc8124bf28f2b10588b5fc01119db157823e7e4e0b195c243dab0c04416a69"
+      31775,
+      "d3e2477cc49eb8564acc2f335dd735f004d252737c7f5a8b37f2049ae8195b57"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_mixed_mask.png": [
-      32840,
-      "347f3d2a826f923e516457f7782a71d33f688b265b3e2a008310469a7866ed6d"
+      29722,
+      "f85fa98ac47c4ebdaa7e85de75913be2a7a5db42ac647623d8e2010a09063a79"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_mixed_mask2.png": [
-      15752,
-      "3d7af6a43cbda72668620b5460cd016beab64bfbc0fad2d92a5d643e1f2f135b"
+      24830,
+      "c334293db5f2466efda4d3d994c89e44a9009916c11b9d3ebab37379e69e4136"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_outer_mask.png": [
-      33952,
-      "cb4aefd679b89328d5c3889802bad55b6a8c7d1a354ff96339a9b886167df722"
+      23059,
+      "516243d31d404150c760816f38b87529fab1bae227a10c19b423483b14f24feb"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_outer_mask2.png": [
-      12905,
-      "14014ef0314c76da41cfeae0ccffe06d75c7438b860dd7c6a3b09c87ea92e09f"
+      20391,
+      "528a0547e684feabbf09f92379d9424ab1ba0f0ea8d14a405ef2cad8627703e0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_stripes_mask.png": [
-      34726,
-      "af4d67ae855cf914dfadccf6f45acfb01f6a02e3a4558c62c9e5d334b52ff5c2"
+      25003,
+      "e7dfbad1f60cc91681beaeaf912706025dafbeef786257d7d9391137dd96d5aa"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_39_0_stripes_mask2.png": [
-      11867,
-      "bff7088e64f4cf478e29206ed8ccd842ebce8f8ebd9ff196db5cad2db1c0d8d0"
+      23603,
+      "3c09e4f79571bc79d839cbbdcb0755aa1a4a37764240e595473ce4be842d264c"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0.png": [
-      28961,
-      "7cf9633d8f98597dc76c4d67df24c7a33c4345b97fdbbb4a0a15215ad5524a2c"
+      22554,
+      "48a42016ba1eac40de1728bb0d7338e5af90ea3211d8c4bfc98cb6527270ce59"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_engine.png": [
       3923,
       "f68e6e248228eb69f58c9516e8c97bd8c7b0b01ea51cf619c72645e55e37122a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_light_mask.png": [
-      3746,
-      "0cb71ebb3d7a85d1a411201d69e5d519cc86e467aa97c197c30d94d7ce48444d"
+      7663,
+      "851901950b5f4eb6222b421e8baa9988b815ada0d009fc313c8429909af2448e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_light_mask2.png": [
-      3107,
-      "7eac49be594e89f3910ba1d14814d12d0574e95698150b98a4329a6d88329ac3"
+      8425,
+      "8879bf77ea75db62cded97869aaf705187f521e08660678214a8573b3317f47f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_mixed_mask.png": [
-      3916,
-      "03896723a295d3a6676e7455c749eb0cc6f76a20ef81c39e4b91feea7e48554b"
+      8554,
+      "6eea61c48ff52d7455bd839642d1426dcacad72059f9707948eb631c665d675d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_mixed_mask2.png": [
-      2846,
-      "60aa0358e9f650ab0ffcd46fd4d273fd33f625cb444118442cea1fbe71dd6c87"
+      6358,
+      "76bf5595787302e6685b8b8553de6fb406686e1e361b7e1fbb07e25e5ee62b88"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_outer_mask.png": [
-      3486,
-      "bba27a15d31bbbe472373407adfadb3272bb4cb8869d9ca05bc1672b481bfde9"
+      7383,
+      "3d4974f784c6245a514518c827020233be9a6598c34dea69b39759cf67ba9762"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_outer_mask2.png": [
-      3092,
-      "9d51de39c8e30d3e4040b8faff5855fadb42610b55d1ea24367a3dc9050efb84"
+      4441,
+      "e6171a9feafeda407022c71793c8ec2b52400ac399035b9e75e2f5294e88318d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_stripes_mask.png": [
-      3625,
-      "2a025b509677596f3bd91ba1494336923eecb96d768a6dc1fcbd0d09b984183d"
+      6870,
+      "9a1e277833cbc87df8f3ba7f93fe39a4723d84e01f48d24b0eead723fcfa98fc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_3_0_stripes_mask2.png": [
-      3060,
-      "261595c7603bd6ce22b7fb3fd440338d627809cb3e6d1991ffca80ee630fb12a"
+      6313,
+      "849a1e5579390a7c5c9b6ccc4109df15f067e60c5d325bd119314adb5ac024ac"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0.png": [
-      128573,
-      "cd479805281c3f68b27bace337eb30f79c05bebbafd1d74df3dc9dcebb2595af"
+      158860,
+      "9b067f5247accc54533026926936624bdec0f170266f3392c203b15606f7ecc4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_light_mask.png": [
-      21487,
-      "e8d08106a4d122763fce08bd8eef568d6b55a0e9cb28778fdf108466d8ba7949"
+      30830,
+      "98fd51965ccf87e77a6e6f00411e177e06718f8a42182a4470b5821328875b41"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_light_mask2.png": [
-      4816,
-      "037c263ac946d9749c9c88ed2b44712b332e9f775eb5aaa1822b5e7815ee30c3"
+      39949,
+      "51d97f14a694c5a315973a43838d539be501d8e9a8658703c46e1613e650c348"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_mixed_mask.png": [
-      21820,
-      "d93849ce75cd913866f9cfce266517a0db62add4903e69e3cf03fe5d45c41ca5"
+      28704,
+      "0a23209280e57043859307ea9c6ba79f85a974a7b1291eaa2a73df931189227a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_mixed_mask2.png": [
-      3699,
-      "05c29600c436d3d72da598600219e8ac750ba7852f9f6caba2062dcf2810a36a"
+      24422,
+      "37ff7d16e427102f4ba035456350cd9b3e73d7f1ba864a0739ed9518ec941c79"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_outer_mask.png": [
-      16495,
-      "fc44afef5ce4eba6f2ab2fadf9248b8857c257226ee57715df35b100a8d6bf0c"
+      25706,
+      "e8e376ceb51eb9ae4d7f1377f97f205a178439fbee6793776d474ba4bb1066eb"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_outer_mask2.png": [
-      11325,
-      "f2180ffc0f051673ac7cfdd64057c58fe8e3225c22a86ca0cbb21c91c835735c"
+      18789,
+      "88d85d1beeb34a48345836cfa665110a4ae954a19ed5f6d12f9fa912e3e543f8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_stripes_mask.png": [
-      21980,
-      "fdd8db6aee065e6f1298ac596133ba1545a597cf705737b6479c305170aa89ce"
+      27769,
+      "5e92c2f1a92f72b090fc9aaa9daa9c36199addab0db73c04015be48cb1f202d7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_40_0_stripes_mask2.png": [
-      3078,
-      "45e72462330f071673aefc5ed0493ece10c973011880c8dcc582d83007599578"
+      24106,
+      "5cbd9161cc5a4fcf0cf6eb57a3c2466a669170ce276593a361dbd8b347397968"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0.png": [
-      184989,
-      "1f5bdae84f7386894b2acaa1b57133227fda31468cc3c903d8dc79a575866fc8"
+      232861,
+      "95352a0af1ee53b5c01f7750dc9a7e731cd7705239e07c90e9b46bb16a263481"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_light_mask.png": [
-      29676,
-      "a0094528c5abdfec8d7746123b9d827f519c46970348ee0ad3bc63af71904ae5"
+      33594,
+      "1b1d509c5afedb2bc1b343a64896cb0bc415415e1dd673f46b99f83fbe414c48"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_light_mask2.png": [
-      11416,
-      "b478f4b42d36090f2dc138f2a5502655d79bb7ab0a39c2a7e983083aa795fa27"
+      41780,
+      "56a20bc7ef58a5f04b724a39df601e9f2cca67203dc0b34bd867bd20a65f9c27"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_mixed_mask.png": [
-      29010,
-      "3409375b29a706f358c12e51d3c7946df8361794e3540d8fb3e73aa1c066b834"
+      30117,
+      "805f02043fc8fb8219c08cd8e74657c7cfa28412e0a0aae00009b4c650d35cd9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_mixed_mask2.png": [
-      12118,
-      "17f7a805765e25c10c8857dd93070edf093ea59b45b6b6493dbe276a11457def"
+      30394,
+      "c7b616cc50ff9347eee306b2f88acd9d5158c8b3cac4b354774c66d35173ec3e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_outer_mask.png": [
-      26149,
-      "38584c01b4f88c41c54b09c8e1f9041b2437079bcabb763b6699d988b31de342"
+      26710,
+      "76805e100c043b7fa9041586e9292e4cab0aeb9a165cb4452d549c5f104253ed"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_outer_mask2.png": [
-      13723,
-      "191464358c60292aa1c0314415cfe1ad2dbd60aec5ab460b7ebcd16799480d89"
+      22151,
+      "c99cd565ee708cd7ce6339444bd960533d9a7eafcfa69520779c8b22ab04f8c0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_stripes_mask.png": [
-      27420,
-      "f231e7ae8036e39bbd35674e4284ddb6f4ead8fdf9a507626264b3ad67576a93"
+      28881,
+      "c13dc7bac2bbf5253cef81472fbfd63aecae5fa08550f40ba8e56496de66e74e"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_41_0_stripes_mask2.png": [
-      14498,
-      "4133995b663c53068ec58ac1e37e3eeaf2237f55f37150debbfea6973cb859cf"
+      26996,
+      "b99fb2a17ea7902ce35a17a1984ac7197f3cf999285e53cfa334a00f2da8b9b4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0.png": [
-      244990,
-      "a0c80716e280304f8f9533c5e3a848a675464e5c949d0e573617ddc810795e9d"
+      270305,
+      "f806351ad087228033d831cf3427c207dbd5dbadaf723be102d78d89668f8065"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_light_mask.png": [
-      34368,
-      "67357984a5725e781f8faa5301a0176903386248157493e3b2edd9a4c565f403"
+      35102,
+      "66fb55adec864fa686909a72f9da3e50d27699e40beeacaaf3e61de3beb0072a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_light_mask2.png": [
-      21449,
-      "2d153a65e46b31f397eaf17ca3c241defe1d1d9e1b039758b8a3ced3f6cbafbe"
+      53785,
+      "602d61879229fe236e65a13cc6552f911e44f14de16513a609d03dba34f80e6a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_mixed_mask.png": [
-      37107,
-      "d09322aa781de7939775a2cb855e9e6fc561c250c34c962df505fc9e4198cdc2"
+      33514,
+      "a8cb6dfaff14e4e005f3d2301fb97ee41c49bb0d1a92e972172c7e88929cd527"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_mixed_mask2.png": [
-      17056,
-      "75bde4f1470333d1881ecfa172a3041acb0475c89308bfb1d5e635154b2e6d79"
+      35351,
+      "e5735b25503710102997edc1da66c1ab073069b6cd7505edf3d326aa4237798b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_outer_mask.png": [
-      35501,
-      "a32b146641db0e340a9164dffef0c5d515e93df290dab5325d0f6405d32b72cd"
+      30619,
+      "8beb64c86c80ca742263df13929ca3a04211c6c3f5978fc652fbf9759e032e80"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_outer_mask2.png": [
-      15268,
-      "606d758abcc094b945154d1f61089cac7bc1fc3c447758071b796aa32f896bf6"
+      27905,
+      "11df4f12fcadab5b3b80f8b037731c531cbcadbb11a32558fb797af6427ac5f7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_stripes_mask.png": [
-      30269,
-      "9ace124b64b79a5fbae02caf7104e68e2e06d3b63253e2c511787583429cca7a"
+      33332,
+      "bfb5850d169ae34e13916eacea3d79a03ea5c98237746391cbf88eff776f6a81"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_42_0_stripes_mask2.png": [
-      23386,
-      "9a91ab8e61256aa53bbc2ac4f52f3a48b31b4d82f4e8d250c39fb105bfa83163"
+      33989,
+      "a5014a0a1fde9b5b64236c0c95b5c4c304867ab992062a222d36589a397ca94c"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0.png": [
-      274610,
-      "c2591ab6f8d579d1fa1f2f740e3de8ea2adafb8bf5b787f9fe356d021ca964b9"
+      367122,
+      "9a055d9a460e0fe288867d2cb09b823b86c4f19aecd747fd80e8d01a272c0fce"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_engine.png": [
       8145,
       "0fd03de3636792b6ef9c3e0a5c417cc512dae6b872f7958aae061a99d77a3145"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_light_mask.png": [
-      45834,
-      "10e3197f8a9b46cb0e773758f3dc9b696bfdaecb1b5a3db1bd2cf3793b4e8914"
+      21064,
+      "d006e2564b508a0997f05bb4d28779f95e9fcc481368eb82b46a5e9b24bc7399"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_light_mask2.png": [
-      19757,
-      "e84cfc2185bf9d248fd62c8a94412df88d1bf8f4bbb53e6a13d8aca08bef795e"
+      4132,
+      "05945f8798fb7781169402f36227d318825504bc598e2db040692650a6ef8191"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_mixed_mask.png": [
-      44563,
-      "4141ed88914f1d8d5d82b205a27341810c9bff028d3a7706b30f345ad9346f82"
+      18539,
+      "32f474fbd6a156fda854f71ec840a9963838a14d71885ff35c8369e69f627206"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_mixed_mask2.png": [
-      20592,
-      "df3d1fc82435c62329e97e460a9602c278c3ac53ec7e6a74f2821eb23719d364"
+      10139,
+      "6ca9761fca217982ba85e5eb5ba62a1a5a6a56f2c285552c3cbb0bc48ed8516f"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_outer_mask.png": [
-      44167,
-      "79caa80e82ec1524a4c8f0c6d8c9a46531230ac2c2f0a6a1572b87c59325cf54"
+      15458,
+      "a6ee5f80bd6c7322c853a44319d190dfcd5374e51a0f7a0df5e146079be79dca"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_outer_mask2.png": [
-      18029,
-      "0916ad5630fa2131a67aa1f6a30ff2bf9836d57b02627ffb8230efd02d2f154c"
+      12402,
+      "b33bcf52876572e15f571aa6bbf2e4c2e9b93e00b76d8e385e25385db41e5164"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_stripes_mask.png": [
-      44693,
-      "ae8de327131866d1689afa61cd912fa8077522a71a74294ee743a887021b547a"
+      19828,
+      "4b8cbc6b9ad93875c671672945932a4a65100670efab18394537710cfbaa6258"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_43_0_stripes_mask2.png": [
-      19427,
-      "d93cdc6be8257ed37bd11f19eedb731cb24b912b654003de4f97694ba41b5cb3"
+      11435,
+      "c6edfa5350e7dd2196385dcad661ba86e0fccfc12c61d9764d744cf4a10af211"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0.png": [
-      174334,
-      "25191f5a6b2a047a0b5569e8d0250e121b8177317c00bdf03fdbbb43b1923b62"
+      179900,
+      "7f3ebbaa0a98b29fd275c34a4fd78e49eb7e3c2c14f4dd375422284193ba3e04"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_engine.png": [
       7501,
       "ef9390e58492f479aa23729f35dd4ff444fa0aee1032a6cf10830a8b98e4da9d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_light_mask.png": [
-      29988,
-      "d5cab1b34b52be4bf9b8c69912652047a6dd785b2b65552d592957b1abad44ed"
+      8258,
+      "a0ecea5b9594518fd2fca18950e2c862a17c333545afe37699f85d7bfd25df96"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_light_mask2.png": [
-      19052,
-      "cbc4053863e5111363a8436d30952fec7611c4d0cc8f80b03f71e3158665d541"
+      4133,
+      "fa4fb14ee3fc076a63b5a4bc514e1a95e764c838b648d9bde1b388a0ff543642"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_mixed_mask.png": [
-      32402,
-      "74c91ad64ac9f74d09918165dd2c6a4496d449a80789b6b206d5e2c7e99a22c1"
+      8550,
+      "604178280cbe4d5dfa372dd71dd8731ada0519f024c780b12b6503afa6efa306"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_mixed_mask2.png": [
-      14758,
-      "ffd4e8839a894e396c50c09e9cde56596f5ab73c30f167430c45a6448c99c0db"
+      4995,
+      "48ce5d9f70e0987a4948ffa7535d7c72fe47c5fa9d5b53042b5eff9ab5ff5de9"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_outer_mask.png": [
-      30933,
-      "a7f6897926852446ed141936e2f620560bc4042354ad56852f390d6f045cdbd7"
+      7083,
+      "5e7fddcdf2274e9d74e2ed12b272ff348af0c27d67d17438d137b68dd98f3a70"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_outer_mask2.png": [
-      13867,
-      "ec8ee012f1c140b49b4e1c3abed39d1c1944633264f82a572dc1695260bfb38d"
+      5924,
+      "8b3fbb6af2e1e41992d2f326b3bad5072da0bbce3a7f25ec243fc2e8f5b9aeec"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_stripes_mask.png": [
-      32508,
-      "5c24519118c70d3b9093fc61f7ac4575171bb4ebf37a277e2cce2a6de13bc264"
+      7929,
+      "0d75bf31c48ea90e0d20a0bb3832ef54c11c25887ce7e18f29fbba03cff59c13"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_44_0_stripes_mask2.png": [
-      13929,
-      "4200db7ee13c8575d168631714fe22b7e5dfa28984bd6eb052b8bd58e6f70cfc"
+      5120,
+      "f564ff775bc72f9d49c504d56c6c690480adfab84af86acbeae93a107d7bf719"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0.png": [
-      29384,
-      "16002a35cd482c9a7fa98fea86e9406e97fc1a4adef354e252b3c72d2fe03545"
+      21276,
+      "d39dd4452ad9790b1edbec8abbd6d467cc009364fd531a1dd7d853bc02dbaf36"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_engine.png": [
       3990,
       "f51300bafef5337e88aa10ab5016c277a5d8e18ae731cb6c994c5970470b6aef"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_light_mask.png": [
-      3470,
-      "2bb9d39b5900a6b82ab248e2ab4e56662c440a6da7e160a134f919e0ba67af58"
+      7161,
+      "05cb2e75a2f7383b45b116480679fa77281747679596c17875738165099e0d40"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_light_mask2.png": [
-      2773,
-      "f5be67b5a77879f89c711be5920d7872cdc20aae353a1cbbf8f1d8ca02f80893"
+      6250,
+      "12707b41e05e5d63f021b7653de6822c6ec942c7308fe71541e8f886e6669880"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_mixed_mask.png": [
-      3370,
-      "c0e32b323acc7d94ce11e61d4cdfecc341041079c81089ff10b572d31d44b187"
+      7099,
+      "29bab5fac00c0210189e356c21ddbc9a5fe69b31194d63df53ff97090069e1ce"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_mixed_mask2.png": [
-      2848,
-      "80285c9d308ca4725bb013aca8201bbfdd8694cd666bf0cfb30cdece38b210cf"
+      6518,
+      "817ef9f7702abcf2f7d8ed1e713702047e43a5121044cdb1096e0dbf19563eb1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_outer_mask.png": [
-      3230,
-      "af204160068dacb4bad9b278eb7387ef1add2f5fbd541bdc51338aacf7832bad"
+      6661,
+      "e06d095041bce563c577b1d23511b9589ed47b698b65b70efce4adc7cbccaeb7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_outer_mask2.png": [
-      2845,
-      "913da74191e877455fc45c0c530e11f0eab383390ee0e158c8916373189fd465"
+      3846,
+      "c71ade045478b96c5e036dec03907e6eaf69456db72739e0c675702ba04fd85b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_stripes_mask.png": [
-      3403,
-      "2dae181efdb1b336b313d97dae46e5a7d13dd4bec680c5572db446891dbea276"
+      6500,
+      "ba527b3d001a2420a247f88dbd1320c67eeff628090ff1875a5cc3fecfce7981"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_4_0_stripes_mask2.png": [
-      2828,
-      "5fcbaeb899a5e2dc0da12fc85d37f19ec0ab7f709af2438b7d66608bc11322ce"
+      5570,
+      "519269554cd0dccd4328354ca8e7ac476d0b91f0160dcf7699a18151be7a2be1"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0.png": [
-      30181,
-      "ca672b6a20f4c5d807ba3ae2de2012617ec0e4638c372353823dcb64ad19e95c"
+      20227,
+      "967e9373a9a061749f58ed2292301e7b2ac9cf5f74c06f18b29159ce139c363a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_engine.png": [
       4957,
       "ec1ba680c6c0bb7140bffaadd39e197c27813b1c836a3df282d73af48fd70787"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_light_mask.png": [
-      3719,
-      "b6993329f4def33ae3a25d001ef5792f579b4ba7ffe9bd6dc73da87158b9a418"
+      7505,
+      "01fc25188262994d202003ec9e4dca86e9b917f63ca1b12c60b13d755b7e7f60"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_light_mask2.png": [
-      2841,
-      "170ed4b2cfcfcd3ed3f7a7555ab1e1683b8d158d5b9fe429477ed71b1f664388"
+      6461,
+      "a9bac76dc6372044ae61e5c01f71c477ffc0c7d58c2489809b0178aefbef0c77"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_mixed_mask.png": [
-      3920,
-      "3569462217c3782fbf2bfdda59b6eec56d27c5ce5e95f3fc99b1b9bcb6d06c83"
+      7786,
+      "792f001332c35d51bd5a1edc9bb4dd18cb5f2af624c0736f571936b93bc1e7dc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_mixed_mask2.png": [
-      2417,
-      "1973565e677f599018ea63243e74fbe4a8baaebe0bf411072b1f2a6968f8c624"
+      5835,
+      "47f5b7d03cfcc7c695750c7ee21d9dc92fc432c565a6cb69d4d07ec730249c50"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_outer_mask.png": [
-      3403,
-      "a781bdfe3e21ffb807b53212e787e144de59d436f151c0c61626ad731bfa0bc3"
+      6952,
+      "946eec5fbbd68333db6e31e955654d263a15bcf7264d821fcde20009a6b546ad"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_outer_mask2.png": [
-      2997,
-      "f9fc19d131bf485410ccef0341205892a3da3fe2fc28f9a1029e8fbd8227062b"
+      3953,
+      "88251f3d79532ddb9e5578ef4b02a7ea7ee06639c71183a5f86caa69968a57df"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_stripes_mask.png": [
-      3476,
-      "5d573751159f5ccd66f07e2a6d91a0c9b6a5d1f3fdfa505ba27f787256d4ffc3"
+      6549,
+      "0588b5a5a997b7f337f18795d49a574d5fc23d0b8ec6a143230e31a48b976ff0"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_5_0_stripes_mask2.png": [
-      3015,
-      "890a854c4fa146d7d29ef41cbe54413411993f3f92d13c7a6aa102e9fdb188c5"
+      4706,
+      "251194e025888a139d0bc0411d8bf0769793e734c9a8c29a33c84ee809442a92"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0.png": [
-      33343,
-      "01f3e12f4d4175cef321f6e7f7f141e59a0512b3dc3b5980937ce41f5fff9667"
+      22368,
+      "a493fc130f53a50ff0105ed682773b14e2a41dbdf080746376c308204a889e3b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_engine.png": [
       4854,
       "9fe2190c9734c21fc86d029ad28c5af06502fdc4cbcafa5bbec7ac54f7f60b7b"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_light_mask.png": [
-      3545,
-      "cba4af535e110a0553ecdeb6730f310ff876947c8cd2792249e30975b04263f7"
+      7694,
+      "b8ccea5a81d318bdacec01da3e65dda09c7d30bf95f246cd4cb6bc2714e312cd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_light_mask2.png": [
-      3236,
-      "69b31faeae0d40974457eddc6533033f3bcd47a51fd6b55720219d1885ea0eeb"
+      7408,
+      "30ff938bffaeeabc51d231fde580570a3cd9c680800ce0bf17080518bf9985ff"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_mixed_mask.png": [
-      3950,
-      "f9c5400a5d9a3e9f43ed5508dd7d6a90ea6badeb1a9a561edeb673a04a9e5cfc"
+      8093,
+      "6b1c0b5c159cd71fb4f8103656f721fcca2c861dd494f5471ce88f46e48ad507"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_mixed_mask2.png": [
-      2714,
-      "02b739dbda4b90f55c543538e3afaaa9c8be5c92feca39aa150ac478bb6a9d3e"
+      6533,
+      "2a65ad345b618b54fd7ed26836ef0d5986ee29ba2f943dc9145ccd3efe974237"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_outer_mask.png": [
-      3445,
-      "93ace2d9df14801e286090f88772de641baa34b06e77ec05268d644f3bef7b04"
+      7549,
+      "4f4fbf7ecc5af9c7847c096827887350683d2284d4581d8e8bb52f29697789f4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_outer_mask2.png": [
-      3084,
-      "51a7227b210f5b8f6834eb851984f5db3b1fa03b209ed04fcc04d02afbb9cb07"
+      4135,
+      "96bbc71ee40cb43d1d16b2e58922bbe8444000d94a5e34d889c7477a13513c87"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_stripes_mask.png": [
-      3668,
-      "9c365f79066fbc5b95faf1db5effc3ba6c59f20e75a6147b6a7b94218b577217"
+      7570,
+      "8dce964305d7871deb8587c973984af4c9d7ede30bbe0f15d89c98ba44fea47a"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_6_0_stripes_mask2.png": [
-      2894,
-      "03a1b338962f46dcf0aa7334d9b85d0fed8592561ff31c06cbeeef85ca18941e"
+      5661,
+      "c8c23b371256f00de039a3efacea8d8d18bc132f480c8cf502b2080c734dded7"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0.png": [
-      37460,
-      "c1ad1ae846104e9827ab386d6323b9254c790cf4d6315873b1269f860d436339"
+      23359,
+      "b904a3e13e4c8846c5753476d0dc804abf8126aeb34407d991e02bd3d85da962"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_engine.png": [
       5183,
       "bd0dc89bbe9c5c7dd3e3054579bef8b0a3ada4adbc3b209eabc041645a1487e5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_light_mask.png": [
-      4053,
-      "b03c1fef3c08e8fa5877515fd65b9a3e41ed3e76e5b1efb41ba5093801ceb59a"
+      8006,
+      "7c73ca50f97845bd0e36cba61165a6d37ee6175daafd3318aa036e7f65c31d32"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_light_mask2.png": [
-      3728,
-      "c6c5ae418ccd883c7eb091adb0a8b9610c9eefb35e330365095e17c79ef5996a"
+      7251,
+      "77aadf233bc9a2ce25f04f0662fd5c1d45d8e7b692aed7239a5d2b46a2a94ecc"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_mixed_mask.png": [
-      4702,
-      "8465bd6b5212682490c33f955ee72e13a3752fc212a44d880ec05b3304f7831f"
+      7646,
+      "f9d52e3668ca6b5449b4e3a312fa7869364e0892ce6c3faa31fa1992b368a4ce"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_mixed_mask2.png": [
-      2878,
-      "19ca8296b696e0e8f999fefbdfc9165a6f7ba6d95c4d78fe9cda7d19e6591966"
+      6242,
+      "b392d235e9d4ea938f4e681bee41c1e74df8c4b39042f959407ebb1b6f72d65d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_outer_mask.png": [
-      4133,
-      "938c7ee273c9a7fe2a3051d8d1f237c1a74b34158d0518295b53f7709f1dd61a"
+      7283,
+      "ad6022d8ded171ea1c8ecc87a7e55f8e71d08e9be7a66c9a9027065834663474"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_outer_mask2.png": [
-      3254,
-      "c336eb9af085ee3ad9a84b30d0b4b4775db8310e84e00bb516fe107e18087537"
+      4050,
+      "863826f9f8cf4359a25a6d729b75a7a3e84029e1d61d0701d63f854aa0e994ff"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_stripes_mask.png": [
-      4518,
-      "9795d93beffb01bb7796974c4b43b1f9e63414efb943d5d02f4612c8c5bd3dff"
+      6166,
+      "063f7311362da685adeedbbf7b064804b5b7a8b36f55a94c8a565a87ddfeaaaa"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_7_0_stripes_mask2.png": [
-      3140,
-      "14ccc7e804803f29a5e6ef1f060bce1f66a66f14206f091224a9830df81b76da"
+      6213,
+      "563e4f47d10ee2df27f0ecb74d32d0f34ac7918964361160872460d662f1ac56"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0.png": [
-      61654,
-      "1a6e0b2060af54b72b1eb382c0cfab5203437420a7707a803d730ab12b5fffe2"
+      42588,
+      "5a0ff7144dc7e53af62394aada083a5e25dc7273d23d3c31d3047d14342ca216"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_engine.png": [
       5095,
       "f1a8ac19a2f13d70fb0d8f9ef195838f48da4e74a9689d85e1ae527b965e191d"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_light_mask.png": [
-      6167,
-      "166072a5fc783d0bb38d13e1605ea858aefa5247b1dddacfac39855c02b07d95"
+      12424,
+      "8e7a29557b025e47c41983fe459db84c1c34a7c5eefe693a558d1bc705449709"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_light_mask2.png": [
-      4946,
-      "f36884f1a8fe5e63fc8c40e8570e3b38a0eb4f9678ef34e70d0ddfc5a1068614"
+      12444,
+      "2cc27f18d6ffe1af165d2c64dd2d04d85f5e411a622e0dafd3b68d7bcebbdd74"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_mixed_mask.png": [
-      7128,
-      "d39bae95b494685edad29eff2c70c14414b694541f2f854d6e4c376b226b8273"
+      11363,
+      "8488d38a40a68b910bbe10f49b28984c7e0e0887e8a4cc067f9c4f28a81da8fe"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_mixed_mask2.png": [
-      3714,
-      "178614d931a06996f636599bb99bff5b2bb9d787f865159fa165ca492102d07d"
+      8871,
+      "7d262ee5064c5420ce10b417cd85d36d49ad04b5ec154cc45fd1487757a940d5"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_outer_mask.png": [
-      6266,
-      "d005d6dac8c564ffd7510859c99165bc5a8df5bb42d5c5d79b456fd79ec6d297"
+      11827,
+      "199cb5a578f9bc73f26b259a61fd2424b0bd33a166fd893a2d82db51a981d703"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_outer_mask2.png": [
-      4106,
-      "6e3e47b25178b086ec60d1a9753948aa08fd96bdf6db243a9bfba9be4386ec00"
+      4459,
+      "3d2e487d72ba2ea405b622752204b83a77a245b0cd948d7cc8031ca2b285f728"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_stripes_mask.png": [
-      6334,
-      "36e27dd28f9d6416b75cca077cabaee4e01a7cfd9a1412c172e673156dfee32e"
+      10455,
+      "aa8c5ced738178232587f6bc836a0e4eff9d5185599f67aa753313028e901868"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_8_0_stripes_mask2.png": [
-      4505,
-      "ae60847b6b82a4521ebfecb6ac4ef8f6a8a828d077683160103d633fd1d22d89"
+      7301,
+      "e352427fceb4cc8c9f9a06d3e6172d77a998b9b5ffff51d49ef5dc2add18bfc4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0.png": [
-      74657,
-      "8ddc6ed823625d9e681b1280d2e810fe677028762bf8383d3c36625e23f026c7"
+      46316,
+      "5727553a8f05f8d7c0a47a77cda7d397c14d29079cecd2e9649a8743724995ee"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_engine.png": [
       6569,
       "ac73b65f5967cf56538d524f71b73cebb643960edbfea83e8e47e7717445a8e4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_light_mask.png": [
-      7576,
-      "01dcfeb5962565b09e8efb446c0e5f01bce46cc030d85c6e0775925c3a94ee83"
+      11812,
+      "ba97e0dc85183dfec1c5196e7ed1494065f9977ac4168947e42c5f2c20bff3c3"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_light_mask2.png": [
-      4910,
-      "d178beff92ac95416c203a22a31fa7d47cff3d29db4ba19e636d68e37d1445e5"
+      12862,
+      "dfb02fc2cc37ddba7d3137a1dc9db635c3df29415f75d6c2c1ab534fc1146a84"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_mixed_mask.png": [
-      7706,
-      "a2f1cd0923299c8330a45e4439e8cab65e38f5b8d8d105637be9b383f290d26c"
+      12786,
+      "b023e56e062bb506a96573280eb74445f4eb0ded904d92e750af3a67aad0c6ca"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_mixed_mask2.png": [
-      4766,
-      "981061e6d6903fb9f3ecf58ef5d28ecb5e3355917257b902919dd600b7cf827d"
+      10233,
+      "b81432fb39efd9798e258d13ae12f8e7f3a9a76f9bc6643c1a6dc7326f26c1a8"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_outer_mask.png": [
-      7702,
-      "2f7b9a0b7606825b500553259f5436f7c22667f4c42c1c43452500f681820a82"
+      11582,
+      "08f371a6ff18c9d3782a4b8d20b779b11c2cba0e8d52de8d7990c331338856dd"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_outer_mask2.png": [
-      4347,
-      "f6aa332bef4b57f2724482c9c519ad1d13a517b858102db89c9cf803596e26c7"
+      6325,
+      "caf09e18926ad45c8e3da3369e3e997718aef0d03d0fc6f3e3d5c78b67b01012"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_stripes_mask.png": [
-      7630,
-      "a519773131e986abab8727583932e2bdd9afbb38bfa072ec4eec3218553d069d"
+      11237,
+      "7de1d0b08d2b500fe6c29fe9ed606fc93d8e5ababc57e2866ad61808c1a07af4"
     ],
     "screens/combat/assets/gamedata/cmbtshp/all_9_0_stripes_mask2.png": [
-      4677,
-      "ac123fd815d74154c5f8d7685bb0adfdd3569991610415864a33f0534f2d1a00"
+      8964,
+      "a1fe662d3775cdf51dca003bdbd809bbf2b081369d579645ddda032d85096aad"
     ],
     "screens/custom_race/assets/checkbox_off.png": [
       1462,
@@ -40309,56 +39889,56 @@
       "25228e3f9cf8016b25cb06ea271dc1742836a7fd4441edd2b0303678e7218891"
     ],
     "screens/galaxy_map/assets/gas_giant.png": [
-      18449,
-      "dc5c951033f5bb00e65f22d794d4b813109f2f4b647d56018e708abcaa05596a"
+      13793,
+      "cf53112f4634450f21fc075352d75d1b1dd3abdfa0cbfa227d9e9eced0022125"
     ],
     "screens/galaxy_map/assets/nebula/type_00.png": [
-      2476322,
-      "edf2bea3e91b23098cafeda6ac1c2f6e8ab0083569d3a2125559a23ba93d7b0e"
+      1879872,
+      "ef673f144861ee37762a0b36630397441c9d5b5e2d5ae61a0801e171d5dedf46"
     ],
     "screens/galaxy_map/assets/nebula/type_01.png": [
-      3178380,
-      "9c8f56dadbf8457af71651f4eab0aca8073203402fa1be8d6e38e123dd4fc8b9"
+      2550513,
+      "753af83a4b00d705d72f9fa3575f89977ac8ad6f39ce995decbdb4fe8f394688"
     ],
     "screens/galaxy_map/assets/nebula/type_02.png": [
-      2537155,
-      "12bee2e22c9f763d0a781baf2a47519727c5c2790d1fd86ced0f04095518260c"
+      2266380,
+      "15f8039c02361c3fe4c6565446f8bae28661754630dfbd80c740c30f13a0a17b"
     ],
     "screens/galaxy_map/assets/nebula/type_03.png": [
-      1960295,
-      "3ef3b3715b0f078e93b595b8a8f492043ed28cb9a209f7b9dcedb13b17ac2cd1"
+      1607431,
+      "7810b70d7c9fc5e9bfddd62ab65052f8e08d41c01cf99c9c6a15b40102df3625"
     ],
     "screens/galaxy_map/assets/nebula/type_04.png": [
-      2941210,
-      "fe099110403fbe3625355e556cc3ef2f18e0ea1c772bb0746ab0cd53c0fcf412"
+      2271408,
+      "25e1225cae73959e356c7536c6b23dab0f022853f7b232716cd88303c0fc1e99"
     ],
     "screens/galaxy_map/assets/nebula/type_05.png": [
-      2828149,
-      "a61e3610868c3b5cd2c2b8ee77b42802821937fff6257efeffc731e657baf9b4"
+      2585201,
+      "2de5ca57e2b10f71ffdf0d11a822232cc9d55901df1cb631134dcc2f91c447b8"
     ],
     "screens/galaxy_map/assets/nebula/type_06.png": [
-      3020163,
-      "aa30be61330f9717c22eda290ad6d99075597a42b10f10a2e94bf035b92c3152"
+      2389288,
+      "ad98a7ea64abe6085c11ef35fff6f3675bf534ee2e6e216e08329fd66ff04199"
     ],
     "screens/galaxy_map/assets/nebula/type_07.png": [
-      2765161,
-      "971f52218cf9bf7227c56edeb63371338084b1d5678c0f8b7bb57d0d610bd312"
+      2267503,
+      "37a82e3978602356ed8d91cfecafaf133b3bc9b95e8a13c1909daf25dfc73651"
     ],
     "screens/galaxy_map/assets/nebula/type_08.png": [
-      2511353,
-      "0b5524ae2f015c521321749b3dd946696abeb3dbe5353c2cea82a99809caa781"
+      2015650,
+      "1ce2ee8ca2f10b32cf33efa5ed90bb6fcbab1db178edbd716ae6dd4ca5d75f5b"
     ],
     "screens/galaxy_map/assets/nebula/type_09.png": [
-      2524526,
-      "a5c37d21aabb679fd3ec72fda86d17ac261cbb4209974889848680954226f84a"
+      1995006,
+      "10ac8f3f7ac4129206af9033ef66b61375cb6e3df6d02ed47cc5e5faa6fb0d53"
     ],
     "screens/galaxy_map/assets/nebula/type_10.png": [
-      3157182,
-      "c337d8267972bc91b1235049e63a952ccbb02b7fbdba631a5c092129b279264d"
+      2202111,
+      "dfb8877eb8fd62bac631e94692f9c0d0e99946cf73cb427f4abe11b286c87543"
     ],
     "screens/galaxy_map/assets/nebula/type_11.png": [
-      3362407,
-      "f823d79ec29e75d9b694069b9b1d61327a9b8544df241fe99b388b9814fcb7cc"
+      2784968,
+      "b818402d976ee02f40a1261990e4f53db51a10807c34d606df1ce553c8e3f29f"
     ],
     "screens/galaxy_map/assets/ship_pictures/0_45.png": [
       1696392,
@@ -40489,172 +40069,172 @@
       "4f3819ce254615df91e2d333c9d5643be6d35fe46617b3112d6b11401e117ddf"
     ],
     "screens/galaxy_map/assets/ships/_src/crystal.png": [
-      502790,
-      "d113d27f96772f6d488585b05a545c05eed09cee650b2f9c00678abb6902790e"
+      1239449,
+      "7cdd399f352c3c8bbd9e042cd68b839c453aabb4c0b83c8f71bc88f4585c43ed"
     ],
     "screens/galaxy_map/assets/ships/_src/dragon.png": [
-      484867,
-      "15178e9b215d3d330ebad8c6e959d9e72a9c0d0ebf7de26295c5848b5f732383"
+      1239416,
+      "c12ab9baa1143932dd5c98930c358424d38a194537d8e02d4a7ebc4213948d09"
     ],
     "screens/galaxy_map/assets/ships/_src/eel.png": [
-      579184,
-      "97c7b049f5d82d88958fb4876de531ddf5bae2a841444eae9880d52382d2003b"
+      1345986,
+      "d10c3e6b3990486d8b26e01d2a2eae47793462c994f313d30f49e781909869f0"
     ],
     "screens/galaxy_map/assets/ships/_src/guardian.png": [
-      373419,
-      "552b8266ebb021a4307eb022ce57bcbd4a3df10f6fe8bc75cf0a8d4ed9490c37"
+      1713328,
+      "009a504cf8b88990e40897527c74e36c0d7d49311b1b82ac97849cbb3dbec9f8"
     ],
     "screens/galaxy_map/assets/ships/_src/hydra.png": [
-      517498,
-      "160312f216c0ac9ac7ae602bbe8b8ef9e28e082c5fa62f81922182f7d7c4ffe9"
+      1361764,
+      "0e7820b1c4dddf1b21ab151ac920fbf1e881814da3ec1ea347e042bc3b75e36c"
     ],
     "screens/galaxy_map/assets/ships/_src/player.png": [
       221078,
       "a534a2d00336cd063c5e720a45ec828b49bcf66fcb3db2fa7cbb9c7a065a02f4"
     ],
     "screens/galaxy_map/assets/stars/blue/0.png": [
-      45417,
-      "8e63fc54749d9ed7386f98dfd51e6c1ec34af2a5b9746b79cf21ed99543db10f"
+      46494,
+      "27ce92076f867b70a21eeab961b64d7c951da7788364f735889a561f3d63284e"
     ],
     "screens/galaxy_map/assets/stars/blue/1.png": [
-      26270,
-      "a25f3e2ab088281739e0049b9a28f5a96220f7068771c2ff5f8868779e430423"
+      32584,
+      "7aea7224639f82761f8657ce2e1a340d3723585566bbbc49768f769f1378039a"
     ],
     "screens/galaxy_map/assets/stars/blue/2.png": [
-      13791,
-      "aab452f3642d4b76a22cbab038c92cc7e0b17fa79c6542f0aa03ee2bd44584dd"
+      16890,
+      "1361f0666b000add389b10d204968191c41587e6dfe527ce9ba5b35df895638f"
     ],
     "screens/galaxy_map/assets/stars/blue/3.png": [
-      7604,
-      "b6f4a6b1d7526ad46f92eb54bb46eebd34ad0cbd67c8e774e5be20866cfb6b36"
+      9419,
+      "d9633157bd2b23e9a48f1c46fdc9c9616bd716a1d7a744cc32e67fbc2e206ca8"
     ],
     "screens/galaxy_map/assets/stars/blue/4.png": [
-      3547,
-      "2faa31c0494f527f63eb520919cf3a44c4a58fa2a062ec315a327855fc2bfe49"
+      4413,
+      "657a6a4dc15d8f995742307c02bf3a28b69dc4a21e0f5b77936c4ebba8339ce8"
     ],
     "screens/galaxy_map/assets/stars/blue/5.png": [
-      2253,
-      "8d980d42d8256b925e0fba18c89e7b7ed48dac34dc8cf3b50d5acef72c090963"
+      3135,
+      "8988c6c83d5a80c012994479985c2c257d386468a796a4bcca8d63d2e681d1a6"
     ],
     "screens/galaxy_map/assets/stars/brown/0.png": [
-      45631,
-      "75db0ffb201d731416a42b2533891817a4b9cde5980f76d3a416f86d8dabc2c6"
+      50490,
+      "98cc61afad32a7f4721100db09d30e01f7424f7ca4b47ed4db1ca60e6516cd50"
     ],
     "screens/galaxy_map/assets/stars/brown/1.png": [
-      23266,
-      "fd450085a944ac71cb7fa43612cd0d58515f8df040dc3a69af3ab1fe56a5265b"
+      30258,
+      "cc03b65ff45b5a544f78170be17fcde66e90c6b61a41b9c6db368b93512bb67d"
     ],
     "screens/galaxy_map/assets/stars/brown/2.png": [
-      12036,
-      "3cdc837036806cd7319adebfc48e116ca362d9cedd73fa963d58e2e0ad2c7ce8"
+      14643,
+      "6120335140bc0c61654afd6d99c96931419bc795eded434f44647bc9913461b9"
     ],
     "screens/galaxy_map/assets/stars/brown/3.png": [
-      6751,
-      "b7f3941677fb35a5a438bf9a66545b62adf7f6022f60e0659126652c1b5b1865"
+      8075,
+      "d447fba7b735d3610019c8d9c5b2361467182e78dd1ee1eb2c8fa462cbf47dd7"
     ],
     "screens/galaxy_map/assets/stars/brown/4.png": [
-      3201,
-      "1e60788118fc6c7f8c0b970e3b8505025aff5816c899224a4210ca01fd21c937"
+      3951,
+      "c6c8c5d1516c12f360daf36e340e931743cf29f012c8cbbf8a8b030d584781cf"
     ],
     "screens/galaxy_map/assets/stars/brown/5.png": [
-      2114,
-      "07fdbb5c7be17379e5afe134c095e9b9dfaa792e123c06b8616b1fe0fc9f8a06"
+      2888,
+      "5bdb474c1778b2e5219a7450b7d4b7fbc28e0a38d9cac1e874cf7a7ccf4e442e"
     ],
     "screens/galaxy_map/assets/stars/orange/0.png": [
-      46707,
-      "eebb0e2e30cbd8b9eacfcf0b5c3f8723f75a2e949cb05b374cbfc3e95da75421"
+      50795,
+      "f0ca2e45dd0f58c57221b255d46578244504e83c1bd03db17b6e5685a3a7802a"
     ],
     "screens/galaxy_map/assets/stars/orange/1.png": [
-      25786,
-      "638a652c90934d253fe44f4d15e5f84e67d00f8caba6794b5283721638fcd1a9"
+      31703,
+      "ded40fd0f6fd0a068f6a92e7743a6aa875432b4291c6cd60ab890c9b1ef954e1"
     ],
     "screens/galaxy_map/assets/stars/orange/2.png": [
-      13534,
-      "ebcee396028261f592d6bb8f1881f6b5dd11fc12582ab553b442c3492906821b"
+      16254,
+      "8f330a2c09602cca91c96a26cd0be04a26e472f0c30fd954580257c77114b9c4"
     ],
     "screens/galaxy_map/assets/stars/orange/3.png": [
-      7652,
-      "c06e8b28e48831a502452f14eb14a161bb78fc2f133efb69f6c9c22bc3cf03a5"
+      9129,
+      "15b8f1b61efdf2f2efd92efc41f1f8e337a259cc6f83201fb2b89636efe012ea"
     ],
     "screens/galaxy_map/assets/stars/orange/4.png": [
-      3854,
-      "a96d1b8e0267841a783dbeeba99f2bbe73dd50a3639b21e4d247f09b9b47da67"
+      4652,
+      "6ba48e9bc40a2d736bf4e78a91024fcf838f45c766a41da1021950b45c56c720"
     ],
     "screens/galaxy_map/assets/stars/orange/5.png": [
-      2501,
-      "86107f5e608673b60f22d385acb586f34fa984108ab6d72162dbf5e7417d3620"
+      3062,
+      "97a55fce3b16f3144099da0b903c1940c5b073654dcd6b98a4f9032376670b89"
     ],
     "screens/galaxy_map/assets/stars/red/0.png": [
-      45521,
-      "36fbbfbe0fd429dbf52f60b1a2c88ed9c159f14962900e3f50051d6826b01656"
+      50714,
+      "f6eefff14227611a556edb24330398eaaeb05c651038b2958ba64c34d696775b"
     ],
     "screens/galaxy_map/assets/stars/red/1.png": [
-      24507,
-      "2fbef77ddb53584abbfaa199d85d2b051ae803114f2d51ba372942af1504c527"
+      30805,
+      "1fad488999afe1fbebd8ef2afa48a4be6dc87666e635688177fbaac60202f0d7"
     ],
     "screens/galaxy_map/assets/stars/red/2.png": [
-      13373,
-      "aba1d12a61e3094aa0db2c012337d8b563683392e0e75b89949e8ff31bad458a"
+      15656,
+      "5ca936f761cd105fef85a9d639f4ba4a0b6557a33e9bbff8353c738c0f11a7fc"
     ],
     "screens/galaxy_map/assets/stars/red/3.png": [
-      7669,
-      "37c097d6de57788c9e8d778e080892ad3f427a39074620c6e0ecaf409762e041"
+      8709,
+      "e2adcc156c171078f2d13f16a2a6964ce0667852787a34e2c3db8b713e3643ab"
     ],
     "screens/galaxy_map/assets/stars/red/4.png": [
-      3726,
-      "aa6213def8d762d0fc750689b887da31813620dbc52dbe9c0b04b2fad79b78ff"
+      4169,
+      "cbba4c0bbfd3209dd03530f1a8bda45f0325fea6cd954f88911cec8a30b92f42"
     ],
     "screens/galaxy_map/assets/stars/red/5.png": [
-      2329,
-      "d903ecf0019501b095aea40e0de454b07fda550bee63045ddbe1a01bd4c2b8b9"
+      2887,
+      "c0c64beadc7b721bca0ddb4b9bbfc6d151f1bb437b586bf699238be8df73225c"
     ],
     "screens/galaxy_map/assets/stars/white/0.png": [
-      44460,
-      "30fd2c10753e425642f672e8974fafe827b9cfe0159bbdf3a8d9c72e8ec32ac1"
+      52898,
+      "0e0edb38e26b3ea58ed183db3aac5765bd921fd4e23290159b207a2751bf666c"
     ],
     "screens/galaxy_map/assets/stars/white/1.png": [
-      24003,
-      "f05d91175fd2ff9308b46010a36c0b5e0d7da51043c706eca0e6386bd878e6ca"
+      33698,
+      "5f4b45788ee7d609cacc9947b6611af68756279c4f6451218aadad124e9b81f7"
     ],
     "screens/galaxy_map/assets/stars/white/2.png": [
-      12767,
-      "1e4c5783ecb198f10010a2d10d06dcb2ab65d2f193889e38b76b6aa4a5f30f00"
+      17708,
+      "370fb53b88e890ae17007b2f76d602d37fa2e271f264a4522987397ed00961fb"
     ],
     "screens/galaxy_map/assets/stars/white/3.png": [
-      7105,
-      "c09c92c8f0d8be8e0b09bf8e80275201c720b926cbc10cad8d5b181041c3a10b"
+      9408,
+      "71da0f8cb1d8e43931e7fef4df8f0eae67159c96f449a8e988c66745ae3c6cae"
     ],
     "screens/galaxy_map/assets/stars/white/4.png": [
-      3379,
-      "925961a2b1aea0c8ff10115fb3c8ac5205026d62d37490f4ab868ed7e50d7954"
+      4706,
+      "66be336165c448ded2b4d2c64fe2079d56414214d66dc98d6a553988d98c0907"
     ],
     "screens/galaxy_map/assets/stars/white/5.png": [
-      2079,
-      "48e486758c8c899e8d160179a32a74cbae7f3e88d4a2cddabf04c6c0bc5645a7"
+      3271,
+      "e7f873d6cc9fa047c23e598b7defb28e2637de9163464fa02894cb2a15c4716e"
     ],
     "screens/galaxy_map/assets/stars/yellow/0.png": [
-      45971,
-      "0c09838166e5ee7880a84ef9efb83f6d88e5b836fcee5d08f385d074d66aa8c5"
+      51445,
+      "d76d3c245317e223cea164c21893432d3a7ac51f470297a920e1098f61bc24cd"
     ],
     "screens/galaxy_map/assets/stars/yellow/1.png": [
-      24886,
-      "f9db1f11928b5de1d378a8fef9c32e6ee3050446e27699763b3a87481df8bac5"
+      31641,
+      "339b0c29192442f8dd2c195ac45cb33c8e34c075652b6b190e808fd02afbc28f"
     ],
     "screens/galaxy_map/assets/stars/yellow/2.png": [
-      13317,
-      "041eeda5aefd4285ce7eecae84c8646ed3f14f6b02ab3d5d89ee5ea5c92c6ca4"
+      16276,
+      "667fb7cbb6e93b23b2baa4bef2728872d571bac4cce72083f3749f288a869e5f"
     ],
     "screens/galaxy_map/assets/stars/yellow/3.png": [
-      7433,
-      "08fd089827b03b4248033a7d5d79be6b30d611db840355d644384f88772fd918"
+      9097,
+      "6728ea4dc62debee46eb797618aaf9e0389fb5dea23956e2f352dcd4e227bb80"
     ],
     "screens/galaxy_map/assets/stars/yellow/4.png": [
-      3968,
-      "d2a264573ec0e4b648f3cc9e3908a8327dac754147cf6afe095f2377d09f38b8"
+      4582,
+      "1653024d0574b40109f8d32219bfe64df6d221ffc7cdaf4898298ef42d5cca3f"
     ],
     "screens/galaxy_map/assets/stars/yellow/5.png": [
-      2452,
-      "fc56330db856a9dbb61a3d8360c381a46910126aefba8b00c93e8e7e3f898fd5"
+      3242,
+      "a8daeee4f62e686ad86469dbad6da836235a847aa65e7ab64f0491c858c35c8d"
     ],
     "screens/ground_combat/assets/fields/arid_0.png": [
       6027904,
@@ -41368,14 +40948,6 @@
       855393,
       "bd65104f2bf11079bbfd30489f7389839a974c4eb2aae41bd7c45862452164f0"
     ],
-    "screens/select_race/assets/portraits/klackon.webp": [
-      292638,
-      "3ef4977694323ae6c4cac26ac16962c9728bcf5d4e0131585ed8a99c5cfcd30a"
-    ],
-    "screens/select_race/assets/portraits/meklar.jpg": [
-      393491,
-      "88cd2775c8b4d8649743675f28e0225c1184e4c5bb655f73eb812df8de8a8080"
-    ],
     "screens/select_race/assets/portraits/meklar.png": [
       911068,
       "90496b0402170c42a21ae8e23ebae0edea545ef2dc1f2ae7fbbd483458468176"
@@ -41391,10 +40963,6 @@
     "screens/select_race/assets/portraits/sakkra.png": [
       918018,
       "1d0062428ecb117c8ee7df9a2e9d6903f4506e4b68b05b03581da4c555e279c1"
-    ],
-    "screens/select_race/assets/portraits/silicoid.jpg": [
-      511401,
-      "5ba679baa7b7f7329997e1737cff50e55e90637e62421733f99e31ce76d3f0a4"
     ],
     "screens/select_race/assets/portraits/silicoid.png": [
       920296,
