@@ -13,8 +13,9 @@ import re
 RULES_KEY = "engine_rules"
 #: The mods of the MOD SELECTION block in the engine's own orion2re.cfg that a
 #: single player can start. `improved-mp` is left out: a new game with it ends
-#: the engine in its Lua ("new_game.postprocess produced invalid construction
-#: state", live with 2, 5 and 8 players, work order 457).
+#: the engine at its check of the changed galaxy ("new_game.postprocess
+#: produced invalid construction state", live with 2, 5 and 8 players, work
+#: order 457; the cause is in open fix 137).
 RULES = ("basic", "improved", "ice", "ice-x", "vdc-gm3")
 #: Their tech tree is another: the HD research lists hand over to the
 #: original's picture there (live, work order 457).
