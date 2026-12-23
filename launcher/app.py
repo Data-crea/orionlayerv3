@@ -249,20 +249,22 @@ class Launcher:
         y = self.selector(canvas, p, y, self.t("rules"),
                           RULE_NAMES.get(m.rules()) or self.t("rules_own"),
                           rules)
-        if m.german_missing():
-            self.art.paragraph(canvas, self.t("german_missing"), 18, "warn",
-                               p.x + 30, y, p.width - 60, limit=3)
-            self.button(canvas, pygame.Rect(p.x + 92, p.bottom - 80,
-                                            p.width - 184, 52),
-                        self.t("german_folder"), self.pick_german, size=22)
-        elif m.rules():
+        missing = m.german_missing()
+        if m.rules():           # what a rule mod costs comes first
             note = "rules_tree" if m.rules() in enginerules.OWN_TREE \
                 else "rules_note"
             self.art.paragraph(canvas, self.t(note), 18, "warn",
-                               p.x + 30, y + 6, p.width - 60, limit=3)
+                               p.x + 30, y, p.width - 60, limit=3)
+        elif missing:
+            self.art.paragraph(canvas, self.t("german_missing"), 18, "warn",
+                               p.x + 30, y, p.width - 60, limit=3)
         elif m.language() == "de" and self._plan_cached():
             self.art.paragraph(canvas, self.t("german_make"), 18, "dim",
                                p.x + 30, y + 6, p.width - 60, limit=3)
+        if missing:
+            self.button(canvas, pygame.Rect(p.x + 92, p.bottom - 80,
+                                            p.width - 184, 52),
+                        self.t("german_folder"), self.pick_german, size=22)
 
     def _plan_cached(self):
         if not hasattr(self, "_steps_wanted"):
