@@ -2,6 +2,18 @@
   "_comment": "OrionLayer's own words in German (work order 200 C, core/lang.py): the English text as OrionLayer shows it, and its German. One table for the whole program; a mod replaces it with its own assets/shared/lang/de.json (decision C-3). The game's words are not here: they come from the player's German files where the install has them, and stay English where it has none (dev:doc/briefs/200-german-inventory.md). Placeholders ({n}, %d, %s) are kept as they are.",
   "language": "de",
   "words": {
+    "Stops up to {n} damage of every hit": "Hält bis zu {n} Schaden jedes Treffers auf",
+    "{n} points per side, recharges 30% each turn": "{n} Punkte je Seite, lädt 30 % pro Runde nach",
+    "Damage hits the shield first, then the armour, then the structure. At 0 structure the ship is destroyed.": "Schaden trifft erst den Schild, dann die Panzerung, dann die Struktur. Bei 0 Struktur ist das Schiff zerstört.",
+    "beam attack +{n}": "Strahlenangriff +{n}",
+    "Damage %s per shot": "Schaden %s je Schuss",
+    "Always hits": "Trifft immer",
+    "Ignores shields": "Ignoriert Schilde",
+    "Ignores armour": "Ignoriert Panzerung",
+    "Kills marines": "Tötet Marines",
+    "No loss of damage with range": "Kein Schadensverlust auf Entfernung",
+    "Double range penalty": "Doppelter Entfernungsabzug",
+    "Envelops the target": "Umhüllt das Ziel",
     "%s Food": "%s Nahrung",
     "* INVALID *": "* UNGÜLTIG *",
     "+0.5 BC": "+0,5 MC",
@@ -928,6 +940,9 @@
     "GRAPHICS MOD": "GRAFIK-MOD",
     "MOD DETAILS": "MOD-EINZELHEITEN",
     "Which set of pictures and colours OrionLayer uses: its own default, your own mod folder (MODDING.md), or one of the graphics mods in the graphics_mods folders (shipped with OrionLayer or installed by you). Only one is used at a time. Applied at the next start.": "Welchen Satz an Bildern und Farben OrionLayer benutzt: den eigenen Standard, deinen eigenen Mod-Ordner (MODDING.md) oder einen der Grafik-Mods in den graphics_mods-Ordnern (mit OrionLayer geliefert oder von dir installiert). Es ist immer nur einer aktiv. Wirkt nach dem nächsten Start.",
-    "The chosen mod's name, version, author and description, and how many of its files are in use. Changing the choice applies it at once: the pictures are made ready, then OrionLayer loads the mod in place, on the same screen; the game keeps running.": "Name, Version, Autor und Beschreibung des gewählten Mods und wie viele seiner Dateien benutzt werden. Eine Änderung der Auswahl wirkt sofort: die Bilder werden vorbereitet, dann lädt OrionLayer den Mod an Ort und Stelle auf demselben Screen; das Spiel läuft weiter."
+    "The chosen mod's name, version, author and description, and how many of its files are in use. Changing the choice applies it at once: the pictures are made ready, then OrionLayer loads the mod in place, on the same screen; the game keeps running.": "Name, Version, Autor und Beschreibung des gewählten Mods und wie viele seiner Dateien benutzt werden. Eine Änderung der Auswahl wirkt sofort: die Bilder werden vorbereitet, dann lädt OrionLayer den Mod an Ort und Stelle auf demselben Screen; das Spiel läuft weiter.",
+    "Residential Area": "Wohngebiet",
+    "Rubble": "Trümmer",
+    "BUILDINGS": "GEBÄUDE"
   }
 }

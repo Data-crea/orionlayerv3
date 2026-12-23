@@ -322,13 +322,6 @@
     "none": 159,
     "_heading_note": "HESTRNGS 0x9D 'Weapons:', 0x9E 'Specials:' and 0x9F 'None' - the fleet screen's own words for the same lists (FLT2::Print_Scanned_Ship_Data_, flt2.cpp:524-750). The English words in monsterpanel.py are used only while HESTRNGS is not extracted.",
     "star_scale": 2.0,
-    "_star_note": "HD EXTENSION monster_stars: device px per native px of the star field behind the creature (sysstars); 2.0 is about the system window's own density at 1920x1080.",
-    "rows": {
-      "class": 4,
-      "hit_points": 4,
-      "weapons": 6,
-      "specials": 9
-    },
-    "_rows_note": "Row bands in each list box, heading included: the Guardian mounts five weapons (six rows) and carries eight specials (nine rows), the most of any monster."
+    "_star_note": "HD EXTENSION monster_stars: device px per native px of the star field behind the creature (sysstars); 2.0 is about the system window's own density at 1920x1080."
   }
 }

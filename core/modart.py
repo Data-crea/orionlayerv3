@@ -80,6 +80,16 @@ NOT_LISTED = {
     "screens/select_race/assets/icons/*/*.png":
         "Data's own trait and government icons (racepanel.py), "
         "OrionLayer's, not the game's",
+    # 22 December 2026: interface pieces painted for OrionLayer (Astra),
+    # not the game's; a mod replaces one at the same path under mods/
+    "screens/colony/assets/grid/*.png":
+        "the city's plate, house and rubble (colcity), OrionLayer's",
+    "screens/audience/assets/menu/*.png":
+        "the audience's steel menu (aumenu), OrionLayer's",
+    "screens/design_box/assets/astra/*.png":
+        "the weapon picker's steel window (dbconsole), OrionLayer's",
+    "screens/ground_combat/assets/fields/*.png":
+        "the painted battlefields (gcfield), OrionLayer's",
     "screens/galaxy_map/assets/_black_hole_src.png":
         "the source of black_hole.png (tools/make_black_hole_master.py)",
     # Work order 205 moved the pictures nothing loaded — the galaxy map's

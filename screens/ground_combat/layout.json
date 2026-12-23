@@ -6,6 +6,8 @@
     "deviation_field_window": "DEVIATION \u2014 the scene from gcgeom.FieldMap.top down at one integer scale in the field panel, centred; the original shows the whole 640 x 480 picture under its boxes.",
     "deviation_beam_jitter": "DEVIATION \u2014 a beam's colour jitter uses HD's own random; the engine's draws advance the fight's seed, which HD does not replay.",
     "omission_ground_buildings": "OMISSION \u2014 the colony's buildings on the scene (COLONY::Draw_Colony_Bldgs_, colgcbt.cpp:862) are not drawn: HD places no building on a colony's ground yet ([colony.buildings], parked since work order 180).",
+    "deviation_field_spread": "DEVIATION field_spread \u2014 on a painted battlefield the fight's native places are spread over the whole field panel (gcgeom.FillMap), across and down by unlike steps; the sprites keep their proportion at one integer scale.",
+    "hd_extension_painted_battlefield": "HD EXTENSION painted_battlefield \u2014 Astra's painting of the world fills the field panel in place of the original's scene; without one, the scene as before.",
     "hd_extension_shell": "HD EXTENSION \u2014 the screen shell (decisions 86-90): the title on the plate, the two boxes and the field as panels of the content rectangle."
   }
 }

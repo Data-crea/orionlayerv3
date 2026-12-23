@@ -9600,6 +9600,50 @@
       1101,
       "01017b8c4dfc030669363b89d9feae529da16ea778546aec5f0b47192cf4d110"
     ],
+    "screens/audience/assets/menu/emblem_ring.png": [
+      29559,
+      "6476a282459afe12d115b460f6c3a849fca8075951b37125985960672d4e386d"
+    ],
+    "screens/audience/assets/menu/leiste.png": [
+      42141,
+      "032df84b08a08a321e1d200f61cb5efd2da32e840b530f5fab5dc5ac397786d2"
+    ],
+    "screens/audience/assets/menu/menue_fenster.png": [
+      42170,
+      "f0c991c0424768d01c9ad64cfa1e049ed86213629ade0e0dd10c197648aa777c"
+    ],
+    "screens/audience/assets/menu/menue_titel.png": [
+      8245,
+      "82db1c87a25994d40eaad063c00346ba9585b77e55440bbf378f465c0989b32f"
+    ],
+    "screens/audience/assets/menu/trenner.png": [
+      3417,
+      "ce9c0f6b54f1481644d367f6b16a319414dba79cd5550b58b3df97f2c8a16cce"
+    ],
+    "screens/audience/assets/menu/zeile_gesperrt.png": [
+      4700,
+      "eddd09ca42399e6595a8e5a5e9780cf82b26faa556c6728e68653bd9edf3c122"
+    ],
+    "screens/audience/assets/menu/zeile_normal.png": [
+      5960,
+      "d564bb450b6cb0f21935472318b86a15446ffc76409251522280f10e21b68cfb"
+    ],
+    "screens/audience/assets/menu/zeile_zeiger.png": [
+      7751,
+      "7135d74858f66bc972537afa3ae1f19fef9466e4a65d820b293efdb0fda48b14"
+    ],
+    "screens/colony/assets/grid/house.png": [
+      732318,
+      "1061482f68fad758f57f667957e4d5bba36f615071a68bf590a9dc5efe767df9"
+    ],
+    "screens/colony/assets/grid/plate.png": [
+      42612,
+      "79fb3806d5dfb9b690cbd45777005ee983811070c3e3fc571fed0cbc8a7d6e15"
+    ],
+    "screens/colony/assets/grid/rubble.png": [
+      454706,
+      "77be890241b19714c0685b2c1715654eb78435466b332aaeff42f057fabbecb5"
+    ],
     "screens/colony_summary/assets/_src/output/low_moral.png": [
       709567,
       "5bc347f5c49614f99b15e0e7839ddd5899084f97ee90fbcb302e9b7b5c7b616d"
@@ -11416,6 +11460,46 @@
       6097,
       "4ee4394f9f64aef72d594b55d858727f492338faa64bb29cf76890ecb2f92d27"
     ],
+    "screens/design_box/assets/astra/fenster.png": [
+      37046,
+      "41616602b005f918bd3fdd89a34513c341b55ba75f3e3aee23d9bbf460e3ba95"
+    ],
+    "screens/design_box/assets/astra/kasten.png": [
+      17437,
+      "1bcb4e9277d22cea17ecd6c710d7b86f05a192f2be3a977462e63dcc95eb9346"
+    ],
+    "screens/design_box/assets/astra/taste_gesperrt.png": [
+      21371,
+      "54d59f34897d5dbce85266495d98c27a409bdb886407641a8972b1e202942588"
+    ],
+    "screens/design_box/assets/astra/taste_hell.png": [
+      61037,
+      "2ca631702e6b01fe3097fb4ba106bbadaa178c1020171521fa0fdf1b1a81b8a8"
+    ],
+    "screens/design_box/assets/astra/taste_normal.png": [
+      65960,
+      "b53eab0055e64bbdcd0d9f640d4e7f2d2daae0f84b337ca6426976eb47d44c50"
+    ],
+    "screens/design_box/assets/astra/taste_zeiger.png": [
+      62618,
+      "70231c51dba14d526086a9c0e4cb676f1a4db889a20588282ae8efb94a86991f"
+    ],
+    "screens/design_box/assets/astra/titel.png": [
+      9307,
+      "e1503485a966ff1c0dfa5ab4f20413d88e02d29a5fba1faeadd3a85931a062d0"
+    ],
+    "screens/design_box/assets/astra/trennlinie.png": [
+      706,
+      "46994ee5c63ab936cf67920e5d99a6c118169d41117d3f2758dfffd361baf1f3"
+    ],
+    "screens/design_box/assets/astra/zeile_gewaehlt.png": [
+      7049,
+      "d5e0a36a768c7f477aae9a6466d415d7af0a103fdb1eaa51b6143cf8a9e901d6"
+    ],
+    "screens/design_box/assets/astra/zeile_zeiger.png": [
+      6537,
+      "f0790deb9cdc3609cb6fbe5b39c133889a86705aeaa302d581cf5642265f6373"
+    ],
     "screens/empire_identity/assets/homeworld.png": [
       2987190,
       "b04579469824b6ef6da8cdc09085b76bba51adaf702c63e0e18d697ce1090c45"
@@ -11771,6 +11855,94 @@
     "screens/galaxy_map/assets/stars/yellow/5.png": [
       2452,
       "fc56330db856a9dbb61a3d8360c381a46910126aefba8b00c93e8e7e3f898fd5"
+    ],
+    "screens/ground_combat/assets/fields/arid_0.png": [
+      6027904,
+      "56b49c0c248f33a0cf6aea2e1533660b3eb004ecb89392862db630c0eaffe506"
+    ],
+    "screens/ground_combat/assets/fields/arid_1.png": [
+      7182820,
+      "317df950d078c7308b8c47b88bc7d1a693b01916fc6aa247ecbb380c9e78f9c5"
+    ],
+    "screens/ground_combat/assets/fields/arid_2.png": [
+      6815771,
+      "022dc4d995e3008362e18067be8a4e7c720c5b64766f9864a83cfd1ae1fb445c"
+    ],
+    "screens/ground_combat/assets/fields/barren_0.png": [
+      6988972,
+      "53e3ae2b76393bfed209bb3cf1e47f6310d6e4e7ba320ec02e54173f45ca256a"
+    ],
+    "screens/ground_combat/assets/fields/barren_1.png": [
+      6427212,
+      "cc5e94034e7213713997ffa13b677ce9d79c5e8bacba1ea5bcdebfad3b09e15f"
+    ],
+    "screens/ground_combat/assets/fields/barren_2.png": [
+      6443276,
+      "010fb01d3dd0672253b5c470e07c0d698650cae98bd51590ae7b76364cd30147"
+    ],
+    "screens/ground_combat/assets/fields/desert_0.png": [
+      6607322,
+      "c25dbd86b6cad9f79f1b4970635a516f02ebb41f6d18f87c4191bbe1ba867e6e"
+    ],
+    "screens/ground_combat/assets/fields/desert_1.png": [
+      6177131,
+      "9793f1a45b051489a5ce69e9d5b0532818c09f382f9fd7a50e751a381c23f46b"
+    ],
+    "screens/ground_combat/assets/fields/desert_2.png": [
+      6085467,
+      "7c0a6d85533dc100a0074e236ec04df58ce89ac6093f992f6f9150b7e5d20ba5"
+    ],
+    "screens/ground_combat/assets/fields/gaia.png": [
+      6614591,
+      "fe9ce0ce85603170247c789960bf47d81cc58678daf628884ba8ff4bc1bc1641"
+    ],
+    "screens/ground_combat/assets/fields/ocean.png": [
+      6018825,
+      "093091142d0d4de79d5818e8f63974963cc8b3dc841170fbf752f3d301f1f418"
+    ],
+    "screens/ground_combat/assets/fields/radiated_0.png": [
+      6816851,
+      "b5c48b9d1236ac50a06167c773c5f675662f6847cdda670c6079db3d607ed3bb"
+    ],
+    "screens/ground_combat/assets/fields/radiated_1.png": [
+      7092442,
+      "92876185ad7f3519d0e04c1e54c4d9b041c944f9846f66e0c0c86ad0667e47e1"
+    ],
+    "screens/ground_combat/assets/fields/radiated_2.png": [
+      6758263,
+      "56c5a006e1d423aeb4e6fbdd493e9ab0c0fc91c327c1952aff439ac51acb008d"
+    ],
+    "screens/ground_combat/assets/fields/swamp_0.png": [
+      6076946,
+      "64beb121032fa35817166f2f3a576dd0d49bc6880a3163888ac91b69f28cc17b"
+    ],
+    "screens/ground_combat/assets/fields/swamp_1.png": [
+      5781942,
+      "f5556710a32008cff0b19ad579c6dac9d5f10cb14237787f0a8683c121198cfe"
+    ],
+    "screens/ground_combat/assets/fields/swamp_2.png": [
+      6664344,
+      "7f7c8426d30cbecafb453819203cd566914bbdaf96b81207e037629e8cdbbd6a"
+    ],
+    "screens/ground_combat/assets/fields/terran.png": [
+      6522896,
+      "790688bf83e9f29664635361e1632be7f47445cd4aaafc54a972883d2b9769e8"
+    ],
+    "screens/ground_combat/assets/fields/toxic_0.png": [
+      7217837,
+      "e7721c9f98efedf0f44fc3404bcd2a353e1d37174d4daaa704390f8e6030b9df"
+    ],
+    "screens/ground_combat/assets/fields/toxic_1.png": [
+      7161992,
+      "d8d33730ef6a12725413ca7f74d14022c415bd763fdf6bc5f41f3adff8a12dc3"
+    ],
+    "screens/ground_combat/assets/fields/toxic_2.png": [
+      6709336,
+      "4aee51ac78f0afd28355762d4a8876cb1f666f629985dea186a5899f6d9683c2"
+    ],
+    "screens/ground_combat/assets/fields/tundra.png": [
+      6960108,
+      "4f0ef0a3783ce97c0884da2a8bf475151ea06d01df1b6853dc38780668349f52"
     ],
     "screens/leaders/assets/portraits/colony_leaders/01_kimbuzzi.png": [
       380226,

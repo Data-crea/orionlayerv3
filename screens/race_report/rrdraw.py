@@ -81,8 +81,14 @@ def draw_column(surface, screen, view, words, art):
              infodraw.HIGH)
     _centred(surface, screen, text, geom.TEXT, "skill", infodraw.READ)
     if spies:
-        racesdraw.draw_icons(surface, screen, geom.SPY_GROUP, spies,
-                             int(p.race), art)
+        # DEVIATION `report_spies_large`: original = the icons at their own
+        # size in the strip (`Draw_Icon_Group_`) ; HD = drawn half again as
+        # large, standing on the strip's lower edge as on the Races screen,
+        # in its left 74 columns so the count's words stay clear
+        x0, y0, _x1, y1 = geom.SPY_GROUP
+        racesdraw.draw_icons(surface, screen, (x0, y0, x0 + 74, y1), spies,
+                             int(p.race), art, field=geom.FIELDS[2],
+                             grow=1.5)
     sx, sy, sw = geom.SPY_LINE
     # HD EXTENSION ui_fit: the count stands in the right 60 % of its line,
     # clear of the spy figures (it was centred over the third one)

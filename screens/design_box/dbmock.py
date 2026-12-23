@@ -14,6 +14,8 @@ from core import nativedraw as nd
 from core.hud import hover as hud_hover
 from core.hud import text as hudtext
 
+from . import dbconsole
+
 
 def accent():
     return hudtext.colour("label")
@@ -21,6 +23,9 @@ def accent():
 
 def row_rule(surface, rect):
     """The faint rule under a row, the accent at a quarter of its light."""
+    if dbconsole.available():
+        dbconsole.rule(surface, rect.x, rect.bottom - 2, rect.w, 5)
+        return
     col = tuple(int(c * 0.28) for c in accent())
     # LOOK EXCEPTION marking: the faint rule between two picker rows in the frame colour's accent (Data's mockup of 25 November 2026)
     pygame.draw.line(surface, col, (rect.x, rect.bottom - 1),
@@ -29,6 +34,9 @@ def row_rule(surface, rect):
 
 def hover_bar(surface, rect):
     """The bar under the pointer: a dark accent fill under a lit outline."""
+    if dbconsole.available():
+        dbconsole.nine(surface, "zeile_zeiger", rect)
+        return
     col = accent()
     # LOOK EXCEPTION marking: the picker's row under the pointer on a bar in the frame colour's accent (Data's mockup)
     fill = pygame.Surface(rect.size, pygame.SRCALPHA)

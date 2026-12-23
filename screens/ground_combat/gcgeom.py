@@ -107,6 +107,33 @@ class FieldMap:
                 self.rect.y + (ny - self.top) * self.scale)
 
 
+class FillMap:
+    """**DEVIATION `field_spread`.** Under a painted battlefield the whole
+    panel is the field, so the fight's native places are spread over it (x
+    over the 640 columns, y over the scene's rows from `SCENE_TOP` to the
+    foot, the two steps unlike); the sprites keep their own proportion at
+    one integer scale. Without a painting `FieldMap` stands."""
+
+    def __init__(self, layout, panel):
+        from core.hud import shell
+        self.clip = self.rect = shell.inner(pygame.Rect(panel), layout)
+        self.sx = self.rect.w / NATIVE_W
+        self.sy = self.rect.h / (NATIVE_H - SCENE_TOP)
+        self.scale = max(1, round((self.sx + self.sy) / 2))
+
+    def point(self, nx, ny):
+        return (round(self.rect.x + nx * self.sx),
+                round(self.rect.bottom - (NATIVE_H - ny) * self.sy))
+
+    def place(self, pic, nx, ny, foot=True):
+        """Where the sprite `pic` (already scaled) of native top-left
+        (nx, ny) goes: its foot (or its middle) stays on its spot."""
+        w, h = pic.get_width() / self.scale, pic.get_height() / self.scale
+        x, y = self.point(nx + w / 2, ny + (h if foot else h / 2))
+        return (x - pic.get_width() // 2,
+                y - (pic.get_height() if foot else pic.get_height() // 2))
+
+
 class BoxMap:
     """A summary box's native pixels (relative to the box) -> window
     pixels inside its panel: the field's scale, the box centred."""

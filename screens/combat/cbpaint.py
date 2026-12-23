@@ -352,6 +352,16 @@ def has_own(art, colour, picture, facing, glow=0):
     """True when `colour` has its own painted file for this ship's frame
     or its facing's frame 0 (`cmbtshp/<colour * 45 + picture>_<frame>`)."""
     stored, _m, _f = cbart.stored_facing(facing)
+    # HD EXTENSION `livery` (Data, 22 December 2026): the player's own ships
+    # with livery masks take the chosen livery; a painted file of one colour
+    # (Astra's red fleet) would leave them outside it. Other owners keep
+    # their painted files (MODDING.md). Frame 0's mask answers for every
+    # facing, so a ship never changes paint as it turns
+    liv = getattr(art, "livery", None)
+    if liv is not None and liv.own == int(colour) and art.painted_file(
+            "cmbtshp", livery.mask_name(picture, 0, "light"),
+            int(picture)) is not None:
+        return False
     frame = 4 * stored + max(0, min(3, int(glow)))
     own = int(colour) * 45 + int(picture)
     return art._painted("cmbtshp", own, frame) is not None or \

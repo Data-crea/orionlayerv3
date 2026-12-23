@@ -64,12 +64,12 @@ import logging
 
 import pygame
 
-from core import fontscale
 from core import nativedraw as nd
 from core import nativeview as nat
 
 from . import colart
 from . import colgeom as geom
+from . import colcity
 
 log = logging.getLogger("colony")
 
@@ -421,6 +421,9 @@ def draw(surface, rect, art, placement, climate, bg, *, roads=()):
     if rect is None or placement is None or not art.available or \
             art.glass() is None or not art.has("bldgcell_1_0"):
         return False
+    # HD EXTENSION `building_city_lattice`
+    if colcity.available() and colcity.complete(placement):
+        return colcity.draw(surface, rect, placement)
     k, dest = block_rect(rect)
     pic = layer(art, placement, climate, bg, k, sat_lift(rect, k),
                 roads=roads)
@@ -483,40 +486,15 @@ def list_geometry(screen, n, placement):
     window pixels, recomputed from the layout each time (P809).
 
     Without sprites (`placement` None) the original's own native rows
-    (`colgeom.building_row`). With them the list stands in the box
-    `col_buildings` (HD EXTENSION `building_list_box`): the rows from its
-    top, each as tall as the original's row or, when `n` of them would run
-    past the box's foot (37 of them can), squeezed to it. The returned box
-    is the panel round the rows, never larger than the box; a box too small
-    for a row at all (below one pixel a row) lists the rows that fit and no
-    more, so nothing is drawn or hit outside it."""
+    (`colgeom.building_row`). With them the list
+    stands at the box `col_buildings` (HD EXTENSION `building_list_box`),
+    folded and scrolling (`collist`, HD EXTENSION `building_list_fold`):
+    a row out of sight is an empty rect, so the rows stay in the buildings'
+    order and nothing is hit there."""
+    if placement is not None:
+        from . import collist          # collist draws with this module
+        return collist.geometry(screen, n)
     layout = screen.layout
-    box = screen.box_screen_rect(LIST_BOX) if placement is not None else None
-    if box is not None and fontscale.factor() > 1.0:
-        # the words grow with the text size, so the box does (Data, 15
-        # November 2026: the names were drawn small even at the largest
-        # size, shrunk to a box that stayed as it was)
-        box = pygame.Rect(box.x, box.y, int(box.w * fontscale.factor()),
-                          box.h)
-    if box is not None and n > 0:
-        pad = max(2, nd.rect(layout, (0, 0, 2, 0)).w)
-        nat = nd.rect(layout, geom.building_row(0)).h
-        # HD EXTENSION `ui_fit`: the native pitch was 1.15 x the words (they
-        # touched, and more with the text-size factor); 1.4 x the row's font,
-        # the box's room still bounds it
-        from . import coldraw
-        nat = max(nat, int(coldraw.font(layout, "small_hd")
-                           * max(1.0, fontscale.factor()) * 1.4))
-        room = box.h - 2 * pad
-        if box.w > 2 * pad and room > 0:
-            pitch = max(1, min(nat, room // n))
-            shown = min(n, room // pitch)
-            x0, w = box.x + pad, box.w - 2 * pad
-            rows = [pygame.Rect(x0, box.y + pad + i * pitch, w, pitch)
-                    for i in range(shown)]
-            return pygame.Rect(box.x, box.y, box.w,
-                               shown * pitch + 2 * pad), rows
-        return box, []
     rows = [nd.rect(layout, geom.building_row(i)) for i in range(n)]
     return nd.rect(layout, geom.building_box(n)), rows
 

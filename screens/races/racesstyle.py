@@ -55,7 +55,10 @@ def treaty_edge(surface, rect, colour, treaty, scale):
     k = 0.55 if treaty == 0 else 1.0
     col = tuple(int(v * k) for v in colour)
     # LOOK EXCEPTION data: the treaty state in its semantic colour (bar)
-    pygame.draw.rect(surface, col, (rect.x, rect.y, w, rect.h))
+    # DEVIATION `war_edge_even`: at war (4 and up) no thick bar on the left,
+    # the war outline alone, equally thin all round
+    if treaty < 4:
+        pygame.draw.rect(surface, col, (rect.x, rect.y, w, rect.h))
     if treaty >= 4:
         # LOOK EXCEPTION data: the war outline in the treaty colour
         pygame.draw.rect(surface, col, rect, max(1, int(round(scale))))

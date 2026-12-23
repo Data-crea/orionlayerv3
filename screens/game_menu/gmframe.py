@@ -62,11 +62,11 @@ def _map_cutout(screen):
 #: and the panel's glow needs room.
 MARGIN = 14
 
-#: HD EXTENSION `ui_r3` (Data, 28 Nov 2026: the menu panel read far too big
-#: for its content): the placed body is this share of the largest box that
-#: fits the free area, still centred in it. Fonts follow the design
-#: system's roles, not this factor, so only the panel and its rects shrink.
-SHRINK = 0.75
+#: The placed body's share of the largest box that fits the free area,
+#: centred in it. All of it (Data, 22 December 2026; it was 0.75 since
+#: `ui_r3`): fonts follow the design system's roles, so a smaller panel
+#: squeezed the long words back and the text size setting changed nothing.
+SHRINK = 1.0
 
 
 def free_area(screen):

@@ -44,7 +44,7 @@ from core import groupfit, textfit
 from core import nativedraw as nd
 from core.hud import system
 
-from . import gcart, gcgeom as geom
+from . import gcart, gcfield, gcgeom as geom
 
 #: `_player_font_color_array` (colony.cpp:153-162): a player colour's font
 #: colours, set shadow-down (`Set_Font_Style_Shadow_Down_`, fonts.cpp:824-
@@ -150,10 +150,15 @@ def draw(surface, screen, popup, state):
     lay = screen.app.layout
     field = screen.box_screen_rect(geom.FIELD)
     if field is not None:
-        fm = geom.FieldMap(lay, field)
+        painted = gcfield.picture(f.climate, f.bg)
+        fm = geom.FieldMap(lay, field) if painted is None \
+            else geom.FillMap(lay, field)
         old = surface.get_clip()
         surface.set_clip(fm.clip)
-        _scene(surface, f, fm)
+        if painted is None:
+            _scene(surface, f, fm)
+        else:
+            _painted(surface, painted, fm)
         _units(surface, f, fm)
         _beams(surface, f, fm)
         _flics(surface, f, fm, f.inv.get("flics") or [])
@@ -165,6 +170,33 @@ def draw(surface, screen, popup, state):
         r = screen.box_screen_rect(name)
         if r is not None:
             _box(surface, f, geom.BoxMap(lay, r, scale), side)
+
+
+_covered = {}
+
+
+def _painted(surface, pic, fm):
+    """HD EXTENSION `painted_battlefield`: the painting covers the whole
+    field, its foot kept (the units stand on the lower half)."""
+    r = fm.rect
+    # The source is kept with the scaled copy: a freed picture's id may be
+    # the next world's, which would draw the old painting.
+    key = (id(pic), r.size)
+    got = _covered.get(key)
+    if got is None or got[0] is not pic:
+        k = max(r.w / pic.get_width(), r.h / pic.get_height())
+        _covered.clear()
+        got = _covered[key] = (pic, pygame.transform.smoothscale(
+            pic, (round(pic.get_width() * k), round(pic.get_height() * k))))
+    got = got[1]
+    surface.blit(got, ((r.w - got.get_width()) // 2 + r.x,
+                       r.bottom - got.get_height()))
+
+
+def _at(fm, pic, x, y, foot=True):
+    if isinstance(fm, geom.FillMap):
+        return fm.place(pic, x, y, foot)
+    return fm.point(x, y)
 
 
 def _scene(surface, f, fm):
@@ -209,7 +241,7 @@ def _units(surface, f, fm):
             f.colours[1 if u["side"] == 1 else 0]
         pic = _sprite(f, f"gcbt_{entry}", u["frame"], colour, fm.scale)
         if pic is not None:
-            surface.blit(pic, fm.point(u["x"], u["y"]))
+            surface.blit(pic, _at(fm, pic, u["x"], u["y"]))
 
 
 def beam_pixels(x1, y1, x2, y2, colour, rng=random):
@@ -272,7 +304,8 @@ def _beams(surface, f, fm):
                                        b["colour"]):
             x, y = fm.point(nx, ny)
             # LOOK EXCEPTION transcription: a beam's pixels in the original's palette colours (bolt.cpp:153-260)
-            surface.fill(f.rgb(idx), (x, y, s, s))
+            surface.fill(f.rgb(idx), (x, y, max(s, int(getattr(fm, "sx", s)) + 1),
+                                      s))
 
 
 def _flics(surface, f, fm, flics):
@@ -282,7 +315,7 @@ def _flics(surface, f, fm, flics):
             continue
         pic = _sprite(f, stem, e["frame"], 2, fm.scale)
         if pic is not None:
-            surface.blit(pic, fm.point(e["x"], e["y"]))
+            surface.blit(pic, _at(fm, pic, e["x"], e["y"], False))
 
 
 def _text(surface, screen, words, x, y, size, colour, align="left", w=600,

@@ -381,9 +381,9 @@
       "name": "monster_box",
       "rect": [
         65,
-        164,
-        854,
-        600
+        120,
+        1130,
+        750
       ],
       "style": {
         "skin": "thin_border"
@@ -393,9 +393,9 @@
       "name": "monster_title",
       "rect": [
         76,
-        173,
-        831,
-        46
+        130,
+        1108,
+        50
       ],
       "style": {
         "skin": "text",
@@ -406,8 +406,8 @@
     {
       "name": "monster_close",
       "rect": [
-        782,
-        175,
+        1048,
+        134,
         126,
         42
       ],
@@ -421,9 +421,9 @@
       "name": "monster_picture",
       "rect": [
         80,
-        240,
-        368,
-        395
+        196,
+        420,
+        520
       ],
       "style": {
         "skin": "thin_border"
@@ -432,10 +432,10 @@
     {
       "name": "monster_class",
       "rect": [
-        461,
-        237,
-        208,
-        139
+        514,
+        194,
+        326,
+        156
       ],
       "style": {
         "skin": "text",
@@ -445,10 +445,10 @@
     {
       "name": "monster_hitpoints",
       "rect": [
-        671,
-        237,
-        243,
-        139
+        846,
+        194,
+        338,
+        156
       ],
       "style": {
         "skin": "text",
@@ -458,10 +458,10 @@
     {
       "name": "monster_weapons",
       "rect": [
-        461,
-        381,
-        225,
-        256
+        514,
+        356,
+        326,
+        364
       ],
       "style": {
         "skin": "text",
@@ -471,10 +471,10 @@
     {
       "name": "monster_specials",
       "rect": [
-        686,
-        381,
-        227,
-        256
+        846,
+        356,
+        338,
+        364
       ],
       "style": {
         "skin": "text",
@@ -485,9 +485,9 @@
       "name": "monster_text",
       "rect": [
         76,
-        647,
-        831,
-        104
+        728,
+        1108,
+        130
       ],
       "style": {
         "skin": "text",
@@ -889,9 +889,9 @@
       "name": "monster_box",
       "rect": [
         65,
-        164,
-        854,
-        600
+        120,
+        1130,
+        750
       ],
       "style": {
         "skin": "thin_border"
@@ -901,9 +901,9 @@
       "name": "monster_title",
       "rect": [
         76,
-        173,
-        831,
-        46
+        130,
+        1108,
+        50
       ],
       "style": {
         "skin": "text",
@@ -914,8 +914,8 @@
     {
       "name": "monster_close",
       "rect": [
-        782,
-        175,
+        1048,
+        134,
         126,
         42
       ],
@@ -929,9 +929,9 @@
       "name": "monster_picture",
       "rect": [
         80,
-        240,
-        368,
-        395
+        196,
+        420,
+        520
       ],
       "style": {
         "skin": "thin_border"
@@ -940,10 +940,10 @@
     {
       "name": "monster_class",
       "rect": [
-        461,
-        237,
-        208,
-        139
+        514,
+        194,
+        326,
+        156
       ],
       "style": {
         "skin": "text",
@@ -953,10 +953,10 @@
     {
       "name": "monster_hitpoints",
       "rect": [
-        671,
-        237,
-        243,
-        139
+        846,
+        194,
+        338,
+        156
       ],
       "style": {
         "skin": "text",
@@ -966,10 +966,10 @@
     {
       "name": "monster_weapons",
       "rect": [
-        461,
-        381,
-        225,
-        256
+        514,
+        356,
+        326,
+        364
       ],
       "style": {
         "skin": "text",
@@ -979,10 +979,10 @@
     {
       "name": "monster_specials",
       "rect": [
-        686,
-        381,
-        227,
-        256
+        846,
+        356,
+        338,
+        364
       ],
       "style": {
         "skin": "text",
@@ -993,9 +993,9 @@
       "name": "monster_text",
       "rect": [
         76,
-        647,
-        831,
-        104
+        728,
+        1108,
+        130
       ],
       "style": {
         "skin": "text",

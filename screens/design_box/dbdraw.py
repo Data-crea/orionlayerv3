@@ -77,7 +77,7 @@ from core import nativedraw as nd
 from screens.ship_design import sdart
 
 from screens.build_queue import bqfit
-from . import dbfit, dbmock, dbpics, dbgeom as geom
+from . import dbconsole, dbfit, dbmock, dbpics, dbgeom as geom
 
 
 def _t(surface, screen, words, x, y, w, key="value", role="value",
@@ -156,13 +156,71 @@ def draw(surface, screen, box, names):
     # HD EXTENSION `solid_panel` (Data, 2 November 2026): the picker's box
     # is opaque — the designer's page under it showed through the glass
     r = nd.rect(layout, _rect(box.base))
-    hud.panel(surface, r, layout.scale, solid=True)
-    hud.title_plate(surface, r.centerx, r.top, layout.scale,
-                    screen.word(f"box_{box.kind}"),
-                    style_renderer=screen.style)
+    if dbconsole.available():           # HD EXTENSION `picker_steel`
+        dbconsole.window(surface, r, screen.word(f"box_{box.kind}"))
+        _table_box(surface, screen, box, r)
+    else:
+        hud.panel(surface, r, layout.scale, solid=True)
+        hud.title_plate(surface, r.centerx, r.top, layout.scale,
+                        screen.word(f"box_{box.kind}"),
+                        style_renderer=screen.style)
     {"generic": _generic, "weapon": _weapon,
      "special": _special}[box.kind](surface, screen, box, names)
     _buttons(surface, screen, box)
+
+
+def _table_box(surface, screen, box, r):
+    """The table's inset box, its head strip and (weapon) the two rules
+    round the filter band."""
+    kk = dbconsole.k(surface)
+    rows = [(y, nd.rect(screen.layout, _rect(f)))
+            for y, _row_, f in box.rows() if f is not None]
+    if not rows:
+        return
+    bx, by = box.origin
+    head = {"weapon": rows and box.rows()[0][0] - geom.WEAPON_ROW_DY
+            + geom.WEAPON_HEAD_DY,
+            "special": by + geom.SPECIAL_HEAD_DY,
+            "generic": by + geom.GENERIC_HEAD_Y}[box.kind]
+    head_y = nd.point(screen.layout, 0, head)[1] - round(20 * kk)
+    left = min(f.x for _y, f in rows) - round(48 * kk)
+    right = max(f.right for _y, f in rows) + round(47 * kk)
+    left, right = max(left, r.x + round(30 * kk)), \
+        min(right, r.right - round(30 * kk))
+    bottom = max(f.bottom for _y, f in rows) + round(40 * kk)
+    if box.cancel is not None:      # the frame never runs under a button
+        cancel = button_rect(screen.layout, box.cancel)
+        if cancel.x < right and cancel.y < bottom < cancel.bottom:
+            bottom = max(cancel.y - round(6 * kk),
+                         max(f.bottom for _y, f in rows) + 2)
+    dbconsole.nine(surface, "kasten", (left, head_y - round(12 * kk),
+                                       right - left,
+                                       bottom - head_y + round(12 * kk)))
+    dbconsole.head_strip(surface, (left + round(12 * kk), head_y,
+                                   right - left - round(24 * kk),
+                                   round(72 * kk)))
+    filters = [f for f in box.filter_fields() if f is not None] \
+        if box.kind == "weapon" else []
+    if filters:
+        top = nd.point(screen.layout, 0, filters[0].y)[1]
+        for y in (top - round(77 * kk), top + round(192 * kk)):
+            dbconsole.rule(surface, left, y, right - left)
+
+
+def _inner_box(surface, screen, rect):
+    """A box inside the picker: the steel inlay, else the HUD's box."""
+    if dbconsole.available():
+        dbconsole.nine(surface, "kasten", nd.rect(screen.layout, rect))
+    else:
+        nd.draw_box(surface, screen, rect)
+
+
+def _lit(surface, screen, rect):
+    """The chosen row or switched-on modification."""
+    if dbconsole.available():
+        dbconsole.nine(surface, "zeile_gewaehlt", rect)
+    else:
+        hud.panel(surface, rect, screen.layout.scale, lit=True, dense=True)
 
 
 def _generic(surface, screen, box, names):
@@ -190,13 +248,15 @@ def _generic(surface, screen, box, names):
         if _field is not None:
             # the row as its TEXT stands: the engine's field starts a little
             # below the line it is for (`Add_Generic_Replacement_Fields`)
-            fr = nd.rect(screen.layout, (_field.x, y - 5, _field.x_end,
-                                         y + geom.GENERIC_STEP - 6))
+            # the steel's bar is lower than the HUD's: 2 base px down,
+            # so it stands round the words
+            off = 2 if dbconsole.available() else 0
+            fr = nd.rect(screen.layout, (_field.x, y - 5 + off, _field.x_end,
+                                         y + geom.GENERIC_STEP - 6 + off))
             if idx == chosen and row["unlocked"]:
                 # the lit row (the original's white one), as the weapon
                 # picker's chosen row
-                hud.panel(surface, fr.inflate(-2, -2), screen.layout.scale,
-                          lit=True, dense=True)
+                _lit(surface, screen, fr.inflate(-2, -2))
             elif row["unlocked"] and dbmock.hovered(fr):
                 dbmock.hover_bar(surface, fr.inflate(-2, -2))
             dbmock.row_rule(surface, fr)
@@ -277,7 +337,7 @@ def _weapon(surface, screen, box, names):
             pad = max(4, fr.h // 4)
             if note_end:
                 fr.w = max(8, min(fr.w, note_end + pad - fr.x))
-            hud.panel(surface, fr, screen.layout.scale, lit=True, dense=True)
+            _lit(surface, screen, fr)
         if weapon <= 0:
             name = names.h(geom.NO_WEAPON)
         else:
@@ -324,7 +384,7 @@ def _arc_box(surface, screen, box, art):
         return
     bx = box.base.x
     b = field.y - geom.ARC_BOX_DY
-    nd.draw_box(surface, screen, _rect(field))
+    _inner_box(surface, screen, _rect(field))
     racks = box.rack_fields()
     ax, ay = bx + geom.ARC_PICT[0], b + geom.ARC_PICT[1]
     if racks:
@@ -385,7 +445,7 @@ def _mods(surface, screen, box, names):
     # the two lower boxes end on one line: the arc box's own bottom (the
     # modification box was 3 px longer, `MOD_BOX`'s extent of the sprite)
     y2 = min(y2, field.y_end - b) if field.y_end > b + y1 else y2
-    nd.draw_box(surface, screen, (bx + x1, b + y1, bx + x2, b + y2))
+    _inner_box(surface, screen, (bx + x1, b + y1, bx + x2, b + y2))
     # HD EXTENSION ui_fit: ONE size for every modification word, fitted to
     # the SHORTEST field (the words stood larger than their frames and ran
     # over the frame lines): the table role, cut down to the field's height
@@ -408,8 +468,7 @@ def _mods(surface, screen, box, names):
         if on:
             # A modification switched on: lit like the chosen row (the
             # original draws its word in the lit frame, frame 2).
-            hud.panel(surface, nd.rect(screen.layout, _rect(f)),
-                      screen.layout.scale, lit=True, dense=True)
+            _lit(surface, screen, nd.rect(screen.layout, _rect(f)))
         _row(surface, screen, names.part("weapon_mods", i), f.x, f.y,
              f.x_end - f.x, "title" if on else "value", "left", rh, size)
 
@@ -485,9 +544,13 @@ def _buttons(surface, screen, box):
     for key, r, f in placed:
         state = "disabled" if f.field_type != geom.TYPE_BUTTON else \
             hud_hover.pointer_state(r)
-        buttonfit.draw(surface, r, screen.layout, screen.style,
-                       screen.word(key), size, state,
-                       primary=(key == "accept"))
+        if dbconsole.available():
+            dbconsole.button(surface, r, screen.word(key), state,
+                             key == "accept")
+        else:
+            buttonfit.draw(surface, r, screen.layout, screen.style,
+                           screen.word(key), size, state,
+                           primary=(key == "accept"))
     for f in box.scroll_buttons():
         r = nd.rect(screen.layout, _rect(f))
         word = chr(f.hotkey) if 32 < f.hotkey < 127 else ""

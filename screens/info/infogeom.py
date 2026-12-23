@@ -45,9 +45,12 @@ CONTENT = (212, 23, 620, 457)
 # ── The pages' drop areas (info.cpp:118-322) ──────────────
 HISTORY_LEGEND = (220, 60, 609, 122)
 HISTORY_GRAPH = (220, 132, 609, 413)
-HISTORY_BUTTON_X = (233, 323, 404, 457)      # `_graph_button_x`, y 427
-HISTORY_BUTTON_Y, HISTORY_BUTTON_SIZE = 427, ((86, 19), (77, 19), (49, 19),
-                                              (41, 19))
+# DEVIATION `history_buttons_equal`: original = 86, 77, 49 and 41 wide at x
+# 233, 323, 404, 457 (`_graph_button_x`, y 427) ; HD = four equal buttons over
+# the same span 233..497, so the four words get the same room. They are
+# HD-local toggles: no engine field is clicked through them.
+HISTORY_BUTTON_X = (233, 300, 367, 434)
+HISTORY_BUTTON_Y, HISTORY_BUTTON_SIZE = 427, ((63, 19),) * 4
 #: The Tech Review's search row stands on top of the list (HD EXTENSION
 #: `tech_review_search`): the original's list box, 60..413, gives it its
 #: first 24 rows of pixels.

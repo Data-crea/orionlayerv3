@@ -527,7 +527,8 @@ def _relation_word(surface, style, layout, knob, text, size, art):
 AGENT_GROW = 1.25
 
 
-def draw_icons(surface, screen, box, count, race, art):
+def draw_icons(surface, screen, box, count, race, art, field=None,
+               grow=AGENT_GROW):
     """`Draw_Icon_Group_` (:659-675): `count` spy icons from the box's left,
     `Calculate_Icon_Group_Data_`'s step apart. Without the art a count."""
     if count <= 0:
@@ -547,7 +548,9 @@ def draw_icons(surface, screen, box, count, race, art):
     # the field's room is scaled down to it, the agents' ones are drawn
     # AGENT_GROW times larger where they fit. The icons' step stays the
     # original's (`Calculate_Icon_Group_Data_`).
-    if tuple(box) == geom.AGENT_GROUP:
+    if field is not None:          # the caller's own room (race report)
+        pass
+    elif tuple(box) == geom.AGENT_GROUP:
         field, grow = geom.AGENT_BOX, AGENT_GROW
     else:
         field = next((geom.spy_box(i) for i, g in enumerate(geom.SPY_GROUP)

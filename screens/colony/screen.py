@@ -108,6 +108,8 @@ from . import colconsole
 from . import (colbuildings, colplanettip, coldemolish, coldraw,
                colgeom as geom, colright, colsettle, coltransfer, colwire,
                colwords)
+from . import colcitytip
+from . import collist
 
 log = logging.getLogger("colony")
 
@@ -348,6 +350,8 @@ class ColonyScreen(ScreenBase):
         if view is not None and view.draws:
             # HD EXTENSION `planet_hover` (colplanettip.py)
             colplanettip.draw(surface, self, view, self._state, self._words)
+            colcitytip.draw(surface, self,   # HD EXTENSION hover name
+                            Names(self._state, self._buildings, self._strings))
             coltransfer.render(self, surface, lambda: self.carry.draw(
                 surface, mouse_input.pos(), self._draw_hand))
         self.render_help(surface)
@@ -446,6 +450,12 @@ class ColonyScreen(ScreenBase):
             self.carry.put_back()     # TRANSCRIPTION `put_back`
             self.transfer.clear()
 
+    def handle_mousewheel(self, direction, mx, my):
+        # HD EXTENSION `building_list_fold`: the open list scrolls
+        if collist.wheel(self, direction, mx, my):
+            return True
+        return super().handle_mousewheel(direction, mx, my)
+
     def handle_right_button(self, down, mx, my):
         # Colonists in hand stay in hand: the right button is help where the
         # original has help and nothing elsewhere (F913, P818). Then the
@@ -465,6 +475,8 @@ class ColonyScreen(ScreenBase):
         if coltransfer.click(self, screen_x, screen_y):
             return None
         self.message = ""
+        if collist.click(self, screen_x, screen_y):     # the list's header
+            return None
         if self._job_click(screen_x, screen_y):
             return None
         if self.pick is not None and self._settle_click(screen_x, screen_y):

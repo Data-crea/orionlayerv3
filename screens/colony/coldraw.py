@@ -37,7 +37,8 @@ and each in `layout.json` `marks`, the status document and check 090p:
                  `_buildings`
   TRANSCRIPTION  `unit_figures`, `product_room` (work order 226 G, Data's
                  decision 6): the units at the screen's foot as the
-                 original's figures, and the build box's grid room with the
+                 original's figures (`colunits`; the system display is
+                 `colsystem`), and the build box's grid room with the
                  product in it (`colroom`, the build popup's code)
   DEVIATION      `row_cells` (226 G): the band's cells — the production
                  rows, morale and the three job rows — ruled with the
@@ -62,15 +63,11 @@ from core.hestrings import printf
 from core.hud import blocks as hud
 from core.hud import hover as hud_hover
 from core.hud import text as hudtext
-from core.structs import colony as colony_struct
 from screens.colony_summary import colonyfigures, colonyoutputicons
 from core import colonyfacts
 from screens.colony_summary import colonysurfaces, colonytrack
-from screens.colony_summary.colonyplanets import painted as painted_planet
-from screens.colony_summary.colonyplanets import set_for as planet_set_for
 from core import buttonfit, fontscale
 from core import nativedraw as nd
-from core import nativeview as nat
 
 from . import colart
 from . import colbuildings
@@ -80,10 +77,10 @@ from . import colprod
 from core.hud import system
 from . import colsurface
 from . import colgeom as geom
+from . import colcity, collist, colsystem, colunits
 from . import colwire
 
 #: `PLANET_TYPE` (orion2_consts.h:400-405).
-ASTEROID, GAS_GIANT, PLANET = 1, 2, 3
 
 #: DEVIATION `hd_font` (the Leaders screen's): text heights in native
 #: pixels, from the line pitch each text sits on — the title's font 4
@@ -199,13 +196,13 @@ def draw(surface, screen, view, state, words, names):
     _room(surface, screen, view, state)
     if not astra:
         _title_line(surface, screen, view, state, words, names)
-    _system(surface, screen, view, state, words)
+    colsystem.draw(surface, screen, view, state, words)
     _production(surface, screen, view)
     _jobs(surface, screen, view, state)
     _no_farming(surface, screen, view, words)
     _build(surface, screen, view, state, words, names)
     _buildings(surface, screen, view, state, names)
-    _units(surface, screen, view, words, state)
+    colunits.draw(surface, screen, view, words, state)
     _buttons(surface, screen, state)
     if astra:
         colconsole.leaders_return(surface, screen)
@@ -234,7 +231,7 @@ def _room(surface, screen, view, state):
     from screens.build_queue import bqproduct
     from . import colroom
     pid = view.colony.producing[0]
-    race = _race(state, int(view.colony.owner))
+    race = race_of(state, int(view.colony.owner))
     ship = None
     from core import prodname
     from core.structs import ship as ship_struct
@@ -250,7 +247,7 @@ def _room(surface, screen, view, state):
     owner = int(ship.previous_owner) if ship is not None else \
         int(getattr(state, "player_num", 0) or 0)
     colour = colroom.owner_colour(state, owner)
-    t = colroom.tile(spec, view.colony.climate, _bg_type(view), "colony",
+    t = colroom.tile(spec, view.colony.climate, bg_type(view), "colony",
                      colour)
     if t is None:
         return
@@ -262,7 +259,7 @@ def _room(surface, screen, view, state):
     from screens.build_queue import bqgrid
     if bqgrid.draw(surface, screen.app.res, r):
         colroom.draw_product(surface, r, spec, view.colony.climate,
-                             _bg_type(view), "colony", colour,
+                             bg_type(view), "colony", colour,
                              app=screen.app)
         return
     big = nd.magnified(t, screen.layout)
@@ -271,12 +268,12 @@ def _room(surface, screen, view, state):
     at = big.get_rect(center=r.center)
     surface.blit(big, at)
     colroom.overlay(surface, spec, colour, view.colony.climate,
-                    _bg_type(view), "colony", at.topleft,
+                    bg_type(view), "colony", at.topleft,
                     big.get_width() // t.get_width(), screen.app)
     surface.set_clip(clip)
 
 
-def _race(state, owner):
+def race_of(state, owner):
     from core.structs import player as player_struct
     raws = getattr(state, "player_raw", None) or []
     return int(player_struct.parse(raws[owner]).race) \
@@ -331,9 +328,13 @@ def _scene(surface, screen, view):
     r = scene_rect(screen)
     if r is None:
         return
+    # DEVIATION `scene_to_frame`: under Astra's frame the picture fills the
+    # surface box whole; the shell's inset would leave a gap inside the frame
+    if colconsole.active():
+        r = screen.box_screen_rect(geom.SURFACE_REGION[0])
     # A picture in the screen's own format (work order 232) wins over the
     # original's: HD EXTENSION `surface_format_picture`.
-    climate, ground = view.colony.climate, _bg_type(view)
+    climate, ground = view.colony.climate, bg_type(view)
     pic = colsurface.picture(climate, ground, screen.app.res)
     source = "format"
     art = colart.load()
@@ -364,7 +365,8 @@ def _scene(surface, screen, view):
             _COVERED.clear()
         got = _COVERED[key] = cover(pic, r)
     surface.blit(got, r.topleft)
-    _picture_edge(surface, r, screen.layout.scale)
+    if not colconsole.active():          # Astra's frame is the edge
+        _picture_edge(surface, r, screen.layout.scale)
 
 
 def _picture_edge(surface, r, scale):
@@ -405,35 +407,9 @@ def _first_planet_word(screen):
     return table.message(0xA0) if table is not None else None
 
 
-def _bg_type(view):
+def bg_type(view):
     planet = getattr(view, "planet", None)
     return int(getattr(planet, "climate_bg_type", 0) or 0) if planet else 0
-
-
-def _shown_climate(planet, state):
-    """The climate the system display shows for a planet: the colony's where
-    it has one (a terraformed world shows its new climate)."""
-    ci = getattr(planet, "colony_index", -1)
-    raws = getattr(state, "colonies_raw", None) or []
-    if ci is not None and 0 <= ci < len(raws):
-        return colony_struct.parse(raws[ci]).climate
-    return planet.climate
-
-
-def system_picture(art, planet, state, view):
-    """The system display's drawing of one orbit's planet: COLSYSDI by the
-    COLONY'S climate where the planet has one (a terraformed world shows
-    its new climate) and its size; a gas giant, an asteroid belt
-    (colsysdi.cpp:15-33). In the palette of the world shown."""
-    climate = planet.climate
-    ci = getattr(planet, "colony_index", -1)
-    raws = getattr(state, "colonies_raw", None) or []
-    if ci is not None and 0 <= ci < len(raws):
-        climate = colony_struct.parse(raws[ci]).climate
-    stem = {GAS_GIANT: "gas_giant", ASTEROID: "asteroids"}.get(
-        planet.planet_type) or colart.planet_stem(climate, planet.size)
-    return None if stem is None else art.sprite(
-        stem, view.colony.climate, _bg_type(view))
 
 
 def title_words(screen, view, words, names):
@@ -480,62 +456,6 @@ def _title_line(surface, screen, view, state, words, names):
                          hudtext.colour(role), align=align)
 
 
-def _system(surface, screen, view, state, words):
-    """`Draw_Col_Sys_Disp_` (colsysdi.cpp:8-48): each orbit's marker and
-    its planet's own drawing, magnified to the window (decision 28)
-    (TRANSCRIPTION `system_pictures`, work order 223). Without the
-    extracted pictures, decision 58's climate disc for a planet."""
-    art = colart.load()
-    size = max(1, int(20 * nd.native_scale(screen.layout)))
-    # WO 331: a planet is a turning sphere here too, at the sprite's own
-    # size, whether or not the original's pictures are extracted
-    psize = common_lines_size(screen, [words.summary(p, state)
-                                        for p in view.system if p is not None],
-                              geom.SYS_TEXT_W, "line")
-    for i, planet in enumerate(view.system):
-        (cx, cy), (tx, ty) = geom.sys_row(i)
-        if art.available:
-            mark = art.sprite("marker", view.colony.climate, _bg_type(view))
-            if mark is not None:
-                _centred(surface, screen, nd.magnified(mark, screen.layout),
-                         geom.SYS_X + 2, geom.SYS_Y + i * geom.SYS_ROW + 12)
-        if planet is None:
-            continue
-        pic = None
-        if art.available:
-            pic = system_picture(art, planet, state, view)
-            pic = nd.magnified(pic, screen.layout) if pic is not None \
-                else None
-            # Data's painted planet at the drawing's own size, where the
-            # mod folder has one (DEVIATION `painted_planets`).
-            if pic is not None and planet.planet_type == PLANET:
-                pic = painted_planet(screen.app.res, planet.climate,
-                                     getattr(planet, "size", None),
-                                     max(pic.get_size())) or pic
-        if planet.planet_type == PLANET:
-            disc = planet_set_for(screen, max(pic.get_size()) if pic
-                                  is not None else size)
-            turning = disc.get(_shown_climate(planet, state),
-                               view.system_ids[i]) if disc is not None \
-                else None
-            if turning is not None:
-                pic = turning
-        if pic is not None:
-            x, y = nd.point(screen.layout, cx, cy)
-            surface.blit(pic, (x - pic.get_width() // 2,
-                               y - pic.get_height() // 2))
-        if colconsole.active():     # ASTRA EXTENSION: the two lines centred on the row
-            ty -= 3
-        lines(surface, screen, words.summary(planet, state), tx, ty,
-              geom.SYS_TEXT_W, "line", "label", 8, size=psize)
-
-
-def _centred(surface, screen, pic, native_x, native_y):
-    """`ERIC::Draw_Centered_` at a native point."""
-    x, y = nd.point(screen.layout, native_x, native_y)
-    surface.blit(pic, (x - pic.get_width() // 2, y - pic.get_height() // 2))
-
-
 def _production(surface, screen, view):
     """TRANSCRIPTION `prod_symbols` (work order 326): the BC, food,
     industry and research rows count with the original's symbols, as many
@@ -548,7 +468,7 @@ def _production(surface, screen, view):
     (`colonyfacts.drawn_production`)."""
     layout = screen.layout
     icons = _icons(screen)
-    if not colprod.draw_rows(surface, screen, view, _bg_type(view),
+    if not colprod.draw_rows(surface, screen, view, bg_type(view),
                              geom.PROD_ROWS, font(layout, "number")):
         for econ, native in geom.PROD_ROWS.items():
             value = colonyfacts.drawn_production(view.colony, econ)
@@ -777,11 +697,18 @@ def _buildings(surface, screen, view, state, names):
     native frame instead)."""
     ids = view.buildings()
     placement = colbuildings.shown(state)
+    colcity.forget()
     if placement is not None:
         colbuildings.draw(surface, scene_rect(screen), colart.load(),
-                          placement, view.colony.climate, _bg_type(view),
+                          placement, view.colony.climate, bg_type(view),
                           roads=_roads(view, placement))
+    # the folding header exists only where it is drawn: without a placement
+    # the original's rows stand there and must keep their clicks
+    screen.list_count = len(ids) if placement is not None else 0
     if not ids:
+        return
+    if placement is not None:     # HD EXTENSION `building_list_fold`
+        collist.draw(surface, screen, [names.building(b) for b in ids])
         return
     box, rows = colbuildings.list_geometry(screen, len(ids), placement)
     if not rows:      # a box too small for one row draws no empty frame
@@ -792,151 +719,6 @@ def _buildings(surface, screen, view, state, names):
         hud.panel(surface, box, screen.layout.scale)
     colbuildings.draw_list(surface, screen, [names.building(b) for b in ids],
                            rows, hudtext.colour("label"))
-
-
-#: `Military_Anim_` (colony.cpp:1308-1328): marines (0) are figure 1, or 2
-#: with Powered Armor (application 144); armour (1) is 3, or 4 with
-#: Battleoids (24); a figure is RACEICON race * 13 + figure + 6.
-MILITARY_FIGURES = {0: (1, 2, 144), 1: (3, 4, 24)}
-RESEARCHED = 3
-
-
-def unit_layout(counts):
-    """`Do_Colony_Info_Military_Stuff_For_` (colony_main.cpp:1193-1290),
-    both kinds in order: [(kind, slot, count)] — a figure at native
-    x = slot * 30 on the screen's foot (:1222, :1239), and `count` printed
-    at x = (slot + 1) * step beside it (or None, :1248). Eight units or
-    fewer are drawn one figure each; more, and each kind is one figure and
-    its count (`E 0x7C`), the next kind three slots on. Returns (figures,
-    step).
-
-    The step is 30 in both cases (WO 427): the squished branch sets
-    `step_squish = 0` before the count and the click field (:1233)."""
-    total = max(1, sum(counts))
-    step = max(1, 260 // total)
-    squish = 30 - step if step < 30 else 0
-    out, start = [], 0
-    for kind, n in enumerate(counts):
-        if n <= 0:
-            continue
-        if squish == 0:
-            for k in range(n):
-                out.append((kind, start + k, None))
-            start += n
-        else:
-            out.append((kind, start, n))
-            start += 3
-    return out, 30
-
-
-def _units(surface, screen, view, words, state=None):
-    """TRANSCRIPTION `unit_figures` (work order 226 G, Data's decision 6):
-    the units at the screen's foot as the original draws them — the
-    owner's race's figures (`Military_Anim_`), on the bottom edge, the
-    count `E 0x7C` beside a lone figure (`unit_layout`)."""
-    from . import colart
-    counts = view.units()
-    figures, step = unit_layout(counts)
-    # what the drawing covers per kind, the click's rects (decision 5): a
-    # click there is the game's military field for that kind, which opens
-    # its troop popup (colony.cpp:2007-2013, open fix 98)
-    screen.unit_hits = []
-    if not figures:
-        return
-    art = colart.load()
-    owner = int(view.colony.owner)
-    race = _race(state, owner) if state is not None else 0
-    apps = _tech_apps(state, int(getattr(state, "player_num", 0) or 0)) \
-        if state is not None else ()
-    draws, texts = [], []
-    for kind, slot, count in figures:
-        plain, better, app = MILITARY_FIGURES[kind]
-        fig = better if len(apps) > app and apps[app] == RESEARCHED else plain
-        pic = art.sprite(f"military_{race}_{fig}", view.colony.climate,
-                         _bg_type(view)) if art.available else None
-        # HD EXTENSION `unit_figures_boost` (Data, 15 November 2026: the
-        # units drowned in grass and flowers): UNIT_BOOST times larger,
-        # spaced by the same factor, UNIT_LIFT native px off the frame,
-        # on a plate with a shadow each (`_unit_plate`).
-        x_native = UNIT_PAD + slot * 30 * UNIT_BOOST
-        x, foot = nd.point(screen.layout, x_native, nat.NATIVE_H - UNIT_LIFT)
-        big = nd.magnified(pic, screen.layout) if pic is not None else None
-        if big is not None:
-            big = pygame.transform.smoothscale(
-                big, (int(big.get_width() * UNIT_BOOST),
-                      int(big.get_height() * UNIT_BOOST)))
-        top = foot - (big.get_height() if big is not None else
-                      int(round(12 * UNIT_BOOST
-                                * nd.native_scale(screen.layout))))
-        if big is not None:
-            draws.append((big, x, top))
-        # a lone figure with its count spans the original's three slots
-        # (colony_main.cpp:1208, :1217-1224), a figure of a row one
-        span = nd.point(screen.layout, x_native + step * UNIT_BOOST * (
-            3 if count is not None else 1), nat.NATIVE_H)[0] - x
-        hit = pygame.Rect(x, top, max(span, big.get_width() if big is not None
-                                      else 0), foot - top)
-        known = next((h for h in screen.unit_hits if h[0] == kind), None)
-        if known is None:
-            screen.unit_hits.append((kind, hit, slot * step))
-        else:
-            known[1].union_ip(hit)
-        if count is not None:
-            fmt = words.e(0x7C) or "x %d"
-            cx, _y = nd.point(screen.layout,
-                              (slot + 1) * step * UNIT_BOOST, nat.NATIVE_H)
-            w = nd.rect(screen.layout, ((slot + 1) * step, 470,
-                                        (slot + 1) * step + 59, 470)).w
-            texts.append((printf(fmt, count), cx, top, w))
-    if draws:
-        _unit_plate(surface, screen, draws, hudtext)
-    for big, x, top in draws:
-        surface.blit(big, (x, top))
-    for text, cx, top, w in texts:
-        nd.blit_text(surface, screen.style, text, cx, top,
-                     w, font(screen.layout, "value"),
-                     hudtext.colour("value"))
-
-
-#: the stationed units' size factor, their lift off the frame (native px)
-UNIT_BOOST = 1.275
-UNIT_LIFT = 14
-UNIT_PAD = 16
-
-
-def _unit_plate(surface, screen, draws, hudtext):
-    """A dark, soft plate under the units and one shadow each, so they read
-    against grass, flowers and rock alike."""
-    scale = nd.native_scale(screen.layout)
-    box = draws[0][0].get_rect(topleft=draws[0][1:])
-    for big, x, top in draws[1:]:
-        box.union_ip(big.get_rect(topleft=(x, top)))
-    pad = int(10 * scale)
-    plate = box.inflate(2 * pad, 2 * pad)
-    plate.bottom = box.bottom + int(7 * scale)      # inside the frame
-    if colconsole.active():             # ASTRA EXTENSION: Astra's frame
-        colconsole.unit_glass(surface, screen, plate)
-    else:
-        layer = pygame.Surface(plate.size, pygame.SRCALPHA)
-        pygame.draw.rect(layer, (6, 10, 16, 150), layer.get_rect(),
-                         border_radius=int(12 * scale))
-        pygame.draw.rect(layer, (255, 168, 60, 70), layer.get_rect(), width=1,
-                         border_radius=int(12 * scale))
-        surface.blit(layer, plate.topleft)
-    for big, x, top in draws:
-        w = big.get_width()
-        h = max(4, int(big.get_height() * 0.16))
-        sh = pygame.Surface((w, h), pygame.SRCALPHA)
-        pygame.draw.ellipse(sh, (0, 0, 0, 170), sh.get_rect())
-        surface.blit(sh, (x, top + big.get_height() - h // 2))
-
-
-def _tech_apps(state, player):
-    from core.structs import player as player_struct
-    raws = getattr(state, "player_raw", None) or []
-    if not 0 <= player < len(raws):
-        return ()
-    return list(player_struct.parse(raws[player]).tech_applications)
 
 
 def officer_line(view, state, words):

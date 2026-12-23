@@ -114,13 +114,17 @@ def no_contact(surface, rect, word, k):
 def treaty_edge(surface, r, colour, treaty, k):
     col = tuple(int(c * (0.55 if treaty == 0 else 1.0)) for c in colour[:3])
     # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
-    pygame.draw.rect(surface, col, (r.x, r.y, max(3, int(8 * k)), r.h))
+    # DEVIATION `war_edge_even`: at war (4 and up) no thick bar on the left,
+    # the war outline alone, equally thin all round
+    if treaty < 4:
+        pygame.draw.rect(surface, col, (r.x, r.y, max(3, int(8 * k)), r.h))
     if treaty >= 4:
         pygame.draw.rect(surface, col, r, max(1, int(2 * k)))
 
 
 def bar(surface, screen, i, relation, track, knob):
     k = _k(screen)
+    # LOOK EXCEPTION frame: the painted frame's own glass, bevel and cap colours, drawn only while the frame is active
     pygame.draw.rect(surface, (3, 8, 20), track, max(1, int(3 * k)))
     inner = pygame.Rect(track.x + int(track.w * 7 / 50), track.y + int(6 * k),
                         int(track.w * 36 / 50), track.h - int(12 * k))

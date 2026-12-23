@@ -79,9 +79,11 @@ def _video(surface, screen, view, stage):
         return False
     from . import aumood, auvideo
     mood = aumood.mood(view.game_state, view.audience)
-    if not auvideo.PLAYER.want(view.race, mood):
-        return False
-    got = auvideo.PLAYER.frame(stage, surface.get_rect())
+    if auvideo.PLAYER.want(view.race, mood):
+        got = auvideo.PLAYER.frame(stage, surface.get_rect())
+    else:       # HD EXTENSION `ambassador_still`: no film, the still
+        from . import austill
+        got = austill.frame(view.race, surface.get_rect())
     if got is None:
         return False
     surface.blit(*got)
@@ -99,7 +101,12 @@ def _statement(surface, screen, view, film=False):
                      geom.STATEMENT_CY)
     if film:
         # HD EXTENSION `audience_gold_menu`: the gold bar of the mockup
-        from . import audeco
+        from . import audeco, aumenu
+        if aumenu.available():     # HD EXTENSION `audience_steel_menu`
+            aumenu.bar(surface, screen, view, aumenu.Layout(
+                surface.get_rect(), screen.film_box, len(view.items())),
+                audeco.header_line(view))
+            return
         audeco.bar(surface, screen, view, audeco.Layout(
             screen.film_box, len(view.items())), _text_at(surface, screen),
             audeco.header_line(view))
@@ -142,7 +149,13 @@ TITLE_ROLE = ITEM_ROLE = "value"
 
 
 def _gold_menu(surface, screen, view):
-    from . import audeco
+    from . import audeco, aumenu
+    if aumenu.available():         # HD EXTENSION `audience_steel_menu`
+        lay = aumenu.Layout(surface.get_rect(), screen.film_box,
+                            len(view.items()))
+        screen.film_rows = lay.rows
+        aumenu.menu(surface, screen, view, lay, screen.hovered)
+        return
     lay = audeco.Layout(screen.film_box, len(view.items()))
     screen.film_rows = lay.rows     # where a click and a help look hit
     audeco.menu(surface, screen, view, lay, _text_at(surface, screen),

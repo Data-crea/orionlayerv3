@@ -44,14 +44,14 @@ import os
 
 import pygame
 
-from core import hestrings, lang, monsterhull, textfit
+from core import fontscale, hestrings, lang, monsterhull, textfit
 from core import zoomtables as zt
 from core.hud import blocks as hud
 from core.hud import text as hudtext
 from core.structs import ship as ship_struct
 from core.usersettings import DEFAULTS
 from screens.galaxy_map import ships as galaxy_ships
-from screens.galaxy_map import sysextras, sysfleets, sysstars, syswindow
+from screens.galaxy_map import monstertip, sysextras, sysfleets, sysstars, syswindow
 
 log = logging.getLogger("galaxy_map.monster")
 
@@ -190,11 +190,23 @@ def _draw_sprite(screen, surface, rect, owner):
         center=rect.center))
 
 
+def _size(screen):
+    """HD EXTENSION `monster_one_size` (Data, 22 December 2026): the ONE
+    size of every row and of the description, `monster_text`'s; the window
+    is HD's own, so the original gives no size per box."""
+    return syswindow.font(screen, "monster_text", 20)
+
+
+def _pitch(screen):
+    """A row's height: it grows with the player's text size."""
+    return int(_size(screen) * fontscale.factor() * 1.42)
+
+
 def _line(screen, surface, name, rect, text, colour, align="left", room=None,
           engine=None):
-    """One line of text in its band, fitted to the band's height
-    (HD EXTENSION `font_scale`, work order 356: a band does not grow with
-    the text size) and, when `room` is given, stepped down until it is no
+    """One line of text in its band at the window's one size; a band a long
+    list has squeezed below that size's height steps it down (HD EXTENSION
+    `font_scale`, work order 356) and, when `room` is given, stepped down until it is no
     wider than `room` px (a weapon's name beside its count).
 
     `engine`: the text is the game's (a part's name, HESTRNGS' heading, the
@@ -209,8 +221,7 @@ def _line(screen, surface, name, rect, text, colour, align="left", room=None,
         with lang.verbatim():
             return _line(screen, surface, name, rect, text, colour, align,
                          room, engine=False)
-    size = textfit.fit_height_size(screen.style, syswindow.font(
-        screen, name, 20), rect.height)
+    size = textfit.fit_height_size(screen.style, _size(screen), rect.height)
     surf = screen.style.render_text(text, size, tuple(colour[:3]))
     while room is not None and surf.get_width() > room and size > 8:
         size -= 1
@@ -219,15 +230,21 @@ def _line(screen, surface, name, rect, text, colour, align="left", room=None,
     surface.blit(surf, (x, rect.y + (rect.height - surf.get_height()) // 2))
 
 
-def _rows(screen, surface, name, rect, heading, rows, count):
-    """A heading and its rows in `count` equal bands (at least the rows
-    given); a row is a text or a (text, right-hand text) pair."""
-    band = rect.height // max(count, len(rows) + 1)
+def _row_rect(screen, rect, i, count):
+    """Row `i` of a list box holding `count` rows, heading included."""
+    band = min(_pitch(screen), rect.height // max(1, count))
+    return pygame.Rect(rect.x, rect.y + band * i, rect.width, band)
+
+
+def _rows(screen, surface, name, rect, heading, rows):
+    """A heading and its rows from the top, one pitch each; a row is a text
+    or a (text, right-hand text) pair."""
     label, value = hudtext.colour("label"), hudtext.colour("value")
     for i, row in enumerate([heading] + list(rows)):
         left, right = row if isinstance(row, tuple) else (row, "")
-        r = pygame.Rect(rect.x, rect.y + band * i, rect.width, band)
-        gap = screen.style.render_text(right + " ", 20, (0, 0, 0)).get_width() \
+        r = _row_rect(screen, rect, i, len(rows) + 1)
+        gap = screen.style.render_text(right + " ", _size(screen),
+                                       (0, 0, 0)).get_width() \
             if right else 0
         _line(screen, surface, name, r, left, label if i == 0 else value,
               room=r.width - gap)
@@ -278,23 +295,20 @@ def draw(screen, surface, r, model):
 
     def inner(name):
         return r[name].inflate(-2 * pad, -pad)
-    heads, count = vals["headings"], cfg.get("rows", {})
+    heads = vals["headings"]
     _rows(screen, surface, "monster_class", inner("monster_class"),
-          heads.get("class", ""), [vals["class"]], count.get("class", 2))
+          heads.get("class", ""), [vals["class"]])
     _rows(screen, surface, "monster_hitpoints", inner("monster_hitpoints"),
           heads.get("hit_points", ""),
-          vals["hit_points"] + [(vals["shield"], "")],
-          count.get("hit_points", 4))
+          vals["hit_points"] + [(vals["shield"], "")])
     _rows(screen, surface, "monster_weapons", inner("monster_weapons"),
-          heads.get("weapons", ""), vals["weapons"],
-          count.get("weapons", 6))
+          heads.get("weapons", ""), vals["weapons"])
     _rows(screen, surface, "monster_specials", inner("monster_specials"),
-          heads.get("specials", ""), vals["specials"],
-          count.get("specials", 9))
+          heads.get("specials", ""), vals["specials"])
     text = inner("monster_text")
-    size = syswindow.font(screen, "monster_text", 20)
+    size = _size(screen)
     y = text.y
-    step = int(size * 1.25)
+    step = _pitch(screen)
     for line in description_lines(screen.style, vals, size, text.width):
         if y + step > text.bottom:
             break
@@ -302,3 +316,21 @@ def draw(screen, surface, r, model):
               pygame.Rect(text.x, y, text.width, step), line,
               hudtext.colour("value"), engine=vals["description_engine"])
         y += step
+    # HD EXTENSION `monster_hover`: the hover card (`monstertip`), drawn last
+    # so it lies over the whole window; structure and armour explain the
+    # order damage takes, the shield row its figures
+    tips = []
+    for kind, rows, ids in (
+            ("weapon", vals["weapons"],
+             [w.type for w in ship_struct.weapons(ship)]),
+            ("special", vals["specials"], ship_struct.special_bits(ship))):
+        area = inner("monster_%ss" % kind)
+        for i, (row, index) in enumerate(zip(rows, ids), start=1):
+            tips.append((_row_rect(screen, area, i, len(rows) + 1), kind,
+                         index, row[0] if isinstance(row, tuple) else row))
+    area = inner("monster_hitpoints")
+    rows = vals["hit_points"] + [(vals["shield"], "")]
+    for i, row in enumerate(rows, start=1):
+        tips.append((_row_rect(screen, area, i, len(rows) + 1), "hp",
+                     1 if i == len(rows) else 2, row[0]))
+    monstertip.draw(screen, surface, tips, ship, sysfleets.part_names(screen))
