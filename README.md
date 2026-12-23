@@ -30,8 +30,8 @@ so the game stays playable.
 > not ready to play or to rely on yet, and only some of its screens have
 > been accepted so far.
 >
-> Linux is the tested system. On Windows the code is in place but has only
-> run under Wine: treat it as experimental.
+> Linux is the tested system. On Windows it has only run in a virtual
+> machine: treat it as experimental.
 
 What changed lately and which problems are known: [CHANGELOG.md](CHANGELOG.md).
 
@@ -46,7 +46,7 @@ and bugs.
 | **Ubuntu 24.04 LTS** (and, by the same packages, Debian) | **Tested from an empty machine**, start to finish, with the package line below. Ubuntu 24.04 is the reference. Debian 13 uses the same package names but has not been tried (Debian 12's Python is too old). |
 | **Arch Linux / CachyOS** | Runs (tested on CachyOS with its build tools and SDL libraries already installed), but **not tested from an empty machine**. The package line below is Debian's; install the equivalents with `pacman` (build tools, cmake, ninja, git, python, xdotool and SDL3's build dependencies). |
 | Fedora, openSUSE, other Linux | **Not tested.** It should work with the equivalent packages, but nobody has tried. |
-| Windows | **Experimental.** Built and started under Wine only, never on a real Windows. See [On Windows](#on-windows). |
+| Windows | **Experimental.** Tried in a Windows 11 virtual machine, not on a real PC. See [On Windows](#on-windows). |
 | macOS | **Not supported.** |
 
 You also need a desktop session (X11 or Wayland), a sound device (the engine
@@ -200,9 +200,10 @@ NEW GAME as in the original. Closing OrionLayer stops the game.
 
 ### On Windows
 
-**Experimental.** The start, the engine handling and the HD main menu have
-run under Wine, not on a real Windows; sound, display scaling, window focus
-and a whole game are untried. If you try it, please report what happens.
+**Experimental.** A prepared package has run in a clean Windows 11 virtual
+machine (set-up, a new game, the first turns, a colony, sound). It has not
+run on a real PC, the steps below have not been tried on Windows, and no
+whole game has been played. If you try it, please report what happens.
 You need Python 3.12 or newer, git and Visual Studio 2022 with "Desktop
 development with C++". In an "x64 Native Tools Command Prompt for VS
 2022", in one folder, with the game in `C:\GOG Games\Master of Orion 2`:

@@ -12,8 +12,8 @@ OrionLayer has no numbered release yet; `main` is what there is.
   films. `play.py --no-launcher` starts without it.
 - Runs on orion2re v2.0.3. The move passed automated live tests (new game,
   turns, battles, every HD screen) but has not been play-tested as a whole.
-- Windows: the client and the start of the engine are in place, tried under
-  Wine only.
+- Windows: experimental; tried in a Windows 11 virtual machine, not on a
+  real PC.
 - A new look, "Astra": a painted steel console for every screen and a new
   galaxy map. It replaces the earlier look.
 - One picture download (about 1.9 GB) holds the screens, the Astra look and
