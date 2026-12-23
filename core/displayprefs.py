@@ -52,8 +52,33 @@ def startup(window, settings, environ=None):
     return w, h, full
 
 
-def preset(resolutions, w, h):
+def screen_size():
+    """The desktop's (w, h), or None where there is none to ask (the dummy
+    driver invents one)."""
+    import pygame
+    try:
+        if pygame.display.get_driver() in ("dummy", "offscreen"):
+            return None
+        return pygame.display.get_desktop_sizes()[0]
+    except (pygame.error, IndexError, AttributeError):
+        return None
+
+
+def on_screen(resolutions, desktop):
+    """F7's list on a known desktop: no window larger than the screen, and
+    the smaller sizes the launcher offers, so that a 1080p screen still has
+    something to step through."""
+    if not desktop:
+        return resolutions
+    known = {e[:2] for e in resolutions}
+    more = [(w, h, f"{h}p") for w, h in SIZES[:2] if (w, h) not in known]
+    return sorted(e for e in resolutions + more
+                  if e[0] <= desktop[0] and e[1] <= desktop[1])
+
+
+def preset(resolutions, w, h, desktop=None):
     """The F7 list with the start's size in it, and that size's index."""
+    resolutions = on_screen(resolutions, desktop or screen_size())
     for i, entry in enumerate(resolutions):
         if entry[:2] == (w, h):
             return resolutions, i

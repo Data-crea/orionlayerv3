@@ -15,7 +15,7 @@ opening's height / 86.
 
 import pygame
 
-from core import astragfx, mouse
+from core import astragfx, lang, mouse
 
 
 NATIVE_H = 86.0
@@ -143,6 +143,7 @@ _font = astragfx.font
 
 def _label(word, state, k, mul=1.0):
     px = max(8, int(round(35 * k * mul)))
+    word = lang.tr(word)       # drawn glyph by glyph
     font, ink = _font(px), INK[state]
     track = 3 * k if state != "disabled" else 0
     glyphs = [font.render(c, True, ink) for c in word]
@@ -257,6 +258,7 @@ def tab(surface, rect, word, active):
         _glass[key] = surf
     surface.blit(surf, rect)
     px = max(8, int(round(28 * k)))
+    word = lang.tr(word)       # drawn glyph by glyph
     font = _font(px)
     ink = (215, 246, 255) if active else (158, 171, 188)
     track = 2 * k
@@ -288,6 +290,7 @@ def _arrow_glyph(surface, rect, state, side):
 
 def text_at(surface, rect, word, px, ink, track=0.0, bold=0, dy=0):
     """A word centred in `rect`, letter-spaced, optionally thickened."""
+    word = lang.tr(word)       # drawn glyph by glyph
     font = _font(max(8, int(px)))
     glyphs = [font.render(c, True, ink) for c in word]
     width = int(sum(g.get_width() for g in glyphs) + track * (len(glyphs) - 1))

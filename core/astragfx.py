@@ -10,6 +10,8 @@ import os
 
 import pygame
 
+from core import lang
+
 _FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                      "assets", "shared", "fonts", "Aldrich-Regular.ttf")
 _fonts, _grads, _texts = {}, {}, {}
@@ -42,6 +44,7 @@ def gradient_fill(surface, rect, top, bottom):
 
 def text(word, px, ink, track=0.0, maxw=None):
     """A word as one surface (Aldrich, letter-spaced), shrunk to `maxw`."""
+    word = lang.tr(word)    # glyph by glyph, no later place could
     px = max(8, int(px))
     while True:
         key = (word, px, ink, round(track, 1))
