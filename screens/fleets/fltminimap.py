@@ -9,7 +9,8 @@ original fills its box with (`graphics::Fill_(..., 0)`, movebox.cpp:38,
 drawn over it as before. The original has no picture there.
 
 WHERE IT LIVES (Data's decision, WO 326; decision 95): in the player's
-mod folder only, never in either tree or the base pack — a `usermod.SLOTS`
+mod folder, never in either tree (the base pack carries the maintainer's
+under `astra/` since work order 461) — a `usermod.SLOTS`
 name, found through `Resources.resolve` (decision 72), so a modder's file
 of the same name is the one drawn.
 

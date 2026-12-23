@@ -18,8 +18,8 @@ is in the picture's upper half, work order 315's sheets). A player's
 picture of another proportion gets the same rule.
 
 WHERE THEY LIVE (decision 95; the leader portraits' route, work order
-268): not the base pack — they are redrawings of the game's race
-portraits, which its CC BY licence cannot cover — but the player's mod
+268): redrawings of the game's race portraits, in the base pack under
+`astra/` since work order 461 (Data's order); the player's own in the mod
 folder, `files/screens/races/assets/leaders/<nn>_<name>.png` (a slot of
 `core.usermod`), `<nn>` the race's number 00-12 (`s_player.race`, the
 order of `screens/select_race/races.json`); the name after it is for

@@ -15,7 +15,8 @@ picture (`FALLBACK`, `screens/leaders/assets/pictures/slot_empty_background
 .png`: the leaders' emblem and an unknown figure, wherever the player has
 that picture). The picture carries NO text. It is covered (scaled until it
 fills the box, the overhang cut from the right: `racesleaders.cover`) so
-that nothing is stretched. Not in the base pack and not in git.
+that nothing is stretched. The base pack carries the maintainer's under
+`astra/` (work order 461); not in git.
 
 NONE (no picture, the mod folder off, an unreadable file): None, and the
 caller draws the slot as before — never the original's screen (Data's rule

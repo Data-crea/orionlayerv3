@@ -38,7 +38,7 @@ def _path(race):
     if race is None or not 0 <= race < len(auvideo.RACES):
         return None
     rel = f"{REL}/{auvideo.RACES[race]}.png"
-    for root in (os.path.join(usermod.mod_dir(), usermod.FILES), BASE_DIR,
+    for root in (*usermod.own_files(), BASE_DIR,
                  basepack.base_dir()):
         if root:
             path = os.path.join(root, *rel.split("/"))

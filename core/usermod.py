@@ -233,6 +233,7 @@ TEMPLATES = "templates"
 READ_BY_THE_SCREEN = ("files/screens/audience/assets/video/",
                       "files/assets/shared/films/",
                       "files/screens/audience/assets/icons/",
+                      "files/screens/audience/assets/still/",
                       "files/screens/info/assets/icons/",
                       "files/screens/research_select/assets/science_room/")
 
@@ -527,6 +528,16 @@ def fills_a_picture(target):
     return (os.path.exists(os.path.join(BASE_DIR, target))
             or is_slot(target) or _in_base_pack(target)
             or target.startswith(SHIP_MASTERS + "/"))
+
+
+def own_files():
+    """The `files/` folders a screen reads itself (`READ_BY_THE_SCREEN`):
+    the player's mod folder first, then the folder in use — which since work
+    order 461 brings the base pack's films, stills and rooms under Astra."""
+    folders = [os.path.join(mod_dir(), FILES)]
+    if _state["root"]:
+        folders.append(os.path.join(_state["root"], FILES))
+    return tuple(folders)
 
 
 def files_root():

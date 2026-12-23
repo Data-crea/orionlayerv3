@@ -254,8 +254,8 @@ def build():
 def not_replaceable():
     lines = [f"`{g}`: {_public(why)}" for g, why in modart.NOT_LISTED.items()
              if g in modart.SOURCES or is_unread(g)]
-    lines += [f"`{p}`: read by the screen from the player's own mod folder "
-              "only (`files/...`), never from a graphics mod"
+    lines += [f"`{p}`: not scanned; the screen reads it from the player's "
+              "own mod folder first, then from the mod or look in use"
               for p in usermod.READ_BY_THE_SCREEN]
     return lines
 

@@ -13,7 +13,7 @@ OrionLayer has no numbered release yet; `main` is what there is.
   Wine only.
 - A new look, "Astra": a painted steel console for every screen and a new
   galaxy map. It replaces the earlier look.
-- One picture download (about 700 MB) holds the screens, the Astra look and
+- One picture download (about 1.9 GB) holds the screens, the Astra look and
   the leaders' painted portraits; the ambassador films stay an optional one.
   After updating, run `tools/setup.py` again.
 

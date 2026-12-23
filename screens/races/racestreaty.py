@@ -11,7 +11,8 @@ WHERE THEY LIVE (as the race leaders, decision 95): the player's mod
 folder `races/treaty/` = `screens/races/assets/treaty/`, exact names
 `treaty_0.png` .. `treaty_5.png` (the six labels; the game's 6 shows as 5)
 and `line_research.png`, `line_trade.png`, `line_give.png`, `line_get.png`.
-Not in the base pack and not in git.
+The base pack carries the maintainer's under `astra/` (work order 461);
+not in git.
 
 NONE FOR A NAME (no file, the mod folder off, an unreadable file): None,
 and the caller draws the treaty paragraph as plain text, as before — never

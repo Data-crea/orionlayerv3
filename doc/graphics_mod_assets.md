@@ -131,11 +131,12 @@ The number decides; the rest of the name is yours.
 - `screens/galaxy_map/assets/_black_hole_src.png`: the source of black_hole.png (tools/make_black_hole_master.py)
 - `*/_src/*`: the sources an extractor or a tool works from
 - `*_ref/*`: an extraction's reference sheets, loaded by nothing
-- `files/screens/audience/assets/video/`: read by the screen from the player's own mod folder only (`files/...`), never from a graphics mod
-- `files/assets/shared/films/`: read by the screen from the player's own mod folder only (`files/...`), never from a graphics mod
-- `files/screens/audience/assets/icons/`: read by the screen from the player's own mod folder only (`files/...`), never from a graphics mod
-- `files/screens/info/assets/icons/`: read by the screen from the player's own mod folder only (`files/...`), never from a graphics mod
-- `files/screens/research_select/assets/science_room/`: read by the screen from the player's own mod folder only (`files/...`), never from a graphics mod
+- `files/screens/audience/assets/video/`: not scanned; the screen reads it from the player's own mod folder first, then from the mod or look in use
+- `files/assets/shared/films/`: not scanned; the screen reads it from the player's own mod folder first, then from the mod or look in use
+- `files/screens/audience/assets/icons/`: not scanned; the screen reads it from the player's own mod folder first, then from the mod or look in use
+- `files/screens/audience/assets/still/`: not scanned; the screen reads it from the player's own mod folder first, then from the mod or look in use
+- `files/screens/info/assets/icons/`: not scanned; the screen reads it from the player's own mod folder first, then from the mod or look in use
+- `files/screens/research_select/assets/science_room/`: not scanned; the screen reads it from the player's own mod folder first, then from the mod or look in use
 
 ## Values: the names in the JSON files
 

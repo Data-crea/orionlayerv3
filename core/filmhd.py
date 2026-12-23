@@ -62,7 +62,7 @@ def stem(name):
 def _roots():
     from core import basepack, usermod
     from core.config import BASE_DIR
-    return (os.path.join(usermod.mod_dir(), usermod.FILES), BASE_DIR,
+    return (*usermod.own_files(), BASE_DIR,
             basepack.base_dir())
 
 

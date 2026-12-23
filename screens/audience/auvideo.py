@@ -89,7 +89,7 @@ def clip_dir(race, mood):
         return None
     from core import basepack, usermod
     from core.config import BASE_DIR
-    roots = (os.path.join(usermod.mod_dir(), usermod.FILES), BASE_DIR,
+    roots = (*usermod.own_files(), BASE_DIR,
              basepack.base_dir())
     for name in (mood, "default"):    # `default`: one film for every mood
         rel = f"{REL}/{RACES[race]}/{name}"

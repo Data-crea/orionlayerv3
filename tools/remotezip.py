@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Take single files out of a zip that stays on the server — work order 450.
 
-HD EXTENSION installer. The base pack is one stored zip of about 690 MB on a
+HD EXTENSION installer. The base pack is one stored zip of about 1.9 GB on a
 GitHub release, and `basepack.json` names every file in it. After a release
 that changes a few pictures, only those are fetched: HTTP range requests
 read the zip's directory, then the runs of bytes that hold the wanted files.

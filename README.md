@@ -149,7 +149,7 @@ At its end setup reports the engine it found and whether every change
 OrionLayer needs is in it.
 
 **About the pictures.** The repository holds no pictures. OrionLayer's own
-pictures (the "base pack", about 700 MB) are a separate download from this
+pictures (the "base pack", about 1.9 GB) are a separate download from this
 project's GitHub releases, and the game's own pictures, texts and sounds
 are read from *your* Master of Orion 2 folder. Setup does both for you:
 it downloads the base pack, checks every file, and extracts what it needs

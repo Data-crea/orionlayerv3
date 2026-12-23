@@ -109,7 +109,7 @@ def turned(pic, cache_key):
 def _find(rel):
     from core import basepack, usermod
     from core.config import BASE_DIR
-    for root in (os.path.join(usermod.mod_dir(), usermod.FILES), BASE_DIR,
+    for root in (*usermod.own_files(), BASE_DIR,
                  basepack.base_dir()):
         if root:
             path = os.path.join(root, *rel.split("/"))
