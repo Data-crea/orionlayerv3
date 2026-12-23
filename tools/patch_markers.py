@@ -696,5 +696,10 @@ REPORTED_PATCHES = {
         os.path.join("src", "game", "cmbtfire.cpp"),
         "OrionLayer, open fix 136.",
         "a volley's hit chance is reported as CEV_HIT_CHANCE"),
+    # Work order 462 (applied on `orionlayer`, `required: no`): hits and blocked.
+    "doc/ext_volley.patch": (
+        os.path.join("src", "game", "cmbtfire.cpp"),
+        "OrionLayer, open fix 138.",
+        "a volley's hits and blocked damage are reported as CEV_VOLLEY"),
 }
 

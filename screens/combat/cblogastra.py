@@ -19,15 +19,17 @@ TABLE_Y, TABLE_B = 272, 1388
 ROW, HEAD_H, GAP = 56, 72, 16
 BAR_X, BAR_W = 2672, 48
 #: the columns of a table row, as offsets in the table's width
-SUMMARY_COLS = (0, 708, 2056, 2336, 2616)
-EVENT_COLS = (0, 180, 708, 1272, 2056, 2336, 2616)
-#: with the "Hit chance" column (open fix 96), Astra's own grid
-EVENT_COLS_C = (0, 180, 708, 1272, 1776, 2056, 2336, 2616)
+SUMMARY_COLS = (0, 708, 1800, 2072, 2344, 2616)
+EVENT_COLS = (0, 180, 648, 1152, 1800, 2072, 2344, 2616)
+#: with the "Hit chance" column (open fix 136); "Blocked" is open fix 138's
+EVENT_COLS_C = (0, 180, 600, 1080, 1496, 1800, 2072, 2344, 2616)
 #: the filter chips, in the order of the bar (key, word)
-NOTES = ("missed", "destroyed", "retreats", "captured", "repelled")
+NOTES = ("missed", "no damage", "destroyed", "retreats", "captured",
+         "repelled")
 FILTERS = (("shots", "SHOTS"), ("chance", "HIT CHANCE"),
            ("boarding", "BOARDING / RAIDS"),
-           ("losses", "LOSSES"), ("special", "SPECIAL SYSTEMS"))
+           ("losses", "LOSSES"), ("special", "SPECIAL SYSTEMS"),
+           ("moves", "MOVES"))
 
 
 def height_for(width):
@@ -42,6 +44,8 @@ def _text(win, style, text, size, rgb, room=None, shadow=True):
                 img, (room, img.get_height()))
         if shadow:
             sh = style.render_text(text, size, (0, 0, 0))
+            if sh.get_width() != img.get_width():      # squeezed with its word
+                sh = pygame.transform.smoothscale(sh, img.get_size())
             sh.set_alpha(230)
             d = max(1, size // 18)
             out = pygame.Surface((img.get_width() + d, img.get_height() + d),
@@ -169,13 +173,13 @@ def _cells(win, surface, style, cells, rect, section, u, size, force,
     n = len(cells)
     note = None
     events = section is not SUMMARY_COLS
-    if events and not heads and n >= 6 and cells[n - 2][0] in NOTES and \
-            not cells[n - 1][0]:
-        note = cells[n - 2]
-    # summary: Unit, Status, Shields, Damage; events: 6 cells map to
-    # Turn, Attacker, Weapon, Target, Shields, Damage
+    if events and not heads and n >= 7 and cells[n - 3][0] in NOTES and \
+            not cells[n - 2][0] and not cells[n - 1][0]:
+        note = cells[n - 3]
+    # summary: Unit, Status, Blocked, Shields, Damage; events: 7 cells map
+    # to Turn, Attacker, Weapon, Target, Blocked, Shields, Damage
     if section is SUMMARY_COLS:
-        order = ((1, 0), (2, 1), (4, 2), (5, 3))       # cell -> column
+        order = ((1, 0), (2, 1), (4, 2), (5, 3), (6, 4))   # cell -> column
     else:
         order = tuple((i, i) for i in range(n))
     cols = [rect.x + int(c * u) for c in section]
@@ -191,10 +195,10 @@ def _cells(win, surface, style, cells, rect, section, u, size, force,
         if cell_i >= n:
             continue
         text, rgb = cells[cell_i]
-        if note is not None and cell_i == n - 2:
+        if note is not None and cell_i == n - 3:
             text, rgb = note
             x1 = cols[-1] - pad
-            img = _text(win, style, text, size, rgb, room=cols[-1] - cols[-3]
+            img = _text(win, style, text, size, rgb, room=cols[-1] - cols[-4]
                         - pad)
             surface.blit(img, (x1 - img.get_width(),
                                rect.centery - img.get_height() // 2))
@@ -203,8 +207,8 @@ def _cells(win, surface, style, cells, rect, section, u, size, force,
             continue
         x0, x1 = cols[col] + pad, cols[col + 1] - pad
         img = _text(win, style, text, size, force or rgb, room=max(8, x1 - x0))
-        right = col >= len(section) - 3 if events else col >= 2
-        if events and cell_i == n - 3 and n == 7:
+        right = col >= len(section) - 4 if events else col >= 2
+        if events and cell_i == n - 4 and n == 8:
             right = True                       # the hit chance column
         if events and col == 0:
             x = (cols[0] + cols[1]) // 2 - img.get_width() // 2

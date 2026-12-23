@@ -12,9 +12,13 @@ What a hit says, from the engine's own values at the hook: who fired,
 what, at whom; the damage the target's shields took (`absorbed`: the
 shield arc's hits spent, `Apply_Ship_Damage`'s `sys_dmg`, cmbtfire.cpp:
 975-990) and the damage that came through (`past_shields`, its `dmg_out`).
-Both zero: the shot missed. A unit destroyed, retreating, captured, a
-special used and a bombardment are their own lines. The summary adds up
-what each unit took.
+Before the arc the engine takes the shield class (and hard shields, a
+damper field, an energy absorber) off every hit; that share and the number
+of shots that hit come as their own event (open fix 138). "missed" is said
+only when the engine says no shot hit: a hit stopped whole shows what was
+blocked, and 0/0 with no such event is "no damage". A move, a unit
+destroyed, retreating, captured, a special used and a bombardment are
+their own lines. The summary adds up what each unit took.
 
 The colours (readable on the dark glass, not the original's palette): each
 side's name in its player's map colour (the galaxy map's `owner_*`), the
@@ -34,6 +38,7 @@ TEXT = (214, 214, 200)
 DIM = (140, 140, 150)
 HEAD = (240, 220, 150)
 SHIELDS = (120, 165, 255)
+BLOCKED = (176, 196, 214)
 DAMAGE = (252, 164, 28)
 LOSS = (255, 96, 72)
 NEUTRAL = (200, 200, 200)
@@ -49,7 +54,10 @@ CONVERTER = 38
 #: log names it by the special system, `SPECIAL_ENERGY_ABSORBER` 10
 ABSORBER_SHOT, ABSORBER_SPECIAL = 46, 10
 #: columns of a line, as fractions of the list's width
-COLUMNS = (0.0, 0.07, 0.31, 0.54, 0.78, 0.89, 1.0)
+COLUMNS = (0.0, 0.06, 0.27, 0.47, 0.70, 0.80, 0.90, 1.0)
+#: the field that names the weapon of a hit a volley event goes before
+VOLLEY_HITS = {"beam_shot": "weapon", "missile_hit": "type",
+               "fighter_pass": "type"}
 
 
 class BattleLog:
@@ -60,7 +68,7 @@ class BattleLog:
 
     def reset(self, serial=None):
         self.serial, self.lines, self._seen = serial, [], set()
-        self._chance = {}
+        self._chance, self._volley = {}, {}
 
     def add(self, events, combat, weapon_name, special_name=None):
         """The snapshot's events not seen yet; `combat` names the units.
@@ -75,28 +83,43 @@ class BattleLog:
             if key in self._seen:
                 continue
             self._seen.add(key)
-            if ev.get("kind") == "hit_chance":      # open fix 96: the next shot's
+            kind = ev.get("kind")
+            if kind == "hit_chance":        # open fix 136: the next shot's
                 self._chance[(ev.get("source"), ev.get("target"),    # chance
                               ev.get("weapon"))] = ev.get("chance")
                 continue
-            line = describe(ev, units, turn, weapon_name, special_name)
+            if kind == "volley":            # open fix 138: the next hit's
+                self._volley[(ev.get("source"), ev.get("target"),
+                              ev.get("weapon"))] = ev
+                continue
+            # taken for every hit, also one the log does not say (a shot at
+            # a missile), so none is left for the next line
+            chance = volley = None
+            if kind in VOLLEY_HITS:
+                key3 = (ev.get("source"), ev.get("target"),
+                        ev.get(VOLLEY_HITS[kind]))
+                volley = self._volley.pop(key3, None)
+                if kind == "beam_shot":
+                    chance = self._chance.pop(key3, None)
+            line = describe(ev, units, turn, weapon_name, special_name,
+                            volley)
             if line is not None:
-                if line["kind"] == "beam_shot":
-                    line["chance"] = self._chance.pop(
-                        (ev.get("source"), ev.get("target"),
-                         ev.get("weapon")), None)
+                if kind == "beam_shot":
+                    line["chance"] = chance
                 self.lines.append(line)
 
     def totals(self):
-        """[(unit, owner, shields, damage, lost)] by damage taken."""
+        """[(unit, owner, shields, damage, lost, blocked)] by damage
+        taken."""
         out = {}
         for ln in self.lines:
             if ln.get("tgt") is None:
                 continue
-            t = out.setdefault(ln["tgt"], [ln["tgt_owner"], 0, 0, False])
+            t = out.setdefault(ln["tgt"], [ln["tgt_owner"], 0, 0, False, 0])
             t[1] += ln.get("shields", 0)
             t[2] += ln.get("damage", 0)
             t[3] = t[3] or ln.get("note") == "destroyed"
+            t[4] += ln.get("blocked", 0)
         return sorted(((u, *v) for u, v in out.items()),
                       key=lambda r: (-r[3], -r[2] - r[1], r[0]))
 
@@ -108,9 +131,9 @@ def _unit(units, i):
     return (u.get("name") or f"#{i}").strip(), u.get("owner")
 
 
-def describe(ev, units, turn, weapon_name, special_name=None):
+def describe(ev, units, turn, weapon_name, special_name=None, volley=None):
     """One log line for an event, or None for what the log does not say
-    (sounds, aims, a missile's flight)."""
+    (sounds, aims, a missile's flight). `volley` is the hit's volley event."""
     k = ev.get("kind")
     line = {"turn": turn, "kind": k, "src": None, "src_owner": None,
             "tgt": None, "tgt_owner": None, "what": "", "shields": 0,
@@ -136,8 +159,21 @@ def describe(ev, units, turn, weapon_name, special_name=None):
         line["what"] = line["what"] or {
             "blast_hit": "blast", "web_damage": "plasma web",
             "reflect": "reflected"}.get(k, "")
-        if not (line["shields"] or line["damage"]):
-            line["note"] = "missed"
+        hits, shots = -1, 0
+        if volley is not None:
+            hits, shots = int(volley.get("hits", -1)), int(
+                volley.get("shots", 0))
+            line["blocked"] = max(0, int(volley.get("blocked", 0) or 0))
+            if shots > 1 and hits >= 0:
+                line["hits"] = (hits, shots)
+        if not (line["shields"] or line["damage"] or line.get("blocked")):
+            line["note"] = "missed" if hits == 0 else "no damage"
+        return line
+    if k == "move":
+        line["src"], line["src_owner"] = _unit(units, ev.get("unit"))
+        line["what"] = "jumps" if ev.get("teleport") else "moves"
+        line["to"] = (f"{ev.get('from_x')},{ev.get('from_y')}  >  "
+                      f"{ev.get('to_x')},{ev.get('to_y')}")
         return line
     if k in ("destroy", "retreat"):
         line["tgt"], line["tgt_owner"] = _unit(units, ev.get("unit"))
@@ -191,7 +227,7 @@ class LogWindow:
         self._rows = 1
         #: ASTRA EXTENSION: the filter chips (`cblogastra`) and their state
         self.filters = {"shots": True, "boarding": True, "losses": True,
-                        "special": True, "chance": True}
+                        "special": True, "chance": True, "moves": True}
         self.chips = {}
         self.chance_col = False       # `cblogastra` turns it on while it draws
         #: the scroll bar's track and arrows (set by the draw), the drag, and
@@ -286,18 +322,21 @@ class LogWindow:
         """[(cells, colour of each)] — the summary, then the lines."""
         rows = [([("SUMMARY", HEAD)], "head"),
                 ([("", DIM), ("Unit", DIM), ("Status", DIM), ("", DIM),
-                  ("Shields", DIM), ("Damage", DIM)], "cols")]
-        for unit, owner, sh, dmg, lost in log.totals():
+                  ("Blocked", DIM), ("Shields", DIM), ("Damage", DIM)],
+                 "cols")]
+        for unit, owner, sh, dmg, lost, blk in log.totals():
             rows.append(([("", TEXT), (unit, owner_rgb(owner, colours)),
                           ("destroyed" if lost else "", LOSS),
-                          ("", TEXT), (str(sh) if sh else "-", SHIELDS),
+                          ("", TEXT), (str(blk) if blk else "-", BLOCKED),
+                          (str(sh) if sh else "-", SHIELDS),
                           (str(dmg) if dmg else "-", DAMAGE)],
                          "row_loss" if lost else "row"))
         rows.append(([("EVENTS", HEAD)], "head"))
         rows.append(([("Turn", DIM), ("Attacker", DIM), ("Weapon", DIM),
                       ("Target", DIM),
                       *([("Hit chance", DIM)] if self.chance_col else []),
-                      ("Shields", DIM), ("Damage", DIM)], "cols"))
+                      ("Blocked", DIM), ("Shields", DIM), ("Damage", DIM)],
+                     "cols"))
         turn = object()
         for ln in log.lines:
             if not self._wanted(ln):
@@ -307,22 +346,32 @@ class LogWindow:
             note = ln["note"]
             if note in ("destroyed", "retreats", "captured", "repelled"):
                 last = [(note, LOSS if note in ("destroyed", "captured")
-                         else TEXT), ("", TEXT)]
-            elif note == "missed":
-                last = [("missed", DIM), ("", DIM)]
+                         else TEXT), ("", TEXT), ("", TEXT)]
+            elif note in ("missed", "no damage"):
+                last = [(note, DIM), ("", DIM), ("", DIM)]
+            elif ln["kind"] == "move":
+                last = [("", DIM), ("", DIM), ("", DIM)]
             else:
-                last = [(str(ln["shields"]) if ln["shields"] else "-",
+                blk = ln.get("blocked", 0)
+                last = [(str(blk) if blk else "-", BLOCKED),
+                        (str(ln["shields"]) if ln["shields"] else "-",
                          SHIELDS),
                         (str(ln["damage"]) if ln["damage"] else "-", DAMAGE)]
             chance = []
             if self.chance_col:        # ASTRA EXTENSION: the "Hit chance" column
                 c = ln.get("chance")
-                chance = [(f"{c} %" if c is not None else "-",
-                           TEXT if c is not None else DIM)]
+                text = f"{c} %" if c is not None else (
+                    "" if ln["kind"] == "move" else "-")
+                if ln.get("hits"):       # a salvo: how many of its shots
+                    hits = "%d/%d" % ln["hits"]
+                    text = hits if c is None else f"{text} · {hits}"
+                chance = [(text, TEXT if c is not None or ln.get("hits")
+                           else DIM)]
             rows.append(([(shown_turn, DIM),
                           (ln["src"] or "", owner_rgb(ln["src_owner"],
                                                       colours)),
                           (ln["what"], TEXT),
+                          (ln["to"], TEXT) if ln.get("to") else
                           (ln["tgt"] or "", owner_rgb(ln["tgt_owner"],
                                                       colours)),
                           *chance, *last],
@@ -341,6 +390,8 @@ class LogWindow:
             kinds.add("boarding")
         elif k in ("special", "bomb"):
             kinds.add("special")
+        elif k == "move":
+            kinds.add("moves")
         elif k not in ("destroy", "retreat"):
             return True
         if k in ("destroy", "retreat") or (

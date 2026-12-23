@@ -16,13 +16,13 @@ import os
 #: and `Kill_Missile` — passed `version_check` unseen. A function the
 #: upstream moves again shows here as one file down and another up: change
 #: this table in the same commit as the hook, and say why. The total is
-#: the sum; `Combat_Note` (open fixes 82-95, 136) and `Combat_Event` (56, 63,
+#: the sum; `Combat_Note` (open fixes 82-95, 136, 138) and `Combat_Event` (56, 63,
 #: 77) are counted together because both are lost the same way.
 HOOK_SITES = {
     os.path.join("src", "game", "beams.cpp"): 1,
     os.path.join("src", "game", "cmbtfir2_boarding.cpp"): 2,
-    os.path.join("src", "game", "cmbtfire.cpp"): 5,   # +1: open fix 136, CEV_HIT_CHANCE
-    os.path.join("src", "game", "cmbtmis.cpp"): 4,
+    os.path.join("src", "game", "cmbtfire.cpp"): 6,   # +1 each: open fixes 136, 138
+    os.path.join("src", "game", "cmbtmis.cpp"): 6,    # +2: open fix 138, CEV_VOLLEY
     os.path.join("src", "game", "cmbtmov1.cpp"): 3,
     os.path.join("src", "game", "cmbtspec.cpp"): 3,
     os.path.join("src", "game", "combat1.cpp"): 2,

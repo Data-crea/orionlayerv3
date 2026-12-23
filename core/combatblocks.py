@@ -293,6 +293,12 @@ EVENTS = {
     # before the shots' CEV_BEAM_SHOT events
     26: ("hit_chance", ("source", "target", "weapon", "chance", "range",
                         "shots", "at_missile")),
+    # open fix 138: what a volley did before the shield arc — the shots that
+    # hit (-1: a fighter pass, not counted), the shots rolled and the damage
+    # blocked (shield class, hard shields, damper field, energy absorber),
+    # sent before the hit it belongs to
+    27: ("volley", ("source", "target", "weapon", "hits", "shots",
+                    "blocked")),
 }
 #: MSG_COMBAT_COMMAND's ops (ext_api.h, `CombatCommandOp`), open fix 58.
 COMMANDS = {"move": 1, "fire": 2, "fire_missile": 3, "face": 4,

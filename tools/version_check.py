@@ -227,6 +227,8 @@ FIX_NUMBERS = {
     "doc/ext_design_speed_hull_zero.patch": (135,),
     # work order 447 (the battle log's hit chance, not required)
     "doc/ext_hit_chance.patch": (136,),
+    # work order 462 (the battle log's hits and blocked damage, not required)
+    "doc/ext_volley.patch": (138,),
 }
 
 

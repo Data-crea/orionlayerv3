@@ -4,6 +4,9 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## December 2026
 
+- The battle log says "missed" only when no shot hit, shows what shields and
+  other defences blocked of beam, missile and fighter hits on ships, and lists
+  ship moves (needs the current engine).
 - A launcher before the game: window size and fullscreen, language, graphics
   mod, the engine's rule mods, updates you choose yourself, the ambassador
   films. `play.py --no-launcher` starts without it.
