@@ -41,7 +41,7 @@ import re
 
 import pygame
 
-from core import fontscale
+from core import fontscale, lang
 from core.hud import blocks as hud
 
 from . import infobox
@@ -102,10 +102,11 @@ def structure(record, T):
         words_ = T(key, default)
         if not words_:
             return None
-        bands[idx] = (words_, icon)
+        # translated here: the article is drawn under `lang.verbatim`
+        bands[idx] = (lang.tr(words_), icon)
     label = T(NOTE_KEY[0], NOTE_KEY[1])
     return {"sentences": spec["sentences"], "bands": bands,
-            "note": (spec["note"], label or NOTE_KEY[1])}
+            "note": (spec["note"], lang.tr(label or NOTE_KEY[1]))}
 
 
 def items(body, struct=None):

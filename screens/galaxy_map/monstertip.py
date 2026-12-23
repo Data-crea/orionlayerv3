@@ -128,6 +128,8 @@ def draw(screen, surface, rows, ship=None, parts=None):
     step, pad = int(size * 1.3), max(8, int(16 * scale))
     width = max(int(560 * scale), 260)
     ink = hudtext.colour("value")
+    if kind == "hp":        # HD's row label; the shield's name is stored
+        name = lang.tr(name)
     with lang.verbatim():
         lines = [(name, hudtext.colour("title"))]
         lines += [(part, hudtext.colour("label"))
@@ -138,7 +140,10 @@ def draw(screen, surface, rows, ship=None, parts=None):
                 screen.style, body, size, width)]
         box = pygame.Rect(at[0] + pad, at[1] + pad, width + 2 * pad,
                           step * len(lines) + 2 * pad)
-        if box.right > surface.get_width():
+        # the sidebar is drawn after this card: keep it over the map
+        area = screen.box_screen_rect("map_area")
+        right = area[0] + area[2] if area else surface.get_width()
+        if box.right > right:
             box.right = at[0] - pad
         box.bottom = min(box.bottom, surface.get_height() - pad)
         hud.popup(surface, box, scale)

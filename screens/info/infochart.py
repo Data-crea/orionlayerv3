@@ -72,11 +72,12 @@ GROWTH = ("info.chart.growth", "Increase of population maximum", (44, 420))
 
 def words():
     """Rows for the how-to list: the chart's row."""
-    return T("info.chart.row", "Planet Transformation") or ""
+    # HD's own words, listed beside the game's under `lang.verbatim`
+    return lang.tr(T("info.chart.row", "Planet Transformation") or "")
 
 
 def title():
-    return lang.tr(T("info.chart.row", "Planet Transformation") or "")
+    return words()
 
 
 def _arrow(surface, colour, pts, k, head_start, head_end):

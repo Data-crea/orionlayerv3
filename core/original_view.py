@@ -7,6 +7,7 @@ Used as fallback for screens not yet rebuilt in HD.
 """
 import pygame
 
+from core import lang
 from core.nativeview import NATIVE_H, NATIVE_W
 
 
@@ -239,10 +240,10 @@ class OriginalView:
     def render_status_bar(self, surface, style, colors,
                           state, screen_name, render_mode):
         """Mode/screen/stardate info line at the bottom edge."""
-        info = (f"[{render_mode.upper()}]  screen: {screen_name}"
-                f"  |  F12: switch mode")
+        info = (f"[{render_mode.upper()}]  {lang.tr('screen:')} {screen_name}"
+                f"  |  {lang.tr('F12: switch mode')}")
         if state and state.stardate > 0:
-            info += f"  |  stardate: {state.stardate_str}"
+            info += f"  |  {lang.tr('stardate:')} {state.stardate_str}"
         fs = max(8, int(16 * surface.get_height() / 1080))
         font = style.get_font(fs)
         col = colors.get("text", {}).get("secondary", [120, 135, 170])

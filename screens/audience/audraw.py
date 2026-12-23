@@ -37,11 +37,14 @@ def _rect(f):
 
 
 def draw(surface, screen, view):
-    # every word of the audience is the game's (work order 200 C)
+    # every word of the audience is the game's (work order 200 C), but the
+    # bar's header carries HD's own "Empire": built outside the block
+    from . import audeco
+    head = audeco.header_line(view)
     with lang.verbatim():
         screen.film_box = screen.film_rows = None
         film = _stage(surface, screen, view)
-        _statement(surface, screen, view, film)
+        _statement(surface, screen, view, film, head)
         if view.items():
             (_gold_menu if film else _menu)(surface, screen, view)
     if view.picker is not None:
@@ -91,7 +94,7 @@ def _video(surface, screen, view, stage):
     return True
 
 
-def _statement(surface, screen, view, film=False):
+def _statement(surface, screen, view, film, head=False):
     words = view.statement
     if not words:
         return
@@ -105,11 +108,11 @@ def _statement(surface, screen, view, film=False):
         if aumenu.available():     # HD EXTENSION `audience_steel_menu`
             aumenu.bar(surface, screen, view, aumenu.Layout(
                 surface.get_rect(), screen.film_box, len(view.items())),
-                audeco.header_line(view))
+                head)
             return
         audeco.bar(surface, screen, view, audeco.Layout(
             screen.film_box, len(view.items())), _text_at(surface, screen),
-            audeco.header_line(view))
+            head)
         return
     else:
         panel = nd.draw_box(surface, screen, geom.STATEMENT_PANEL)

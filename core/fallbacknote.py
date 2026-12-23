@@ -49,7 +49,7 @@ import logging
 
 import pygame
 
-from core import palette
+from core import lang, palette
 
 log = logging.getLogger("orionlayer")
 
@@ -212,7 +212,9 @@ def render(surface, style, res, backdrop, reason, labels, picture):
     x, y, w, h = band(win_w, win_h, picture)
     inner = max(1, w - 2 * pad)
 
-    text = f"{labels.get('prefix', '')} {reason}".strip()
+    # each translated whole: the band wraps word by word, and `tr` cannot
+    # match a piece of a sentence
+    text = f"{lang.tr(labels.get('prefix', ''))} {lang.tr(reason)}".strip()
     size = max(8, int(REF_FONT * scale))
     floor = max(8, int(REF_MIN_FONT * scale))
     rows = max(1, (h - 2 * pad) // max(1, int(size * 1.35)))

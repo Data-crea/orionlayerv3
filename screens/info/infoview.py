@@ -230,7 +230,7 @@ def races(screen, surface, me):
         colour = infodraw.player_colour(p)
         # the trait names are HD's mod texts, translated here; the race's
         # name is the game's own word (WO 408)
-        words = [(f, ik, lang.tr(nm), val)
+        words = [(f, ik, lang.tr(nm), lang.tr(val))
                  for f, ik, nm, val in pages.trait_rows(p)]
         tag = lang.tr(T("info.races.eliminated_tag", "ELIMINATED") or "")
         helps = [] if p.eliminated else pages.trait_help(p)    # :1719-1723
@@ -268,11 +268,14 @@ def turns(screen, surface, me):
 
 
 def _fill(key, n):
-    return (T(key, "") or "").replace("{n}", str(n)).upper()
+    return lang.tr(T(key, "") or "").replace("{n}", str(n)).upper()
 
 
 def reference(screen, surface, me):
     if screen.ref_mode == "index":
+        # HD's own two rows: translated before the verbatim block below
+        chart = infochart.words()
+        hazards = lang.tr(T("info.reference.group.hazards", "") or "")
         with lang.verbatim():      # the game's words (200 C)
             # HD EXTENSION `reference_groups`: the planet chart's row stands
             # with the categories (it is a table to look things up in, not a
@@ -281,7 +284,7 @@ def reference(screen, surface, me):
             # of this is sent to the engine: the page is HD's own state.
             cats = [(label, ("cat", i), False)
                     for i, label in pages.categories()]
-            cats.append((infochart.words(), ("howto", infochart.CHART),
+            cats.append((chart, ("howto", infochart.CHART),
                          False))
             how = []
             opened = "hazards" in screen.ref_open
@@ -291,8 +294,8 @@ def reference(screen, surface, me):
                 # is: a file with 223 and no 220 lost its topic (WO 428)
                 if i in inforef.HAZARDS and not headed:
                     headed = True
-                    how.append((T("info.reference.group.hazards", "") or "",
-                                ("group", "hazards"), True, None, opened))
+                    how.append((hazards, ("group", "hazards"), True, None,
+                                opened))
                 if i in inforef.HAZARDS:
                     if opened:
                         how.append((t, ("howto", i), False, None, None, 1))

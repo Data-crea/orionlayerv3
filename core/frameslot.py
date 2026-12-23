@@ -219,7 +219,29 @@ def draw(surface, res, screen):
     LIVE[screen] = img is not None
     if img is not None:
         surface.blit(img, (0, 0))
+        _retitle(surface, img, screen)
     return img is not None
+
+
+#: ASTRA EXTENSION: the frames whose title is painted into the picture.
+PAINTED_TITLES = {"colony_summary": "COLONIES", "fleets": "FLEET OPERATIONS",
+                  "leaders": "LEADERS", "planets": "PLANET SUMMARY",
+                  "races": "RACE RELATIONS"}
+
+
+def _retitle(surface, img, screen):
+    """In another language than the painted one: cover the letters with a
+    clean column of the same plate and write the translated title."""
+    from core import lang, shellconsole
+    word = PAINTED_TITLES.get(screen)
+    if not word or lang.tr(word) == word:
+        return
+    w, h = img.get_size()
+    top, height = round(h * 48 / 2160), round(h * 78 / 2160)
+    column = img.subsurface((round(w * 0.28), top, 2, height))
+    patch = pygame.Rect(round(w * 0.33), top, round(w * 0.34), height)
+    surface.blit(pygame.transform.scale(column, patch.size), patch)
+    shellconsole.title(surface, word)
 
 
 def apply_letterbox(app, w, h):

@@ -24,6 +24,8 @@ import os
 
 import pygame
 
+from core import lang
+
 ICONS = ("propose", "break", "demand", "gift", "exchange", "war",
          "surrender", "bye")
 ICON_REL = "screens/audience/assets/icons"
@@ -383,8 +385,12 @@ def header_line(view):
         race, name = str(p.race_name).strip(), str(p.name).strip()
     except (AttributeError, ValueError, TypeError):
         return ""
-    return f"{race} Empire \u00b7 {name}" if race and name else \
-        (race or name)
+    if not (race and name):
+        return race or name
+    words = "%s EMPIRE \u00b7 %s"      # de.json's key, in the drawn capitals
+    if lang.tr(words) != words:
+        return lang.tr(words) % (race.upper(), name.upper())
+    return f"{race} Empire \u00b7 {name}"
 
 
 def emblem(race):
