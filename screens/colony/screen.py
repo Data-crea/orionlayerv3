@@ -348,13 +348,19 @@ class ColonyScreen(ScreenBase):
         if not colconsole.active():                 # (the frame has the plate)
             self.render_shell(surface)
         if view is not None and view.draws:
-            # HD EXTENSION `planet_hover` (colplanettip.py)
-            colplanettip.draw(surface, self, view, self._state, self._words)
-            colcitytip.draw(surface, self,   # HD EXTENSION hover name
-                            Names(self._state, self._buildings, self._strings))
+            if not colconsole.active():
+                self._tips(surface, view)
             coltransfer.render(self, surface, lambda: self.carry.draw(
                 surface, mouse_input.pos(), self._draw_hand))
         self.render_help(surface)
+
+    def _tips(self, surface, view):
+        """The hover popups. Under Astra's frame they are drawn after it,
+        or its rails cut through them."""
+        # HD EXTENSION `planet_hover` (colplanettip.py)
+        colplanettip.draw(surface, self, view, self._state, self._words)
+        colcitytip.draw(surface, self,   # HD EXTENSION hover name
+                        Names(self._state, self._buildings, self._strings))
 
     def render_over_frame(self, surface):
         """ASTRA EXTENSION: the title line's words over Astra's frame."""
@@ -368,6 +374,7 @@ class ColonyScreen(ScreenBase):
             self._words.status(view, getattr(self._state, "player_num", 0),
                                self._state),
             self._words.pop(view))
+        self._tips(surface, view)
 
     def _reload_boxes(self):
         """The file's boxes, and the building list's own when the file (a

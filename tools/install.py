@@ -33,7 +33,7 @@ for _p in (TREE, TOOLS):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from core import basepack, paths, usermod, usersettings  # noqa: E402
+from core import basepack, enginerules, paths, usermod, usersettings  # noqa: E402
 
 STATE = "install.json"
 BACKUP = "_orionlayer_backup"
@@ -325,6 +325,9 @@ def _remove_engine(record, log):
         except OSError as err:
             log(f"Could not remove {dst}: {err}")
             left[rel] = entry
+    rules = os.path.join(game, "data", enginerules.RULES_CFG)
+    if os.path.isfile(rules):       # the launcher's copy, not the player's
+        os.remove(rules)
     for root, _dirs, _files in os.walk(os.path.join(game, BACKUP),
                                        topdown=False):
         try:

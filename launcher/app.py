@@ -8,6 +8,7 @@ Drawn and clicked in 1920 x 1080 and scaled to the window. Every frame the
 controls are drawn anew, and drawing one is what makes it clickable
 (`self.hits`), so what is seen and what is hit cannot differ.
 """
+import os
 import sys
 
 import pygame
@@ -339,7 +340,11 @@ class Launcher:
         self.checkbox(canvas, 130, 900, skipped, self.t("no_launcher"),
                       lambda: m.set("launcher", "on" if skipped else "off"))
         if skipped:
-            self.art.text(canvas, self.t("no_launcher_note"), 18, "dim",
+            key = "no_launcher_note"     # an installed one has no play.py
+            if os.environ.get("ORIONLAYER_PACKAGE"):
+                key = "no_launcher_" + ("win32" if sys.platform == "win32"
+                                        else "linux")
+            self.art.text(canvas, self.t(key), 18, "dim",
                           topleft=(176, 945))
         hover = A.PLAY.collidepoint(self.mouse)
         picture = self.art.play[1 if hover else 0]
