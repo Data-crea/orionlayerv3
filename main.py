@@ -676,6 +676,9 @@ class App:
         if not self._handover.holding:
             self.editor.render(self.surface)
         if self._fs_surface:
+            # SDL may replace the window's surface after a size change; a
+            # kept one then points at freed memory and segfaults
+            self._fs_surface = pygame.display.get_surface()
             self._fs_surface.fill((0, 0, 0))
             self._fs_surface.blit(self.surface, self._fs_offset)
         pygame.display.flip()
