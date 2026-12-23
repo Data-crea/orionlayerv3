@@ -42,6 +42,12 @@ def gradient_fill(surface, rect, top, bottom):
         surface.blit(surf, rect)
 
 
+def rise(glyph, fnt):
+    """How far a glyph's surface stands above the font's line: a capital
+    umlaut comes taller, with its baseline that much lower."""
+    return max(0, glyph.get_height() - fnt.get_height())
+
+
 def text(word, px, ink, track=0.0, maxw=None):
     """A word as one surface (Aldrich, letter-spaced), shrunk to `maxw`."""
     word = lang.tr(word)    # glyph by glyph, no later place could
@@ -54,11 +60,12 @@ def text(word, px, ink, track=0.0, maxw=None):
             glyphs = [fnt.render(c, True, ink) for c in word]
             width = int(sum(g.get_width() for g in glyphs)
                         + track * max(0, len(glyphs) - 1))
-            surf = pygame.Surface((max(1, width), fnt.get_height()),
-                                  pygame.SRCALPHA)
+            up = max((rise(g, fnt) for g in glyphs), default=0)
+            surf = pygame.Surface((max(1, width), fnt.get_height() + 2 * up),
+                                  pygame.SRCALPHA)     # (centred as before)
             x = 0.0
             for g in glyphs:
-                surf.blit(g, (int(x), 0))
+                surf.blit(g, (int(x), up - rise(g, fnt)))
                 x += g.get_width() + track
             if len(_texts) > 800:
                 _texts.clear()

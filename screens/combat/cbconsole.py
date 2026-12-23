@@ -148,13 +148,15 @@ def _label(word, state, k, mul=1.0):
     track = 3 * k if state != "disabled" else 0
     glyphs = [font.render(c, True, ink) for c in word]
     width = int(sum(g.get_width() for g in glyphs) + track * (len(glyphs) - 1))
-    out = pygame.Surface((width + 6, font.get_height() + 6), pygame.SRCALPHA)
+    up = max((astragfx.rise(g, font) for g in glyphs), default=0)
+    out = pygame.Surface((width + 6, font.get_height() + 6 + 2 * up),
+                         pygame.SRCALPHA)    # room for an umlaut, centred
     bold = 1 if state != "disabled" and k > 0.6 else 0
     for dx, dy in ((0, 0),) if not bold else \
             ((-bold, 0), (bold, 0), (0, -bold), (0, bold), (0, 0)):
         x = 3.0
         for g in glyphs:
-            out.blit(g, (int(x) + dx, 3 + dy))
+            out.blit(g, (int(x) + dx, 3 + up + dy - astragfx.rise(g, font)))
             x += g.get_width() + track
     return out
 
@@ -265,11 +267,12 @@ def tab(surface, rect, word, active):
     glyphs = [font.render(c, True, ink) for c in word]
     width = int(sum(g.get_width() for g in glyphs) + track * (len(glyphs) - 1))
     x = rect.centerx - width // 2
-    y = rect.centery - glyphs[0].get_height() // 2 - int(k)
+    y = rect.centery - font.get_height() // 2 - int(k)
     for g in glyphs:
-        surface.blit(g, (int(x), y))
+        at = y - astragfx.rise(g, font)
+        surface.blit(g, (int(x), at))
         if active:                           # a little weight, as the target
-            surface.blit(g, (int(x) + 1, y))
+            surface.blit(g, (int(x) + 1, at))
         x += g.get_width() + track
 
 
@@ -295,8 +298,8 @@ def text_at(surface, rect, word, px, ink, track=0.0, bold=0, dy=0):
     glyphs = [font.render(c, True, ink) for c in word]
     width = int(sum(g.get_width() for g in glyphs) + track * (len(glyphs) - 1))
     x = rect.centerx - width / 2.0
-    y = rect.centery - glyphs[0].get_height() // 2 + dy
+    y = rect.centery - font.get_height() // 2 + dy
     for g in glyphs:
         for d in range(bold + 1):
-            surface.blit(g, (int(x) + d, y))
+            surface.blit(g, (int(x) + d, y - astragfx.rise(g, font)))
         x += g.get_width() + track
