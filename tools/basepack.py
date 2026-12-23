@@ -119,8 +119,10 @@ def install(zip_path, folder, man=None):
     return 0
 
 
-#: The most a download may be (the pack is about 690 MB; work order 243).
-FETCH_LIMIT = 1024 ** 3
+#: The most a download may be: GitHub's limit for one release asset. The pack
+#: is about 1.85 GB (work order 461); the 1 GiB before refused it on every
+#: fresh install.
+FETCH_LIMIT = 2 * 1024 ** 3
 #: Above this share of the pack's bytes the whole zip is the better way.
 PARTS_SHARE = 0.6
 
@@ -192,7 +194,10 @@ def fetch(folder, url=None, log=print, timeout=60):
     if done is not None:
         return done
     log(f"Fetching the base pack: {url}")
-    tmp = tempfile.mkdtemp(prefix="orionlayer_pack_")
+    # beside the pack, not in /tmp: that is often RAM, too small for 1.85 GB
+    beside = os.path.dirname(os.path.abspath(folder))
+    os.makedirs(beside, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="orionlayer_pack_", dir=beside)
     path = os.path.join(tmp, basepack.ASSET)
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp, \
@@ -230,6 +235,10 @@ def fetch(folder, url=None, log=print, timeout=60):
 def release(out, folder, log=print):
     """`make` the zip, then say which release it is and how to upload it."""
     rc = make(out, folder)
+    if rc == 0 and os.path.getsize(out) > FETCH_LIMIT:
+        log(f"{out} is larger than {FETCH_LIMIT} bytes: no install could "
+            f"load it.")
+        return 1
     if rc == 0:
         tag = basepack.release_tag()
         log(f"release tag: {tag}  (basepack.json's sha256)")
