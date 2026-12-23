@@ -1,12 +1,12 @@
 """The LANGUAGE row of the OrionLayer settings — HD EXTENSION
 `language_switch`, work order 200 C (`core/lang.py`).
 
-English or German, stored in the player's settings and read at the next
+English, German, French, Spanish or Italian, stored in the player's settings and read at the next
 start (the heading's restart note says so while the choice differs from the
 language in force, `gmorion.restart_pending`). Choosing German starts the
 extraction of the player's German game files in the background
 (`core/langsetup`); the row shows its progress. Each language is named in
-its own words (English, Deutsch), as language switches do.
+its own words (English, Deutsch, Français), as language switches do.
 """
 from core import langsetup
 

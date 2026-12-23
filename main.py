@@ -214,6 +214,9 @@ class App:
 
         if start_full:                      # black bars, as F11 does it
             self._toggle_fullscreen()
+        elif frameslot.content_size(self.res, self.win_w, self.win_h) != \
+                (self.win_w, self.win_h):
+            self._apply_letterbox(self.win_w, self.win_h)
 
         # Try connecting to orion2re
         self._link = enginelink.Link.from_env()
@@ -711,10 +714,16 @@ class App:
 
     def _apply_resolution(self, w, h, caption=None):
         """Set windowed mode at (w, h) and refresh layout/caches/screens."""
+        self._fs_surface = self._fs_offset = None
+        mouse_input.set_offset(None)
         self.surface = self._set_mode(w, h, pygame.RESIZABLE)
         if caption:
             pygame.display.set_caption(f"OrionLayer v3 — {caption}")
-        self._after_resolution_change()
+        size = (self.win_w, self.win_h)
+        if frameslot.content_size(self.res, *size) != size:
+            self._apply_letterbox(*size)     # every window path: Astra is 16:9
+        else:
+            self._after_resolution_change()
 
     def _after_resolution_change(self):
         """Common refresh after any resolution/surface change."""
@@ -738,17 +747,7 @@ class App:
         """Window resized."""
         min_w = self.settings.get("window", {}).get("min_width", 1280)
         min_h = self.settings.get("window", {}).get("min_height", 720)
-        w, h = max(new_w, min_w), max(new_h, min_h)
-        if not self._fullscreen:
-            if abs(w / h - 16 / 9) > 16 / 9 * 0.01 and \
-                    frameslot.mod_has_frames(self.res):
-                self._apply_letterbox(w, h)
-                return
-            if self._fs_surface is not None:      # back to a 16:9 window
-                self._fs_surface = None
-                self._fs_offset = None
-                mouse_input.set_offset(None)
-        self._apply_resolution(w, h)
+        self._apply_resolution(max(new_w, min_w), max(new_h, min_h))
 
     def _apply_letterbox(self, w, h):
         frameslot.apply_letterbox(self, w, h)
@@ -786,7 +785,8 @@ class App:
                     native_w, native_h, got_w, got_h)
             native_w, native_h = got_w, got_h
             # Content rendered at F7 resolution, centered
-            w, h, label = self._resolutions[self._res_index]
+            w, h = frameslot.content_size(
+                self.res, *self._resolutions[self._res_index][:2])
             self.win_w = w
             self.win_h = h
             self.surface = fsurface.content_surface(w, h)   # no alpha (390)
@@ -796,19 +796,16 @@ class App:
             self._after_resolution_change()
             self._resize.expect((native_w, native_h))
         else:
-            self._fs_surface = None
-            self._fs_offset = None
-            mouse_input.set_offset(None)
             w, h, label = self._resolutions[self._res_index]
             self._apply_resolution(w, h, caption=label)
-            self._resize.expect((w, h), (self.win_w, self.win_h))
+            self._resize.expect((w, h), pygame.display.get_surface().get_size())
 
     def _cycle_resolution(self):
         """F7: cycle window resolution (`core/hdkeys.py`)."""
         self._res_index = (self._res_index + 1) % len(self._resolutions)
         w, h, label = self._resolutions[self._res_index]
         self._apply_resolution(w, h, caption=label)
-        self._resize.expect((w, h), (self.win_w, self.win_h))
+        self._resize.expect((w, h), pygame.display.get_surface().get_size())
 
 
 if __name__ == "__main__":

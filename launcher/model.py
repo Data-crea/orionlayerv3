@@ -60,8 +60,9 @@ class Model:
         return value if value in lang.LANGUAGES else lang.DEFAULT
 
     def german_missing(self):
-        """The German files found nowhere; [] in English or when complete."""
-        if self.language() == lang.DEFAULT:
+        """The German files found nowhere; [] for another language or when
+        complete."""
+        if self.language() != "de":
             return []
         _env, gone = lang.engine_env(self.s.data, paths.game_dir(
             settings=self.s.data))

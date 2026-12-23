@@ -38,10 +38,34 @@ import re
 log = logging.getLogger("lang")
 
 #: The languages the switch offers, in its order; the first is the default.
-LANGUAGES = ("en", "de")
+LANGUAGES = ("en", "de", "fr", "es", "it")
 DEFAULT = "en"
 #: The original's language number for each (mox2.cpp, `_settings.language`).
-NUMBERS = {"en": 0, "de": 1}
+NUMBERS = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4}
+#: The languages the ENGINE can be told: those whose files an install or
+#: another one can hold complete. French, Spanish and Italian need a local
+#: language pack instead (`PACK_FILES`), else the engine stays English.
+ENGINE_LANGUAGES = ("en", "de")
+#: French, Spanish and Italian have no install here: the engine speaks them
+#: only from a language pack, a local folder (`pack_dir`) holding every file
+#: it opens for that language (translated from the English install's;
+#: never shipped — the texts are the game's).
+PACK_FILES = {code: tuple(f"{name}.LBX" for name in names.split()) for
+              code, names in {
+    "fr": "FONTSF ESTRFREN HFSTRNGS MAINFREN FRESKLLS FRETECD FRE_HELP "
+          "HERODATF FRECRDTS DIPLOMSF EVENTMSF RSTRING2 JIMTEXT2",
+    "es": "FONTSS ESTRSPAN HSSTRNGS MAINSPAN SPASKLLS SPATECD SPA_HELP "
+          "HERODATS SPACRDTS DIPLOMSS EVENTMSS RSTRING3",
+    "it": "FONTSI ESTRITAL HISTRNGS MAINITAL ITASKLLS ITATECD ITA_HELP "
+          "HERODATI ITACRDTS DIPLOMSI EVENTMSI RSTRING4",
+}.items()}
+
+
+def pack_dir(language):
+    """Where a language pack lies: beside the base pack, `lang/<code>`."""
+    from core import basepack
+    return os.path.join(os.path.dirname(basepack.base_dir()), "lang",
+                        language)
 #: The files a German MOO2 has and an English one lacks, every one the
 #: engine opens by `_settings.language` (textbox.cpp:25, harold.cpp:51 and
 #: :1531, estrings.cpp:18, design.cpp:1025, officer.cpp:3474,
@@ -64,8 +88,17 @@ GERMAN_OWNED = GERMAN_FILES + ("DIPLOMSG.LBX", "EVENTMSG.LBX")
 #: words of TECHNAME and BILLTEXT ("Geb[ude", "K#nstliche", "Bewu|tsein",
 #: "Galaktische {konomie", "TECHNOLOGIE$BERSICHT", "GEB]UDE"); `\x08` marks
 #: where a word may be hyphenated and is not drawn.
-CHARSET = {"de": str.maketrans({"[": "ä", "]": "Ä", "}": "ö", "{": "Ö",
-                                "#": "ü", "$": "Ü", "|": "ß", "\x08": ""})}
+#: French, Spanish and Italian the same way, from their TECHNAME, BILLTEXT,
+#: KENTEXT and RACESTUF words ("d#part", "Biolog{a", "Universit&").
+CHARSET = {code: str.maketrans({**slots, "\x08": ""}) for code, slots in {
+    "de": {"[": "ä", "]": "Ä", "}": "ö", "{": "Ö", "#": "ü", "$": "Ü",
+           "|": "ß"},
+    "fr": {"#": "é", "&": "à", ">": "è", "{": "ô", "$": "â", "[": "ï",
+           "=": "ê", "<": "ç", "}": "ù", "|": "û"},
+    "es": {"}": "ó", "{": "í", "<": "á", "]": "é", "|": "ñ", "&": "Í",
+           "`": "ú", "$": "¿", "#": "¡", ">": "Á", "[": "Ó"},
+    "it": {"&": "à", "|": "ò", ">": "è", "}": "ù", "{": "ì", "#": "é"},
+}.items()}
 
 _FILE = re.compile(r"_([a-z]{2})\.json$")
 #: {asked path: path read} for every file read in English instead.
@@ -401,7 +434,9 @@ def engine_env(settings, game_dir=None):
     at its first one (the font). English sets nothing: an engine starts as
     before the fix."""
     language = (settings or {}).get("language") or DEFAULT
-    if language == DEFAULT or language not in NUMBERS:
+    if language in PACK_FILES:
+        return _pack_env(language)
+    if language == DEFAULT or language not in ENGINE_LANGUAGES:
         return {}, []
     folder = (settings or {}).get("language_dir")
     # the engine also looks in the game's data folder (vfs_path.cpp
@@ -418,11 +453,23 @@ def engine_env(settings, game_dir=None):
     return env, []
 
 
+def _pack_env(language):
+    """`engine_env` for a pack's language: all of its files or English."""
+    folder, names = pack_dir(language), PACK_FILES[language]
+    gone = [n for n in names if not find_file(folder, n)]
+    if gone:
+        return {}, gone
+    return {"ORION2RE_LANGUAGE": str(NUMBERS[language]),
+            "ORION2RE_LANGUAGE_DIR": folder,
+            "ORION2RE_LANGUAGE_FILES": ",".join(names)}, []
+
+
 def decode(value, language):
-    """A German file's strings in Unicode (`CHARSET`); dict KEYS and
-    non-strings untouched; any other language unchanged."""
+    """A file's strings in the language's characters in Unicode
+    (`CHARSET`); dict KEYS and non-strings untouched; a file already in
+    Unicode ("_unicode", a translation not read from the game) unchanged."""
     table = CHARSET.get(language)
-    if table is None:
+    if table is None or isinstance(value, dict) and value.get("_unicode"):
         return value
     if isinstance(value, str):
         return value.translate(table)

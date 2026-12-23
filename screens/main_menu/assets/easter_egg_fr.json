@@ -1,0 +1,72 @@
+{
+  "_comment": "Translated from the English file by Claude (no fr source in the install). Local file.",
+  "star": {
+    "x": 0.20309,
+    "y": 0.5121,
+    "hit_radius": 16,
+    "glow_radius": 30
+  },
+  "blocks": [
+    [
+      "welcome",
+      "Bon retour sur"
+    ],
+    [
+      "title",
+      "MASTER OF ORION II"
+    ],
+    [
+      "subtitle",
+      "avec moi, GetDaved !"
+    ],
+    [
+      "heading",
+      "Un merci tout particulier"
+    ],
+    [
+      "body",
+      "Il y a 16 ans, un YouTubeur nommé GetDaved m'a fait découvrir Master of Orion II."
+    ],
+    [
+      "body",
+      "Les mécaniques du jeu me fascinaient, mais le texte flou fatiguait mes yeux. J'ai alors passé d'innombrables soirées à simplement écouter ses vidéos, profitant d'un jeu auquel je pouvais à peine jouer moi-même."
+    ],
+    [
+      "body",
+      "En 2026, j'ai enfin décidé d'y changer quelque chose."
+    ],
+    [
+      "body",
+      "Ce qui a commencé comme un essai personnel pour rendre le jeu plus agréable est devenu bien plus grand que je ne l'aurais imaginé."
+    ],
+    [
+      "body",
+      "Aujourd'hui, j'espère qu'OrionLayer aidera d'autres à découvrir ou redécouvrir ce jeu merveilleux et à le faire vivre encore de nombreuses années."
+    ],
+    [
+      "spark",
+      "Parfois, il suffit que quelqu'un allume la première étincelle."
+    ],
+    [
+      "body",
+      "Pour moi, ce fut GetDaved."
+    ],
+    [
+      "line",
+      "Et 16 ans plus tard, cette étincelle est devenue OrionLayer, une surcouche HD moddable pour Master of Orion II."
+    ],
+    [
+      "thanks",
+      "Merci, GetDaved."
+    ],
+    [
+      "signature",
+      "— Data"
+    ],
+    [
+      "hashtag",
+      "#GotDaved"
+    ]
+  ],
+  "_unicode": true
+}

@@ -21,7 +21,6 @@ import pygame
 
 from core import hotkeys, lang
 from core import mouse as mouse_input
-from core.hud import art
 from core.hud import blocks as hud
 from core.hud import text as hudtext
 from . import gmorion, olwin
@@ -163,9 +162,6 @@ def render(screen, surface):
     scale = screen.layout.scale
     size = _size(geo)
     hud.popup(surface, geo["window"], scale)
-    plate = art.fit(art.TITLE_PLATE, geo["plate"].h, geo["plate"].w)
-    if plate is not None:
-        surface.blit(plate, geo["plate"].topleft)
     title = hudtext.render(screen.style, say(screen, "title", "HOTKEYS"),
                            "title", geo["title"].h)
     while title.get_width() > geo["title"].w and title.get_height() > 8:

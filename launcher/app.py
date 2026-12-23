@@ -18,7 +18,7 @@ from launcher import art as A
 from launcher import dialogs, updates
 from launcher.jobs import Job
 from launcher.model import Model, cycle
-from launcher.texts import text
+from launcher.texts import NAMES, text
 
 FPS = 30
 #: The names orion2re's own mod manifests give (`data/mods/*/mod.json5`).
@@ -112,7 +112,7 @@ class Launcher:
         try:
             steps = langsetup.plan(language)
             folder = self.model.s.get("language_dir")
-            if steps and folder:
+            if steps and folder and language == "de":
                 steps = langsetup.plan_from(language, folder)
         except Exception as err:        # English texts are a playable game
             print(f"German texts not made: {err}")
@@ -231,7 +231,7 @@ class Launcher:
         self.title(canvas, p, self.t("game"))
 
         def language(step):
-            m.set("language", cycle(["en", "de"], m.language(), step))
+            m.set("language", cycle(list(NAMES), m.language(), step))
 
         def graphics_name(value):
             from core import graphicsmods
@@ -243,7 +243,7 @@ class Launcher:
             m.set("engine_rules", cycle(m.rules_choices(), m.rules(), step))
 
         y = self.selector(canvas, p, p.y + 82, self.t("language"),
-                          "Deutsch" if m.language() == "de" else "English",
+                          NAMES.get(m.language(), "English"),
                           language)
         y = self.selector(canvas, p, y, self.t("graphics"),
                           graphics_name(m.graphics()), m.step_graphics)

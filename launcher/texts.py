@@ -1,8 +1,11 @@
-"""The launcher's own words, English and German — work order 457.
+"""The launcher's own words, English and German — work order 457; French,
+Spanish and Italian in `texts_more` (459).
 
 HD EXTENSION launcher. Kept here and not in `assets/shared/lang`: the window
 changes its language on the spot, before the game's tables are loaded.
 """
+
+from launcher.texts_more import ES, FR, IT
 
 EN = {
     "display": "DISPLAY", "game": "GAME", "updates": "UPDATES",
@@ -94,7 +97,10 @@ DE = {
                  "ORDNER --engine PFAD",
 }
 
-TABLES = {"en": EN, "de": DE}
+TABLES = {"en": EN, "de": DE, "fr": FR, "es": ES, "it": IT}
+#: Each language in its own words, as the selector names them.
+NAMES = {"en": "English", "de": "Deutsch", "fr": "Français",
+         "es": "Español", "it": "Italiano"}
 
 
 def text(language, key, **values):

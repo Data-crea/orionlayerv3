@@ -23,6 +23,12 @@ from core.config import BASE_DIR
 
 log = logging.getLogger("langsetup")
 
+#: The extractors whose file holds every language (`tools/language_files.py`).
+SHARED = ("techname_extract.py", "billtext_extract.py",
+          "kentext_extract.py", "racestuf_extract.py")
+#: The languages no second install is read for.
+PACKED = ("fr", "es", "it")
+
 _lock = threading.Lock()
 _state = {"phase": "idle", "i": 0, "n": 0, "made": 0, "error": ""}
 
@@ -40,7 +46,13 @@ def plan(language, entries=None):
             continue
         seen.add(command)           # one TECHNAME run writes three files
         argv = shlex.split(command)
-        steps.append((path, argv[1:] if argv[:1] == ["python"] else argv))
+        argv = argv[1:] if argv[:1] == ["python"] else argv
+        # French, Spanish and Italian: only these hold every language in
+        # one file of an English install; the other sources are absent, so
+        # their extractors could only fail (work order 459)
+        if language in PACKED and os.path.basename(argv[0]) not in SHARED:
+            continue
+        steps.append((path, argv))
     return steps
 
 
@@ -74,8 +86,8 @@ def start(language, steps=None, runner=None, folder=None):
         # so the frame waits for it — and outside the lock; the job thread
         # starts after it (work orders 324 b, 326 H1).
         try:
-            steps = plan_from(language, folder) if folder else \
-                plan(language)
+            steps = plan_from(language, folder) \
+                if folder and language == "de" else plan(language)
         except Exception as err:
             log.warning("language setup: could not plan: %s", err)
             with _lock:

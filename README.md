@@ -249,6 +249,14 @@ the screens without game data.
   a box. The note on `boxes.json` under "What you can override" in
   [MODDING.md](MODDING.md) says how the panel works.
 
+### French, Spanish, Italian
+
+Game Settings → LANGUAGE, then restart. OrionLayer's own words and the
+game's names (technologies, buildings, races) change; an English
+installation holds no other texts in these languages. The engine's own
+messages stay English unless a language pack lies in
+`orionlayer/lang/<fr|es|it>/` beside the base pack; none is shipped.
+
 ### German
 
 Game Settings → LANGUAGE → Deutsch, then restart. OrionLayer's own words

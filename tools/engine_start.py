@@ -139,9 +139,9 @@ def run_env(reason=None, out=print, port=None, display=None, extra=None):
         out("LANGUAGE (engine): " + ", ".join(f"{k}={v}" for k, v in
                                                sorted(extra.items())))
     elif gone:
-        out(f"LANGUAGE (engine): English — {', '.join(gone)} in neither the "
-            f"game's folder nor a named one (python tools/language_files.py "
-            f"FOLDER); OrionLayer's own words stay in the chosen language")
+        out(f"LANGUAGE (engine): English — {', '.join(gone)} not found "
+            f"(German: python tools/language_files.py FOLDER; others: the "
+            f"language pack); OrionLayer's words stay in the chosen language")
     env.update(extra)
     return env
 

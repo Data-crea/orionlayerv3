@@ -599,19 +599,19 @@ class CustomRaceScreen(ScreenBase):
         return None
 
     def _german_entry(self, entry):
-        """The entry with the German text of the player's own GER_HELP
-        (extracted `help_de.json`, nothing shipped): the English text in
-        traits.json stays the fallback when the install has no German."""
+        """The entry with the help text of the language (`help_<lang>.json`,
+        German from the player's own GER_HELP, nothing shipped): the English
+        text in traits.json stays the fallback when there is none."""
         import re
         from core import lang
-        if lang.current() != "de" or not entry:
+        if lang.current() == lang.DEFAULT or not entry:
             return entry
         help_id = self._help_id(entry)
         got = self.helptext.entry(help_id) if help_id else None
         if not got or not got[1]:
             return entry
         body = got[1].replace("\x08", "").replace("­", "")
-        body = re.sub(r"^Kosten \([^)]*\):\s*", "", body)
+        body = re.sub(r"^(Kosten|Coût|Coste|Costo) \([^)]*\):\s*", "", body)
         body = re.sub(r"\n\s*\^\s*\t?", "\n- ", body).replace("\t", "")
         body = re.sub(r" {2,}", " ", body)
         return {"name": lang.tr(entry.get("name", "")), "description": body}

@@ -117,7 +117,7 @@ def astra_boxes(res, screen):
     `frame_for` would refuse for its size does not count (a review found
     Astra's geometry seated with no picture). Cached per frame file and
     boxes file: the hall of fame asks every frame."""
-    path = res.resolve(TREE.format(screen=screen)) if screen else None
+    path = frame_file(res, screen)
     if not path:
         return False
     boxes = res.screen_file(screen, "boxes.json")
@@ -166,10 +166,67 @@ def _refuse(screen, why):
     return None
 
 
+def _read(res, screen, path):
+    """(why, picture): why the frame file `path` does not belong on `screen`,
+    or None and the picture."""
+    from core import usermod
+    want = layout_hash(res, screen)
+    have = painted_for(path) or usermod.frame_layouts().get(screen)
+    if want is None:
+        return "the screen has no boxes to paint a frame for", None
+    if have is None:
+        return ("no layout hash (paint over the template from "
+                "tools/frame_template.py, or name it in mod.json)"), None
+    if have != want and have != layout_hash(res, screen, astra=True):
+        return (f"painted for layout {have}, the screen's is {want} — "
+                "repaint over a new template"), None
+    try:
+        from core import imagecap
+        imagecap.header_size(path)
+        img = pygame.image.load(path)
+    except (pygame.error, OSError, ValueError) as err:
+        return f"cannot be read ({err})", None
+    if img.get_size() != SIZE:
+        return f"{img.get_width()}x{img.get_height()}, not 3840x2160", None
+    return None, img
+
+
+_chosen = {}
+
+
+def frame_file(res, screen):
+    """The frame file the screen wears, or None. ASTRA IS THE FALLBACK: a
+    mod's frame that does not belong on the screen gives way to Astra's
+    own. The picture and the box geometry (`astra_boxes`) both ask here, so
+    they never come from different files. Cached per frame and boxes file."""
+    path = res.resolve(TREE.format(screen=screen)) if screen else None
+    if not path:
+        return None
+    boxes = res.screen_file(screen, "boxes.json")
+    try:
+        key = (screen, path, os.path.getmtime(path),
+               os.path.getmtime(boxes) if boxes else 0)
+    except OSError:
+        return None
+    if key not in _chosen:
+        chosen = path
+        why = _read(res, screen, path)[0]
+        if why:
+            _refuse(screen, why)
+            from core import graphicsmods, modlayout
+            base = graphicsmods.base_look()
+            own = base and os.path.join(base, modlayout.FRAMES,
+                                        f"{screen}.png")
+            if own and os.path.isfile(own) and not _read(res, screen, own)[0]:
+                chosen = own
+        _chosen[key] = chosen
+    return _chosen[key]
+
+
 def frame_for(res, screen, win_w, win_h):
     """The frame scaled to the window, or None (with `REFUSED[screen]`
     saying why, unless there simply is no frame)."""
-    path = res.resolve(TREE.format(screen=screen)) if screen else None
+    path = frame_file(res, screen)
     if not path:
         REFUSED.pop(screen, None)
         return None
@@ -182,34 +239,15 @@ def frame_for(res, screen, win_w, win_h):
     key = (screen, path, stamp, win_w, win_h)
     if key in _cache:
         return _cache[key]
-    from core import usermod
-    want = layout_hash(res, screen)
-    have = painted_for(path) or usermod.frame_layouts().get(screen)
-    if want is None:
-        return _refuse(screen, "the screen has no boxes to paint a frame for")
-    if have is None:
-        return _refuse(screen, "no layout hash (paint over the template "
-                               "from tools/frame_template.py, or name it in "
-                               "mod.json)")
-    if have != want and have == layout_hash(res, screen, astra=True):
-        want = have                   # painted for the boxes' `astra_rect`s
-    if have != want:
-        return _refuse(screen, f"painted for layout {have}, the screen's is "
-                               f"{want} — repaint over a new template")
-    try:
-        from core import imagecap
-        imagecap.header_size(path)
-        img = pygame.image.load(path)
-    except (pygame.error, OSError, ValueError) as err:
-        return _refuse(screen, f"cannot be read ({err})")
-    if img.get_size() != SIZE:
-        return _refuse(screen, f"{img.get_width()}x{img.get_height()}, "
-                               f"not 3840x2160")
+    why, img = _read(res, screen, path)
+    if why:
+        return _refuse(screen, why)
     surf = img.convert_alpha() if pygame.display.get_surface() else img
     scaled = pygame.transform.smoothscale(surf, (win_w, win_h))
     _cache.clear()
     _cache[key] = scaled
-    REFUSED.pop(screen, None)
+    if path == res.resolve(TREE.format(screen=screen)):
+        REFUSED.pop(screen, None)      # a stand-in keeps the mod's reason
     return scaled
 
 
@@ -244,6 +282,21 @@ def _retitle(surface, img, screen):
     shellconsole.title(surface, word)
 
 
+def content_size(res, w, h):
+    """ASTRA EXTENSION: the size to draw at in a w x h window or fullscreen
+    content: the largest centred 16:9 where the mod has painted frames and
+    w x h is another shape, else w x h."""
+    if h <= 0 or abs(w / h - ASPECT) <= ASPECT * TOLERANCE \
+            or not mod_has_frames(res):
+        return w, h
+    return _fit(w, h)
+
+
+def _fit(w, h):
+    cw = min(w, h * 16 // 9)
+    return cw, cw * 9 // 16
+
+
 def apply_letterbox(app, w, h):
     """ASTRA EXTENSION: painted frames fit 16:9 only; in another window
     shape draw on a centred 16:9 surface with black bars, as fullscreen
@@ -252,8 +305,7 @@ def apply_letterbox(app, w, h):
     from core import mouse as mouse_input
     disp = displaytools.set_mode(w, h, pygame.RESIZABLE)
     gw, gh = disp.get_size()
-    cw = min(gw, gh * 16 // 9)
-    ch = cw * 9 // 16
+    cw, ch = _fit(gw, gh)
     app._fs_surface = disp
     app.win_w, app.win_h = cw, ch
     app.surface = fsurface.content_surface(cw, ch)

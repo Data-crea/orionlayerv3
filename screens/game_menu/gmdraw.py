@@ -342,7 +342,9 @@ def _orionlayer_button(screen, surface):
     state = ("pressed" if screen.pressed.is_down("orionlayer_open") else
              "hover" if r.collidepoint(mouse_input.pos()) else "normal")
     hud.small_button(surface, r, screen.layout.scale, state)
-    col = tuple(screen.pressed.colour("orionlayer_open", col_button())[:3])
+    from core import popupkit      # dark ink on Astra's silver, as ACCEPT's
+    col = tuple(popupkit.ink(
+        screen.pressed.colour("orionlayer_open", col_button()), state)[:3])
     from core.hud import art
     ic = art.mask("gameplay", int(r.h * 0.5), col)
     x = r.x + int(r.h * 0.4)

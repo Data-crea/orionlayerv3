@@ -158,7 +158,7 @@
       "name": "settings_title",
       "rect": [
         533,
-        86,
+        102,
         583,
         54
       ],
@@ -172,7 +172,7 @@
       "name": "settings_rows",
       "rect": [
         545,
-        154,
+        170,
         560,
         566
       ],
@@ -185,7 +185,7 @@
       "name": "orionlayer_open",
       "rect": [
         545,
-        738,
+        754,
         560,
         56
       ],
@@ -198,7 +198,7 @@
       "name": "settings_accept",
       "rect": [
         710,
-        830,
+        846,
         230,
         54
       ],

@@ -292,7 +292,10 @@
       "_language_steps_note": "each language in its own words, as language switches name them (not translated)",
       "language_steps": {
         "en": "English",
-        "de": "Deutsch"
+        "de": "Deutsch",
+        "fr": "Fran\u00e7ais",
+        "es": "Espa\u00f1ol",
+        "it": "Italiano"
       },
       "livery": "Livery",
       "glass_steps": {
@@ -506,7 +509,7 @@
     },
     "orionlayer.language": {
       "title": "LANGUAGE",
-      "body": "The language of OrionLayer's own words and of the game's texts: English or German. For German the game's German files are looked for when you choose it. Applied at the next start."
+      "body": "The language of OrionLayer's own words and of the game's texts: English, German, French, Spanish or Italian. For German the game's German files are looked for when you choose it. French, Spanish and Italian need a language pack for the game's own messages; without one those stay English. Applied at the next start."
     },
     "orionlayer.livery": {
       "title": "LIVERY",

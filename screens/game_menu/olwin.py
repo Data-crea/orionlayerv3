@@ -328,11 +328,10 @@ def render(screen, surface):
     geo = geometry(screen)
     scale = screen.layout.scale
     hud.popup(surface, geo["window"], scale)
-    plate = art.fit(art.TITLE_PLATE, geo["plate"].h, geo["plate"].w)
-    if plate is not None:
-        surface.blit(plate, geo["plate"].topleft)
-    # HD EXTENSION `ui_r3`: the plate's title in the `panel_title` role,
-    # squeezed only as far as the plate's lamps allow
+    # the title is the word alone (Data, WO 459): no plate picture, which
+    # was the look before Astra's
+    # HD EXTENSION `ui_r3`: in the `panel_title` role, squeezed only as far
+    # as the title's rect allows
     word = say(screen, "title", "SETTINGS").upper()
     tsize = groupfit.common_size(
         screen.style, [(word, geo["title"].w)],
