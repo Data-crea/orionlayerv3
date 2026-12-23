@@ -53,7 +53,7 @@ from . import gmfill, gmlang
 #: Every row, in Data's order of the tabs (`olwin.TABS`): what the right-
 #: click help regions name (help.json `orionlayer_band`).
 BANDS = ("colours", "frame", "tone", "glass", "fill", "fill_tone",
-         "text_size", "floor",
+         "text_size", "map_style", "floor",
          "map_black", "monsters", "ship_look", "frame_rate", "idle_rate",
          "painted", "livery", "mod_choice", "mod_info", "mod_files",
          "mod_open", "hotkeys", "language")
@@ -463,6 +463,7 @@ def render(screen, surface):
     words = screen.words.get("words", {}).get("orionlayer", {})
     lx = geo["content"].x
     labels = {"colours": ("colours", "Player colours"),
+              "map_style": ("map_style", "Map style"),
               "floor": ("floor", "Map floor"),
               "map_black": ("map_black", "Black map background"),
               "monsters": ("monsters", "Monster values"),

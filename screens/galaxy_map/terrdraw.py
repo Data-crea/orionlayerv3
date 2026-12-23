@@ -303,8 +303,9 @@ def tint_nebula(img, neb_key, view, neb_xy, terr):
     key = (neb_key, w, h)
     cache = terr.__dict__.setdefault("_tints", {})
     hit = cache.get(key)
-    if hit is not None:
-        return hit
+    # the source picture too: the map style replaces it under the same size
+    if hit is not None and hit[0] is img:
+        return hit[1]
     _ox, _oy, kx, ky = affine(view)
     if not kx or not ky:
         return img
@@ -326,5 +327,5 @@ def tint_nebula(img, neb_key, view, neb_xy, terr):
             np.clip(mixed, 0, 255).astype(np.uint8))
     if len(cache) >= TINT_KEEP:
         cache.clear()
-    cache[key] = out
+    cache[key] = (img, out)
     return out

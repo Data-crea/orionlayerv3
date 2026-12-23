@@ -582,6 +582,11 @@
       "orionlayer_band": "ship_look"
     },
     {
+      "help_id": "orionlayer.map_style",
+      "node": "orionlayer",
+      "orionlayer_band": "map_style"
+    },
+    {
       "help_id": "orionlayer.map_black",
       "node": "orionlayer",
       "orionlayer_band": "map_black"

@@ -96,6 +96,10 @@ DEFAULTS = {
     # 326, Data's decision; `screens/galaxy_map/floorlift`), on or off;
     # applied at once. Off: the picture, as decision 71 has it.
     "map_black_floor": "off",
+    # The galaxy map's style (HD EXTENSION `map_style`,
+    # `screens/galaxy_map/mapstyle`): "current" or "1".."5", an installed
+    # style folder; applied at once.
+    "map_style": "current",
     # The HUD frame colour, a hue in degrees; None is the measured blue
     # (work order 170, `core.hud.tint`).
     "hud_hue": None,

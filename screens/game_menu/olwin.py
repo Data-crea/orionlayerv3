@@ -49,7 +49,7 @@ NODE = "orionlayer"
 #: (work order 220, decision 2).
 TABS = (("appearance", ("colours", "frame", "tone", "glass", "fill",
                         "fill_tone", "text_size")),
-        ("gameplay", ("floor", "map_black", "monsters",
+        ("gameplay", ("map_style", "floor", "map_black", "monsters",
                       "ship_look")),
         ("graphics", ("frame_rate", "idle_rate", "painted", "livery")),
         # HD EXTENSION `graphics_mods`: the mod list (with the player's own

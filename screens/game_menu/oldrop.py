@@ -25,6 +25,7 @@ from core import (framerate, graphicsmods, lang, langsetup, modsetup,
 from core import mouse as mouse_input
 from core.hud import blocks as hud
 from core.hud import fill
+from screens.galaxy_map import mapstyle
 
 #: row -> (settings key, words key in layout.json `words.orionlayer`).
 CHOICES = {
@@ -32,6 +33,7 @@ CHOICES = {
     "glass": ("hud_glass_on", "glass_steps"),
     "floor": ("floor_lift", "floor_steps"),
     "map_black": ("map_black_floor", "map_black_steps"),
+    "map_style": ("map_style", "map_style_steps"),
     "monsters": ("monster_values", "monster_steps"),
     "ship_look": ("map_ship_look", "ship_look_steps"),
     "frame_rate": ("frame_rate", "frame_rate_steps"),
@@ -54,6 +56,7 @@ def values(screen, name):
         # Data's black map background (work order 326; the map reads it
         # in `galaxy_map/floorlift`), off by default
         "map_black": lambda: ("off", "on"),
+        "map_style": lambda: mapstyle.choices(),
         "monsters": lambda: gmorion.MONSTER_STEPS,
         "ship_look": lambda: gmorion.SHIP_LOOK_STEPS,
         "frame_rate": lambda: tuple(framerate.STEPS),

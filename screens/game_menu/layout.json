@@ -268,6 +268,15 @@
         "vivid": "Stronger",
         "distinct": "Own colours"
       },
+      "map_style": "Map style",
+      "map_style_steps": {
+        "current": "Current",
+        "1": "Classic HD",
+        "2": "Fine starfield",
+        "3": "Silver band",
+        "4": "Copper light",
+        "5": "Blue deep"
+      },
       "map_black": "Black map background",
       "map_black_steps": {
         "off": "Off",
@@ -466,6 +475,10 @@
     "orionlayer.ship_look": {
       "title": "MAP SHIP LOOK",
       "body": "How a player's ships are drawn on the galaxy map, so that they stand out from the background picture and from each other. Original: as drawn before. Lighter: lifted toward white by a fifth. Stronger: the colours stronger, then lifted. Own colours: each empire's ships repainted in a colour of their own, brighter \u2014 brown and orange, silver, blue and violet apart. Under a colour-blind palette Own colours draws Stronger, the palette keeps its own colours. Monsters are not changed. Applied at once."
+    },
+    "orionlayer.map_style": {
+      "title": "MAP STYLE",
+      "body": "The look of the galaxy map: its background, point stars, star pictures, black hole and nebulae. Current: the map as before, with your mods. The five styles are offered when their pictures are installed (map_styles in the OrionLayer folder). Menus and ships are not changed. Applied at once."
     },
     "orionlayer.map_black": {
       "title": "BLACK MAP BACKGROUND",

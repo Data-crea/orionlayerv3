@@ -73,6 +73,7 @@ from screens.galaxy_map import renderer as rnd
 from screens.galaxy_map import ships as ship_icons
 from screens.galaxy_map import viewctl
 from screens.galaxy_map import starfield as sf
+from screens.galaxy_map import mapstyle
 from screens.galaxy_map import floorlift
 from screens.galaxy_map import sidebar as sb
 from screens.galaxy_map import hudbanners
@@ -133,6 +134,7 @@ class GalaxyMapScreen(ScreenBase):
         self._local = None
         self._map_bg_scaled = None  # the floor: the screen's background
         self._starfield = sf.StarfieldLayer()
+        self._style = mapstyle.CURRENT
         self._ping = home_ping.HomePing()
         self._viewctl = viewctl.ViewControl()   # decoupled HD viewport
         # State the Fleets and Officers screens rewrite for their own
@@ -152,7 +154,7 @@ class GalaxyMapScreen(ScreenBase):
         self._load_sprites()
         # No frame image (decision 71; work order 189 removed the loader).
         self._load_map_background()
-        self._starfield.configure(self._data.get("starfield", {}))
+        self._apply_style()
         self._hover_star = None
         self._viewctl.reset()
         self._state_gate.reset()
@@ -176,7 +178,8 @@ class GalaxyMapScreen(ScreenBase):
         when any of them moves and at no other time.
         """
         res = self.app.res
-        return (getattr(res, "skin", None),
+        return (mapstyle.current(self.app),
+                getattr(res, "skin", None),
                 tuple(getattr(res, "mod_dirs", ()) or ()),
                 tuple(self._data.get("nebula_forms", []) or ()))
 
@@ -219,6 +222,9 @@ class GalaxyMapScreen(ScreenBase):
         want_key = self._sprite_key()
         if not force and want_key == self._sprite_key_loaded:
             return
+        # empty, not overwritten: a picture this key has no file for must
+        # not survive from the last one (a map style switched off)
+        self._cache = rnd.SpriteCache()
         for folder in rnd.CLASS_DIRS.values():
             for step in range(rnd.STEP_COUNT):
                 path = self.asset_path("assets", "stars", folder,
@@ -264,6 +270,13 @@ class GalaxyMapScreen(ScreenBase):
                 self._cache.put(
                     form, pygame.image.load(path).convert_alpha())
 
+        # HD EXTENSION `map_style`: the style's pictures over these, and
+        # the scaled copies of the replaced ones dropped
+        mapstyle.override(self._cache, want_key[0],
+                          self._data.get("nebula_forms", []),
+                          rnd.CLASS_DIRS.values(), rnd.STEP_COUNT)
+        self._cache.clear_scaled()
+
         # LAST, so a throw above leaves the key unset and the next
         # `enter` tries again rather than trusting a half-filled cache.
         self._sprite_key_loaded = want_key
@@ -289,7 +302,19 @@ class GalaxyMapScreen(ScreenBase):
         it; the stars stay clipped to the map box. The copy is
         `core.backgrounds`' — one per window size, shared."""
         self._map_bg_scaled = backgrounds.scaled(
-            self.SCREEN_NAME, self.app.win_w, self.app.win_h)
+            self.SCREEN_NAME, self.app.win_w, self.app.win_h,
+            first=mapstyle.path(self._style, "backgrounds", "galaxy_map.png"))
+
+    def _apply_style(self):
+        """HD EXTENSION `map_style`: the point stars, pictures and floor of
+        the chosen style (`mapstyle`)."""
+        self._style = mapstyle.current(self.app)
+        if mapstyle.has_dots(self._style):
+            self._starfield = mapstyle.StyleField(self._style)
+        else:
+            self._starfield = sf.StarfieldLayer(self._data.get("starfield", {}))
+        self._load_sprites()
+        self._scale_map_background()
 
     def on_resize(self):
         super().on_resize()
@@ -513,6 +538,9 @@ class GalaxyMapScreen(ScreenBase):
     # ── Rendering ─────────────────────────────────────────
 
     def render(self, surface):
+        # chosen in the settings window over the map: applied at once
+        if mapstyle.current(self.app) != self._style:
+            self._apply_style()
         # No `_render_background`: the map floor IS the background, over
         # the whole window (`floorlift.render_floor`), so a second blit of
         # the same picture would only cost a frame's worth of pixels.
