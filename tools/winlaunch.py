@@ -282,7 +282,9 @@ def command(engine=None, extra_args=()):
     gives (a release build prints no log without it, and READY is read off
     that log). `extra_args` are given WITH their prefix by the caller."""
     from core import paths
-    return [engine or paths.engine(), *extra_args, OPTION_PREFIX + "log"]
+    from core import enginerules    # HD EXTENSION launcher: the rule mod
+    return [engine or paths.engine(), *extra_args,
+            *enginerules.launch_args(OPTION_PREFIX), OPTION_PREFIX + "log"]
 
 
 def engine_env(base=None):

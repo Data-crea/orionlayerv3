@@ -138,6 +138,16 @@ DEFAULTS = {
     # HD EXTENSION installer (work order 450): an installed OrionLayer asks at
     # its start whether to load an update; "off" stops the question
     "update_check": "on",
+    # HD EXTENSION launcher (work order 457). The window `play.py` opens
+    # ("1920x1080", "window" or "fullscreen"; None: settings.json's), the
+    # engine's rule mod (`core/enginerules`; "" the game folder's own
+    # config), "off" to start without the launcher, and the update build the
+    # player does not want to hear of again.
+    "window_size": None,
+    "window_mode": None,
+    "engine_rules": "",
+    "launcher": "on",
+    "update_skip": 0,
     "frame_rate": "monitor",
     # The idle frame rate (work order 263, `core/framerate.loop_cap`): 30
     # after a second without input, or off.

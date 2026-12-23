@@ -4,6 +4,9 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## December 2026
 
+- A launcher before the game: window size and fullscreen, language, graphics
+  mod, the engine's rule mods, updates you choose yourself, the ambassador
+  films. `play.py --no-launcher` starts without it.
 - Runs on orion2re v2.0.3. The move passed automated live tests (new game,
   turns, battles, every HD screen) but has not been play-tested as a whole.
 - Windows: the client and the start of the engine are in place, tried under
@@ -16,6 +19,8 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## Known problems
 
+- With the engine mods ICE, ICE-X and VDC-GM3 the research lists show the
+  original's picture (F12).
 - Loading a save that carries damaged ship builds from the main menu can
   crash the engine (orion2re v2.0.3 itself).
 - Saves written by this engine cannot be read by older engines or by the

@@ -54,6 +54,7 @@ Source: "{package}\*"; DestDir: "{{app}}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{{group}}\OrionLayer"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"""; WorkingDir: "{{app}}"
+Name: "{{group}}\OrionLayer launcher"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"" --launcher"; WorkingDir: "{{app}}"
 Name: "{{group}}\OrionLayer setup"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"" --setup"; WorkingDir: "{{app}}"
 Name: "{{userdesktop}}\OrionLayer"; Filename: "{{app}}\python\pythonw.exe"; Parameters: """{{app}}\app\tools\installer_gui.py"" --package ""{{app}}"""; WorkingDir: "{{app}}"
 

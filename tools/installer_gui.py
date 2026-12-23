@@ -119,7 +119,9 @@ def desktop_entry(appimage):
     return ("[Desktop Entry]\nType=Application\nName=OrionLayer\n"
             "Comment=Master of Orion 2 in HD\n"
             f"Exec=\"{appimage}\"\nTerminal=false\nCategories=Game;\n"
-            "Actions=setup;\n\n[Desktop Action setup]\n"
+            "Actions=launcher;setup;\n\n[Desktop Action launcher]\n"
+            "Name=Launcher\n"
+            f"Exec=\"{appimage}\" --launcher\n\n[Desktop Action setup]\n"
             "Name=Set up or uninstall\n"
             f"Exec=\"{appimage}\" --setup\n")
 
@@ -270,7 +272,7 @@ def show(text):
     root.destroy()
 
 
-def play(tree):
+def play(tree, extra=(), package=None):
     """Start the game from `tree`, its output going to a log as it comes (a
     hang leaves it too). A failed start is shown in a window: a start from a
     menu has no console to read."""
@@ -281,13 +283,15 @@ def play(tree):
         # a hidden console, so that the client's output reaches the log too
         python = python[:-len("w.exe")] + ".exe"
         flags = subprocess.CREATE_NO_WINDOW
+    env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    if package:     # HD EXTENSION launcher: it updates this package
+        env["ORIONLAYER_PACKAGE"] = package
     with open(log, "w", encoding="utf-8") as out:
         rc = subprocess.run(
-            [python, os.path.join(tree, "play.py")], cwd=tree,
+            [python, os.path.join(tree, "play.py"), *extra], cwd=tree,
             stdout=out, stderr=subprocess.STDOUT, creationflags=flags,
-            env=dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
-        ).returncode
-    if rc != 0:
+            env=env).returncode
+    if rc not in (0, 75, 76):   # 75, 76: play.py's RESTART and SETUP
         import tkinter as tk
         from tkinter import messagebox
         with open(log, encoding="utf-8", errors="replace") as f:
@@ -308,6 +312,8 @@ def main(argv=None):
     ap.add_argument("--setup-only", action="store_true",
                     help="set up, do not start the game")
     ap.add_argument("--uninstall", action="store_true")
+    ap.add_argument("--launcher", action="store_true",
+                    help="show the launcher even where it is switched off")
     argv = sys.argv[1:] if argv is None else argv
     a = ap.parse_args(argv)
     package = os.path.abspath(a.package)
@@ -384,12 +390,29 @@ def main(argv=None):
     else:
         import installer_extras as extras
         before = _version(tree)
-        extras.offer_update(package, state["game"])
+        # the launcher offers the update itself; without it the question
+        # stays (work order 457)
+        if not a.launcher and launcher_off():
+            extras.offer_update(package, state["game"])
         # a new program: start over, so that an update that did not get all
         # the way through ends in the set-up window and not in the game
         if update.pending(package) or _version(tree) != before:
             return again()
-    return play(tree)
+    rc = play(tree, ["--launcher"] if a.launcher else [], package)
+    if rc == 76:            # the launcher asked for the set-up window
+        window(package, tree, install, starts=False)
+        if not install.read_state().get("version"):
+            return 0        # removed there: nothing is left to start
+    if rc in (75, 76):      # an update, or the set-up: start over
+        if "--setup" in argv:
+            argv.remove("--setup")
+        return again()
+    return rc
+
+
+def launcher_off():
+    from core import usersettings
+    return usersettings.load().get("launcher") == "off"
 
 
 if __name__ == "__main__":

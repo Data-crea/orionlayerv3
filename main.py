@@ -31,6 +31,7 @@ from core import overlays
 from core import pointergate
 from core.pointergate import coalesce_motion
 from core import frameguard
+from core import displayprefs
 from core import logredact
 from core import enginelink
 from core.resizeexpect import ResizeExpect
@@ -104,11 +105,9 @@ class App:
 
         # Window
         win = self.settings.get("window", {})
-        self.win_w = win.get("width", 1920)
-        self.win_h = win.get("height", 1080)
+        self.win_w, self.win_h, start_full = displayprefs.startup(
+            win, self.user_settings)          # HD EXTENSION launcher
         flags = pygame.RESIZABLE if win.get("resizable", True) else 0
-        if win.get("fullscreen", False):
-            flags |= pygame.FULLSCREEN
         self.surface = self._set_mode(self.win_w, self.win_h, flags)
         log.info(display_line(pygame.display.get_driver(), self.win_w,
                               self.win_h))      # once (work order 202)
@@ -209,11 +208,12 @@ class App:
             (3440, 1440, "Ultrawide"),
             (3840, 2160, "4K"),
         ]
-        self._res_index = next(
-            (i for i, r in enumerate(self._resolutions)
-             if r[0] == self.win_w and r[1] == self.win_h),
-            1
-        )
+        self._resolutions, self._res_index = displayprefs.preset(
+            self._resolutions, *displayprefs.startup(
+                win, self.user_settings)[:2])
+
+        if start_full:                      # black bars, as F11 does it
+            self._toggle_fullscreen()
 
         # Try connecting to orion2re
         self._link = enginelink.Link.from_env()
@@ -365,9 +365,11 @@ class App:
                     self.editor.toggle()
                 elif own == hdkeys.FULLSCREEN:
                     self._toggle_fullscreen()
+                    displayprefs.remember(self)
                 elif own == hdkeys.WINDOW_SIZE:
                     if not self._fullscreen:
                         self._cycle_resolution()
+                        displayprefs.remember(self)
                 elif own == hdkeys.SCREENSHOT:
                     displaytools.save_screenshot()
                 elif own == hdkeys.ORIGINAL:

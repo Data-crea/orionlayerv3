@@ -74,6 +74,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core import paths  # noqa: E402 — work order 229 D
 from core import ports  # noqa: E402 — work order 440
+from core import enginerules  # noqa: E402 — work order 457
 
 #: The engine and the game folder: the environment, the player's own
 #: settings, else this machine's defaults (`core/paths.py`).
@@ -258,7 +259,9 @@ def command(inhibit=True, engine=None, extra_args=()):
     anyway and accepts the flag. It is the LAST argument. `extra_args`
     (WO 440: a slot's `-game-dir FOLDER`) come before it."""
     # engine read now: play.py may just have set it
-    cmd = [engine or paths.engine(), *extra_args, ENGINE_LOG_FLAG]
+    # HD EXTENSION launcher: the rule mod's config, when play.py set one
+    cmd = [engine or paths.engine(), *extra_args, *enginerules.launch_args(),
+           ENGINE_LOG_FLAG]
     if inhibit and _which("gnome-session-inhibit"):
         cmd = ["gnome-session-inhibit", "--inhibit", "idle", "--reason",
                "OrionLayer live run: orion2re needs the screen on"] + cmd

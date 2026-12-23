@@ -172,6 +172,11 @@ picture.
 .venv/bin/python play.py
 ```
 
+A launcher opens first: window size or fullscreen, language, graphics mod,
+game rules (the engine's mods) and updates; **PLAY** starts the game.
+`play.py --no-launcher` skips it, and so does "Start without this window"
+(`--launcher` brings it back).
+
 The game starts with its own window hidden, the intro is skipped (with
 xdotool), and OrionLayer opens on the HD main menu. Choose LOAD GAME or
 NEW GAME as in the original. Closing OrionLayer stops the game.

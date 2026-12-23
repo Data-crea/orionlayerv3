@@ -221,10 +221,17 @@ def configure(argv, out=print):
     return paths.problems() + basepack.problems()
 
 
-USAGE = """python play.py [--engine PATH] [--game DIR]
+USAGE = """python play.py [--engine PATH] [--game DIR] [--launcher | --no-launcher]
 
-Starts the game (orion2re) and OrionLayer together. --engine and --game are
-saved in your OrionLayer settings, so they are needed once."""
+Shows the launcher, then starts the game (orion2re) and OrionLayer together.
+--engine and --game are saved in your OrionLayer settings, so they are needed
+once. --no-launcher starts the game at once; --launcher shows the launcher
+even where it was switched off."""
+
+#: HD EXTENSION launcher (work order 457): how `main` ends when the launcher
+#: did not lead to the game. An installed package's start
+#: (`tools/installer_gui.py`) reads them.
+RESTART, SETUP = 75, 76
 
 
 #: How long the client is given to end itself after Ctrl+C before it is
@@ -264,12 +271,76 @@ def run_client(argv, **kwargs):
         raise
 
 
-def main(argv=None, out=print):
+def headless(environ=None, platform=None):
+    """True where no window can be seen: a launcher there would wait for a
+    click that never comes."""
+    env = os.environ if environ is None else environ
+    if env.get("SDL_VIDEODRIVER") in ("dummy", "offscreen"):
+        return True
+    platform = sys.platform if platform is None else platform
+    return platform.startswith("linux") and not (
+        env.get("DISPLAY") or env.get("WAYLAND_DISPLAY"))
+
+
+def launch(show, argv, problems, out=print):
+    """The launcher, when `show` is given and wanted: how it ended, or None
+    for "no launcher" — also when it failed, which must not keep the game
+    shut."""
+    if show is None or "--no-launcher" in argv:
+        return None
+    from core import usersettings
+    if "--launcher" not in argv and \
+            usersettings.load().get("launcher") == "off":
+        return None
+    try:
+        return show(problems)
+    except Exception as err:        # noqa: BLE001 — the game comes first
+        out(f"The launcher did not work ({type(err).__name__}: {err})")
+        return None
+
+
+def start_again(argv):
+    """The program over, as a new process. Not `os.execv`: Windows does not
+    quote its arguments. The path flags are saved already, and a folder
+    picked in the launcher since must not be undone by them."""
+    keep = [a for a in argv if a in ("--launcher", "--no-launcher")]
+    return subprocess.call(
+        [sys.executable, os.path.join(ROOT, "play.py")] + keep)
+
+
+def engine_rules(out=print):
+    """Set the config the engine is to read for the player's rule mod."""
+    from launcher.model import Model
+    try:
+        name = Model().launch_env()
+    except OSError as err:
+        out(f"The game rules could not be set ({err}); the game folder's "
+            "own apply")
+        return
+    if name:
+        out(f"Game rules: {name}")
+
+
+def main(argv=None, out=print, launcher=None):
+    argv = list(argv or [])
     if argv and any(a in ("-h", "--help") for a in argv):
         out(USAGE)
         return 0
     sys.path.insert(0, ROOT)
-    problems = configure(argv, out)
+    rest = [a for a in argv if a not in ("--launcher", "--no-launcher")]
+    problems = configure(rest, out)
+    ended = launch(launcher, argv, problems, out)
+    if ended == "quit" and not problems:
+        return 0
+    if ended in ("restart", "setup"):
+        if os.environ.get("ORIONLAYER_PACKAGE"):
+            return RESTART if ended == "restart" else SETUP
+        sys.stdout.flush()      # a clone: the updated program starts itself
+        return start_again(argv)
+    if ended == "quit":         # the problems are printed below
+        launcher = None
+    if ended == "play":
+        problems = configure([], out)       # the launcher may have set paths
     if problems:
         out("OrionLayer cannot start the game yet:")
         for line in problems:
@@ -280,6 +351,8 @@ def main(argv=None, out=print):
         out("NOTE: xdotool is not installed — the engine is started with its "
             "own -skip-intro instead (tools/intro_skip.py)")
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    if launcher is not None:
+        engine_rules(out)
     if windows:
         import winlaunch
         pid = winlaunch.start(LOG, out=out)
@@ -294,7 +367,9 @@ def main(argv=None, out=print):
     rc = None
     try:
         rc = run_client([sys.executable, os.path.join(ROOT, "main.py")],
-                        cwd=ROOT, env=client_env(pid=pid, log=engine_log))
+                        cwd=ROOT, env=dict(
+                            client_env(pid=pid, log=engine_log),
+                            ORIONLAYER_PLAYER="1"))
         return rc
     finally:
         out(ending(rc))
@@ -304,4 +379,12 @@ def main(argv=None, out=print):
 if __name__ == "__main__":
     from core import winhost
     winhost.narrow_console_survives()
-    sys.exit(main(sys.argv[1:]))
+    sys.path.insert(0, ROOT)
+
+    def show(problems):
+        if headless():
+            return None
+        from launcher.app import run
+        return run(problems)
+
+    sys.exit(main(sys.argv[1:], launcher=show))
