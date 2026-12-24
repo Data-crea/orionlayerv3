@@ -1,8 +1,11 @@
 # OrionLayer
 
-An HD interface for **Master of Orion 2**. OrionLayer replaces the game's
-640x480 screens with high-resolution ones, up to 4K, and leaves the
-game itself alone: the rules, the AI and your saves stay the game's.
+A high-resolution interface for **Master of Orion 2**, up to 4K. The rules,
+the AI and your saves stay the game's: OrionLayer only replaces what you see
+and click.
+
+**[Download for Windows or Linux](https://github.com/Data-crea/orionlayerv3/releases/tag/installer-20261224-1d883c9)** (preview).
+You need your own copy of Master of Orion 2 (Steam or GOG).
 
 ![The galaxy map in OrionLayer](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-galaxy-map.jpg)
 
@@ -12,8 +15,6 @@ orion2re runs the game; OrionLayer draws it and passes your clicks and
 keys back. A screen that has no HD version yet keeps its last picture
 with the notice "F12 to answer", and F12 shows the original's own screen,
 so the game stays playable.
-
-**In development, not ready to use yet** — see [Status](#status).
 
 | | |
 |---|---|
@@ -33,17 +34,18 @@ so the game stays playable.
 > Linux is the tested system. On Windows it has only run in a virtual
 > machine: treat it as experimental.
 
-What changed lately and which problems are known: [CHANGELOG.md](CHANGELOG.md).
+The download above is a preview for trying it out. You can start a game and
+play through the HD screens, but expect missing pieces, screens that still
+fall back to the original, and bugs. Please report them as an issue.
 
-You can start it, load or begin a game and play through the HD screens,
-but expect missing pieces, screens that still fall back to the original,
-and bugs.
+What changed lately and which problems are known: [CHANGELOG.md](CHANGELOG.md).
 
 ## Which systems this works on
 
 | System | State |
 |---|---|
-| **Ubuntu 24.04 LTS** (and, by the same packages, Debian) | **Tested from an empty machine**, start to finish, with the package line below. Ubuntu 24.04 is the reference. Debian 13 uses the same package names but has not been tried (Debian 12's Python is too old). |
+| **Ubuntu 24.04 LTS** | The reference. The download was installed and played in a fresh virtual machine; building from source was tested from an empty machine with the package line below. |
+| Debian | Not tried. Debian 13 uses the same package names as Ubuntu (Debian 12's Python is too old to build from source). |
 | **Arch Linux / CachyOS** | Runs (tested on CachyOS with its build tools and SDL libraries already installed), but **not tested from an empty machine**. The package line below is Debian's; install the equivalents with `pacman` (build tools, cmake, ninja, git, python, xdotool and SDL3's build dependencies). |
 | Fedora, openSUSE, other Linux | **Not tested.** It should work with the equivalent packages, but nobody has tried. |
 | Windows | **Experimental.** Tried in a Windows 11 virtual machine, not on a real PC. See [On Windows](#on-windows). |
@@ -57,6 +59,11 @@ stops at start without one) and your own copy of Master of Orion 2.
 - **Master of Orion 2**, your own copy (GOG or Steam). OrionLayer is a
   modification, not a game: it includes none of the game's files and reads
   the texts and pictures it needs from your installation.
+- **About 4 GB** of free space and an internet connection for the setup.
+
+That is all for the download. The points below are only for building from
+source:
+
 - **Python 3.12 or newer**, with git. Python 3.12 and 3.13 install ready-made
   packages. With **Python 3.14 or newer** pip has no ready-made pygame and
   compiles it, which needs the SDL2 development files (on Debian or Ubuntu
@@ -88,6 +95,42 @@ sudo apt install build-essential cmake ninja-build pkg-config git \
 ```
 
 ## Getting started
+
+### Download and install
+
+The installers bring the engine, Python and every library; you do not build
+anything. Get them from the
+[preview release](https://github.com/Data-crea/orionlayerv3/releases/tag/installer-20261224-1d883c9).
+
+**Windows 10 or 11** (experimental: tried in a Windows 11 virtual machine
+only):
+
+1. Install Master of Orion 2 from Steam or GOG.
+2. Download [OrionLayer-Setup-20261224-1d883c9.exe](https://github.com/Data-crea/orionlayerv3/releases/download/installer-20261224-1d883c9/OrionLayer-Setup-20261224-1d883c9.exe)
+   and run it. The file is not signed, so Windows may warn you: "More info",
+   then "Run anyway".
+3. In the setup window check the game folder and press **Install**. It
+   downloads the pictures (about 1.9 GB) and reads texts and pictures from
+   your game; this takes some minutes.
+4. Close the window, start **OrionLayer** from the desktop and press
+   **PLAY** in the launcher.
+
+**Linux** (Ubuntu 24.04 or newer; other systems need glibc 2.39 or newer and
+have not been tried):
+
+1. Install Master of Orion 2 (Steam works).
+2. Download [OrionLayer-20261224-1d883c9-x86_64.AppImage](https://github.com/Data-crea/orionlayerv3/releases/download/installer-20261224-1d883c9/OrionLayer-20261224-1d883c9-x86_64.AppImage),
+   make it executable (file properties, or `chmod +x`) and start it.
+3. Press **Install** in the setup window, wait for "Ready", close it.
+4. Press **PLAY** in the launcher.
+
+If your Master of Orion 2 is a German copy, choose **Deutsch** as the
+language in the launcher. The launcher's "No answer from the update server"
+is normal for now: update by downloading a newer installer. "Set up /
+uninstall" in the launcher removes what the installer put into your game
+folder.
+
+### Building from source
 
 These are the steps on Linux, from an empty folder to the HD main menu.
 Below, the game is in `~/Master of Orion 2`; use your own folder. Do

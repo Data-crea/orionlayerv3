@@ -4,6 +4,11 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## December 2026
 
+- Installers for Windows and Linux (preview): the engine, Python and the
+  libraries are inside; you bring your copy of Master of Orion 2.
+- The hidden engine no longer moves your mouse pointer, which could lose a
+  click (needs the current engine).
+- Game Settings: the last row has its word on a German copy of the game.
 - The battle log says "missed" only when no shot hit, shows what shields and
   other defences blocked of beam, missile and fighter hits on ships, and lists
   ship moves (needs the current engine).
