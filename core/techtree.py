@@ -16,8 +16,8 @@ applications, int32 the local player's cost, a name (uint8 length and
 bytes); int16 n applications and a name for each.
 
 THE NAMES are in the engine's language. They are used where that is HD's
-language too; else the names from the player's own files stand, by the same
-ids.
+language too, and where a mod renamed one; else the name from the player's
+own file stands, by the same id (`core/technames.py`).
 """
 import struct
 

@@ -70,6 +70,10 @@ ROMAN_LITERALS = ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII",
 #: above twenty (tech.cpp:1117-1136).
 ROMAN_MAX = 20
 
+#: orion2_consts.h TECH_APP_BIOLOGY: from here on the engine's name of an
+#: application ends in the numeral.
+APP_HYPER_FIRST = 204
+
 
 def name_file(language="en"):
     """Where the extractor writes and the loader reads."""
@@ -95,7 +99,9 @@ class TechNames:
         self.state = "missing"
         self.fields = {}
         self.applications = {}
-        self._load(root or BASE_DIR)
+        self._root = root or BASE_DIR
+        self._engine = None     # the names of the engine's language
+        self._load(self._root)
 
     def _load(self, root):
         path = os.path.join(root, *name_file(self.language).split("/"))
@@ -110,6 +116,11 @@ class TechNames:
         self.applications = {int(k): v
                              for k, v in data.get("applications", {}).items()}
         self.state = "ok" if self.fields and self.applications else "missing"
+
+    def _of_engine(self, language):
+        if self._engine is None or self._engine.language != language:
+            self._engine = TechNames(language, self._root)
+        return self._engine
 
     def field_name(self, field):
         """A research field's name, or None.
@@ -126,9 +137,17 @@ class TechNames:
             return None
         field = int(field)
         tree = techtree.active()
-        if tree is not None and tree.language == self.language:
-            return (tree.field_names[field] or None) \
-                if 0 < field < len(tree.field_names) else None
+        if tree is not None:
+            name = (tree.field_names[field]
+                    if 0 < field < len(tree.field_names) else "")
+            if tree.language == self.language:
+                return name or None
+            # A RULE MOD RENAMES: then the engine's name is not the one its
+            # language's file holds, and HD's file would name another thing
+            # (vdc-gm3 on a German engine under English HD).
+            if name and field < FIELD_HYPER_FIRST \
+                    and name != self._of_engine(tree.language).fields.get(field):
+                return name
         if not 1 <= field < FIELD_HYPER_FIRST:
             return None
         return self.fields.get(field)
@@ -142,12 +161,24 @@ class TechNames:
         """
         if app is None:
             return None
+        app = int(app)
         tree = techtree.active()
-        if tree is not None and tree.language == self.language:
+        base = self.applications.get(app)
+        if tree is not None:
+            name = tree.app_names[app] if 0 < app < len(tree.app_names) else ""
             # the engine's own print, numeral included (tech.cpp:1171-1190)
-            return (tree.app_names[int(app)] or None) \
-                if 0 < int(app) < len(tree.app_names) else None
-        base = self.applications.get(int(app))
+            if tree.language == self.language:
+                return name or None
+            # renamed by a mod, as in `field_name`; else HD's file and the
+            # engine's numeral
+            theirs = self._of_engine(tree.language).applications.get(app)
+            if name and name != theirs:
+                numeral = theirs and app >= APP_HYPER_FIRST \
+                    and name.startswith(theirs + " ")
+                if not numeral:
+                    return name
+                if base is not None:
+                    return base + name[len(theirs):]
         if base is None or hyper_count is None:
             return base
         suffix = roman(hyper_count)
