@@ -231,6 +231,8 @@ FIX_NUMBERS = {
     "doc/ext_volley.patch": (138,),
     # work order 464 (a hidden window keeps the pointer, not required)
     "doc/ext_hidden_warp.patch": (139,),
+    # work order 465 (the loaded technology tree, not required)
+    "doc/ext_tech_tree.patch": (140,),
 }
 
 

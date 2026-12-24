@@ -177,6 +177,7 @@ class GameState:
     #: lights, open fixes 114, 118, 119 (work order 403): None without the
     #: block (`core/mapbannerblocks.py` names every key).
     map_banners: Optional[dict] = None     # "EVTB", fix 114
+    tech_tree: Optional[object] = None     # "TTRE", fix 140
     auto_turn: Optional[dict] = None         # "AUTO", fix 118
     player_lights: Optional[dict] = None     # "PLRL", fix 119
     #: The end-of-game score screen, open fix 120 (work order 403): None
@@ -616,6 +617,8 @@ def _parse_chained_blocks(gs, data, pos):
     from core import mapbannerblocks, scoreblock
     pos = mapbannerblocks.parse(gs, data, pos)  # EVTB 114, AUTO 118, PLRL 119
     pos = scoreblock.parse(gs, data, pos)     # SCOR, open fix 120
+    from core import techtree
+    pos = techtree.parse(gs, data, pos)       # TTRE, open fix 140
     from core import filmblock
     pos = filmblock.parse(gs, data, pos)      # FILM, open fix 112, LAST
     return pos

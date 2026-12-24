@@ -41,6 +41,7 @@ import logging
 import os
 
 from core.config import BASE_DIR
+from core import techtree
 from core.researchlist import FIELD_HYPER_FIRST
 from core import derivedjson
 
@@ -124,6 +125,10 @@ class TechNames:
         if field is None:
             return None
         field = int(field)
+        tree = techtree.active()
+        if tree is not None and tree.language == self.language:
+            return (tree.field_names[field] or None) \
+                if 0 < field < len(tree.field_names) else None
         if not 1 <= field < FIELD_HYPER_FIRST:
             return None
         return self.fields.get(field)
@@ -137,6 +142,11 @@ class TechNames:
         """
         if app is None:
             return None
+        tree = techtree.active()
+        if tree is not None and tree.language == self.language:
+            # the engine's own print, numeral included (tech.cpp:1171-1190)
+            return (tree.app_names[int(app)] or None) \
+                if 0 < int(app) < len(tree.app_names) else None
         base = self.applications.get(int(app))
         if base is None or hyper_count is None:
             return base

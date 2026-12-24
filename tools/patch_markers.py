@@ -706,5 +706,10 @@ REPORTED_PATCHES = {
         os.path.join("src", "game", "platform.cpp"),
         "OrionLayer, open fix 139.",
         "a hidden window does not move the player's mouse pointer"),
+    # Work order 465 (applied on `orionlayer`, `required: no`): the tech tree.
+    "doc/ext_tech_tree.patch": (
+        os.path.join("src", "ext", "ext_api.cpp"),
+        "OrionLayer, open fix 140.",
+        "the technology tree the engine loaded is sent as TTRE"),
 }
 

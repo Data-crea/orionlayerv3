@@ -13,29 +13,28 @@ So the rung before a field is what must be finished first.
 from core import research, researchlist as rl
 
 
-def _ladders():
+def ladder():
+    """{field: (group, level, rungs, previous field)} of the tree in force:
+    the engine's when it is on the wire (open fix 140), else the classic."""
     out = {}
     for group in range(1, 9):
-        field, rungs = rl.FIRST_FIELD_IN_GROUP[group], []
+        field, rungs = rl.first_field(group), []
         while field and field not in rungs and len(rungs) < 40:
             rungs.append(field)
-            field = rl.NEXT_FIELD[field]
+            field = rl.next_field(field)
         for level, f in enumerate(rungs, 1):
             out[f] = (group, level, len(rungs),
                       rungs[level - 2] if level > 1 else 0)
     return out
 
 
-LADDER = _ladders()
-
-
 def field_of(app):
     """The research field of an application, or 0 for one that has none
     (the three sentinel fields)."""
-    if app is None or not 0 <= int(app) < len(rl.APP_FIELD):
+    if app is None:
         return 0
-    field = rl.APP_FIELD[int(app)]
-    return field if field in LADDER else 0
+    field = rl.app_field(int(app))
+    return field if field in ladder() else 0
 
 
 def facts(app):
@@ -43,7 +42,7 @@ def facts(app):
     field = field_of(app)
     if not field:
         return None
-    group, level, rungs, previous = LADDER[field]
+    group, level, rungs, previous = ladder()[field]
     return field, research.cost(field), group, level, rungs, previous
 
 

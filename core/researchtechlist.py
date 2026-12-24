@@ -197,7 +197,7 @@ def group_list(tech_fields, tech_applications, current_field, group,
     failure this screen already paid for once.
     """
     apps_by_field = apps_by_field or researchlist.field_applications()
-    items, field = [], researchlist.FIRST_FIELD_IN_GROUP[group]
+    items, field = [], researchlist.first_field(group)
     while field != 0:
         status = tech_fields[field]
         if current_field == field:
@@ -236,7 +236,7 @@ def group_list(tech_fields, tech_applications, current_field, group,
                     statuses.append(app_status)
                 if apps:
                     items.append(Item(field, apps, statuses, status))
-        field = researchlist.NEXT_FIELD[field]
+        field = researchlist.next_field(field)
     return items
 
 

@@ -4,6 +4,8 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## December 2026
 
+- With the rule mods ICE, ICE-X and VDC-GM3 the research screens are HD too
+  (needs the current engine).
 - Installers for Windows and Linux (preview): the engine, Python and the
   libraries are inside; you bring your copy of Master of Orion 2.
 - The hidden engine no longer moves your mouse pointer, which could lose a

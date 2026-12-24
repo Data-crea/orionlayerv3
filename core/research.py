@@ -27,6 +27,8 @@ The player values these need — `tech_fields[]` (the per-field status) and
 `core/structs/player.py`; see there for the two sources each rests on.
 """
 
+from core import techtree
+
 #: TECHDATA::_technology_fields[i].cost, techdata.cpp:319ff — the sixth
 #: column of the table, one row per technology field, index 0 unused.
 #: A transcription: dev:tools/research_cost_check.py reads the same column out
@@ -77,9 +79,16 @@ def cost(field, hyper_advanced=None):
     OMISSION `config_research_costs`: the engine reads the field costs and
     the hyper-advanced increment from its config (colcalc.cpp:548-560); the
     DEFAULT values stand here, no wire block reports the effective ones.
-    UNVERIFIED with a modded config."""
+    UNVERIFIED with a modded config.
+
+    With the engine's tree on the wire (open fix 140) its own figure for the
+    local player stands — config costs and surcharge included — and
+    `hyper_advanced` is not asked."""
     if field is None or field <= 0 or field >= FIELD_COUNT:
         return 0
+    tree = techtree.active()
+    if tree is not None:
+        return tree.costs[field]
     total = FIELD_COST[field]
     if field >= HYPER_ADVANCED_FIRST_FIELD and hyper_advanced:
         index = field - HYPER_ADVANCED_FIRST_FIELD

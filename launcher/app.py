@@ -252,9 +252,7 @@ class Launcher:
                           rules)
         missing = m.german_missing()
         if m.rules():           # what a rule mod costs comes first
-            note = "rules_tree" if m.rules() in enginerules.OWN_TREE \
-                else "rules_note"
-            self.art.paragraph(canvas, self.t(note), 18, "warn",
+            self.art.paragraph(canvas, self.t("rules_note"), 18, "warn",
                                p.x + 30, y, p.width - 60, limit=3)
         elif missing:
             self.art.paragraph(canvas, self.t("german_missing"), 18, "warn",

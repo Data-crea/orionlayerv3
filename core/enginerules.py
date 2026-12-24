@@ -17,9 +17,6 @@ RULES_KEY = "engine_rules"
 #: produced invalid construction state", live with 2, 5 and 8 players, work
 #: order 457; the cause is in open fix 137).
 RULES = ("basic", "improved", "ice", "ice-x", "vdc-gm3")
-#: Their tech tree is another: the HD research lists hand over to the
-#: original's picture there (live, work order 457).
-OWN_TREE = ("ice", "ice-x", "vdc-gm3")
 #: Every mod line a choice replaces.
 _REPLACED = RULES + ("improved-mp",)
 CFG, RULES_CFG = "orion2re.cfg", "orionlayer_rules.cfg"

@@ -17,8 +17,6 @@ EN = {
     "rules": "Game rules (engine mod)", "rules_own": "As in orion2re.cfg",
     "rules_note": "Experimental with the HD screens. A save keeps the rules "
                   "it was made with.",
-    "rules_tree": "Its own tech tree: the research lists show the "
-                  "original's picture (F12). A save keeps its rules.",
     "german_missing": "German game texts are missing. Choose the folder of a "
                       "German Master of Orion 2; it is only read.",
     "german_make": "The German texts are made when you press PLAY.",
@@ -61,8 +59,6 @@ DE = {
     "rules": "Spielregeln (Engine-Mod)", "rules_own": "Wie in orion2re.cfg",
     "rules_note": "Mit den HD-Screens experimentell. Ein Spielstand behält "
                   "seine Regeln.",
-    "rules_tree": "Eigener Forschungsbaum: Die Forschungslisten zeigt das "
-                  "Original (F12). Ein Spielstand behält seine Regeln.",
     "german_missing": "Die deutschen Spieltexte fehlen. Wähle den Ordner "
                       "eines deutschen Master of Orion 2; er wird nur "
                       "gelesen.",

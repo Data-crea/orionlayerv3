@@ -38,6 +38,7 @@ Costs are NOT here. `core/research.py` owns the cost table and the
 turn arithmetic, and it stays the one home for them.
 """
 
+from core import techtree
 from core.livefields import live_field, rect
 
 #: Which technology CATEGORY each of the eight panel entries shows, in
@@ -297,7 +298,13 @@ def field_applications():
     here that is an assertion, because it would mean the transcribed
     table and the engine's have diverged, and silently dropping the
     fifth would hide exactly that.
+
+    With the engine's own tree on the wire (`core/techtree.py`, open fix
+    140) that is the answer: a rule mod moves applications between fields.
     """
+    tree = techtree.active()
+    if tree is not None:
+        return tree.apps
     slots = {}
     for app, field in enumerate(APP_FIELD):
         if field in (FIELD_INVALID, FIELD_STARTING_TECH,
@@ -311,6 +318,27 @@ def field_applications():
                 f"dev:tools/research_cost_check.py would have caught")
         row.append(app)
     return {f: tuple(a) for f, a in slots.items()}
+
+
+def first_field(group):
+    """The first field of a category, the engine's when it is on the wire."""
+    tree = techtree.active()
+    return (tree.first_field if tree else FIRST_FIELD_IN_GROUP)[group]
+
+
+def next_field(field):
+    """The field after `field` in its category, 0 at the end."""
+    tree = techtree.active()
+    return (tree.next_field if tree else NEXT_FIELD)[field]
+
+
+def app_field(app):
+    """The research field of an application; 0 or less, or
+    `FIELD_XENON_TECHNOLOGY`, for one that is not researched."""
+    tree = techtree.active()
+    if tree is not None:
+        return tree.app_field.get(app, 0)
+    return APP_FIELD[app] if 0 <= app < len(APP_FIELD) else 0
 
 
 def hyper_application(field):
@@ -327,14 +355,14 @@ def offered_field(tech_fields, group, current_field):
     it by the time this runs (tech.cpp:104-105), and in change mode it
     zeroes it around the call, so passing 0 gives change mode's list.
     """
-    field = FIRST_FIELD_IN_GROUP[group]
+    field = first_field(group)
     if field == 0:
         return 0
     while True:
         if (tech_fields[field] == FIELD_STATUS_OFFERABLE
                 and current_field != field):
             return field
-        field = NEXT_FIELD[field]
+        field = next_field(field)
         if field == 0:
             return 0
 
