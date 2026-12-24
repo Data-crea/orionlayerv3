@@ -4,6 +4,9 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## December 2026
 
+- All languages of the original: English, German, French, Spanish and
+  Italian. German needs the files of a German copy of the game; in French,
+  Spanish and Italian the engine's own messages stay English.
 - With the rule mods ICE, ICE-X and VDC-GM3 the research screens are HD too
   (needs the current engine).
 - Installers for Windows and Linux (preview): the engine, Python and the
