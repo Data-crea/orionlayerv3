@@ -4,7 +4,7 @@ A high-resolution interface for **Master of Orion 2**, up to 4K. The rules,
 the AI and your saves stay the game's: OrionLayer only replaces what you see
 and click.
 
-**[Download for Windows or Linux](https://github.com/Data-crea/orionlayerv3/releases/tag/installer-20261224-1d883c9)** (preview).
+**[Download for Windows or Linux](https://github.com/Data-crea/orionlayerv3/releases/tag/installer-20261224-a20ef6e)** (preview).
 You need your own copy of Master of Orion 2 (Steam or GOG).
 
 ![The galaxy map in OrionLayer](https://github.com/Data-crea/orionlayerv3/releases/download/readme-images/screenshot-galaxy-map.jpg)
@@ -100,13 +100,13 @@ sudo apt install build-essential cmake ninja-build pkg-config git \
 
 The installers bring the engine, Python and every library; you do not build
 anything. Get them from the
-[preview release](https://github.com/Data-crea/orionlayerv3/releases/tag/installer-20261224-1d883c9).
+[preview release](https://github.com/Data-crea/orionlayerv3/releases/tag/installer-20261224-a20ef6e).
 
 **Windows 10 or 11** (experimental: tried in a Windows 11 virtual machine
 only):
 
 1. Install Master of Orion 2 from Steam or GOG.
-2. Download [OrionLayer-Setup-20261224-1d883c9.exe](https://github.com/Data-crea/orionlayerv3/releases/download/installer-20261224-1d883c9/OrionLayer-Setup-20261224-1d883c9.exe)
+2. Download [OrionLayer-Setup-20261224-a20ef6e.exe](https://github.com/Data-crea/orionlayerv3/releases/download/installer-20261224-a20ef6e/OrionLayer-Setup-20261224-a20ef6e.exe)
    and run it. The file is not signed, so Windows may warn you: "More info",
    then "Run anyway".
 3. In the setup window check the game folder and press **Install**. It
@@ -119,7 +119,7 @@ only):
 have not been tried):
 
 1. Install Master of Orion 2 (Steam works).
-2. Download [OrionLayer-20261224-1d883c9-x86_64.AppImage](https://github.com/Data-crea/orionlayerv3/releases/download/installer-20261224-1d883c9/OrionLayer-20261224-1d883c9-x86_64.AppImage),
+2. Download [OrionLayer-20261224-a20ef6e-x86_64.AppImage](https://github.com/Data-crea/orionlayerv3/releases/download/installer-20261224-a20ef6e/OrionLayer-20261224-a20ef6e-x86_64.AppImage),
    make it executable (file properties, or `chmod +x`) and start it.
 3. Press **Install** in the setup window, wait for "Ready", close it.
 4. Press **PLAY** in the launcher.
