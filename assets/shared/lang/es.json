@@ -1032,6 +1032,7 @@
     "The Tech Review pictures are format %s, this build reads %s. Run: %s": "Las imágenes de Resumen Tecno. tienen el formato %s y esta versión lee %s. Ejecuta: %s",
     "The Tech Review pictures are not extracted (%s). Run: %s": "Las imágenes de Resumen Tecno. no están extraídas (%s). Ejecuta: %s",
     "The Races artwork is format %s, this build reads %s. Run: %s": "El arte de Razas tiene el formato %s y esta versión lee %s. Ejecuta: %s",
-    "The Races artwork is not extracted (%s). Run: %s": "El arte de Razas no está extraído (%s). Ejecuta: %s"
+    "The Races artwork is not extracted (%s). Run: %s": "El arte de Razas no está extraído (%s). Ejecuta: %s",
+    "Ship Initiative": "Iniciativa de Nave"
   }
 }

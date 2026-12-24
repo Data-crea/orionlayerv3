@@ -258,7 +258,9 @@ def _row_labels(screen, rule, rows, size):
     for i, band in enumerate(rows):
         if i >= len(ids):
             continue
-        text = game_string(screen, ids[i])
+        # a copy whose table ends early gives an empty row (label_if_empty)
+        text = game_string(screen, ids[i]) or \
+            rule.get("label_if_empty", {}).get(str(ids[i]), "")
         for word in drop.get(str(ids[i]), []):
             text = re.sub(r"\s*\b" + re.escape(word) + r"\b", "", text,
                           flags=re.IGNORECASE).strip()

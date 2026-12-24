@@ -701,5 +701,10 @@ REPORTED_PATCHES = {
         os.path.join("src", "game", "cmbtfire.cpp"),
         "OrionLayer, open fix 138.",
         "a volley's hits and blocked damage are reported as CEV_VOLLEY"),
+    # Work order 464 (applied on `orionlayer`, `required: no`): the pointer.
+    "doc/ext_hidden_warp.patch": (
+        os.path.join("src", "game", "platform.cpp"),
+        "OrionLayer, open fix 139.",
+        "a hidden window does not move the player's mouse pointer"),
 }
 

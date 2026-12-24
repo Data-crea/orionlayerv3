@@ -1032,6 +1032,7 @@
     "The Tech Review pictures are format %s, this build reads %s. Run: %s": "Les images du Rapport technique sont au format %s, cette version lit %s. Lancez : %s",
     "The Tech Review pictures are not extracted (%s). Run: %s": "Les images du Rapport technique ne sont pas extraites (%s). Lancez : %s",
     "The Races artwork is format %s, this build reads %s. Run: %s": "Les images des races sont au format %s, cette version lit %s. Lancez : %s",
-    "The Races artwork is not extracted (%s). Run: %s": "Les images des races ne sont pas extraites (%s). Lancez : %s"
+    "The Races artwork is not extracted (%s). Run: %s": "Les images des races ne sont pas extraites (%s). Lancez : %s",
+    "Ship Initiative": "Initiative"
   }
 }
