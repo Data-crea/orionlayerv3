@@ -2,11 +2,14 @@
 """Build the engine OrionLayer needs, from the fork's source — work order 448
 P2 (HD EXTENSION).
 
-    python tools/engine_build.py linux   OUT   [--source ~/orion2re]
-    python tools/engine_build.py windows OUT   [--source ~/orion2re]
+    python tools/engine_build.py linux   OUT   [--source /path/to/orion2re]
+    python tools/engine_build.py macos   OUT   [--source /path/to/orion2re]
+    python tools/engine_build.py windows OUT   [--source /path/to/orion2re]
 
-`linux` is a native release build, `windows` a MinGW-w64 cross build (both
-with `-DORION2RE_EXT=ON`). The build tree goes to `OUT/build`, never into the
+`linux` and `macos` (Apple silicon) are native release builds. `windows`
+is a MinGW-w64 cross build. All enable `-DORION2RE_EXT=ON`. The default
+source is ~/orion2re. On macOS, prefer the checkout beside OrionLayer.
+The build tree goes to `OUT/build`, never into the
 source tree, and `OUT` gets what a player needs: the program, its `data/`
 folder and `BUILDINFO.txt` with the exact commit. The engine looks for
 `data/` beside itself and for the game's files in the same folder, so an
@@ -14,11 +17,13 @@ installer copies both into the game folder. Binaries are never committed.
 """
 import argparse
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
 
 PRESETS = {"linux": ("linux-release", "orion2re"),
+           "macos": ("osx-release", "orion2re"),
            "windows": ("mingw-win64-release", "orion2re.exe")}
 #: What the engine reads at run time, beside its program.
 DATA = ("data/base.zip", "data/orion2re.cfg", "data/mods")
@@ -27,9 +32,11 @@ DATA = ("data/base.zip", "data/orion2re.cfg", "data/mods")
 def configure_args(target, source, build):
     """The documented build, as argument lists: configure, then compile."""
     preset = PRESETS[target][0]
-    return [["cmake", "--preset", preset, "-S", source, "-B", build,
-             "-DORION2RE_EXT=ON", "-DORION2RE_GAME_DIR="],
-            ["cmake", "--build", build, "--target", "orion2re"]]
+    configure = ["cmake", "--preset", preset, "-S", source, "-B", build,
+                 "-DORION2RE_EXT=ON", "-DORION2RE_GAME_DIR="]
+    if target == "macos":
+        configure.append("-DCMAKE_OSX_ARCHITECTURES=arm64")
+    return [configure, ["cmake", "--build", build, "--target", "orion2re"]]
 
 
 def commit_of(source):
@@ -67,6 +74,13 @@ def collect(target, build, out, commit):
 
 
 def build(target, source, out, run=subprocess.run):
+    checker = Path(__file__).with_name("version_check.py")
+    if subprocess.run([sys.executable, checker, source],
+                      stdout=subprocess.DEVNULL).returncode:
+        print(f"{source} is not the matching OrionLayer engine. Use the "
+              "orionlayer fork from github.com/Data-crea/orion2re, or run "
+              f'tools/version_check.py "{source}" for details.', file=sys.stderr)
+        return 1
     tree = os.path.join(out, "build")
     for argv in configure_args(target, source, tree):
         if run(argv, cwd=source).returncode != 0:
@@ -81,9 +95,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("target", choices=sorted(PRESETS))
     ap.add_argument("out")
-    ap.add_argument("--source", default="~/orion2re")
+    ap.add_argument("--source", help="engine source (default: ~/orion2re; "
+                    "macos prefers the sibling checkout)")
     a = ap.parse_args(argv)
-    return build(a.target, os.path.abspath(os.path.expanduser(a.source)),
+    source = a.source or "~/orion2re"
+    if a.target == "macos" and a.source is None:
+        sibling = Path(__file__).resolve().parents[2] / "orion2re"
+        if sibling.is_dir():
+            source = sibling
+    return build(a.target, os.path.abspath(os.path.expanduser(source)),
                  os.path.abspath(os.path.expanduser(a.out)))
 
 

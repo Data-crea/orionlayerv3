@@ -1,5 +1,5 @@
 #!/bin/sh
-# OrionLayer on Linux in one go: README "Getting started", steps 1 to 3.
+# Build OrionLayer from source on Linux or Apple silicon macOS.
 #
 #     tools/install.sh "$HOME/Master of Orion 2"
 #
@@ -10,7 +10,7 @@
 #   2. makes the Python environment .venv and installs what OrionLayer needs;
 #   3. runs setup with the engine and the game folder.
 # It installs no system packages: when a tool is missing it prints the
-# README's package line and stops.
+# prerequisites for your system and stops.
 set -e
 
 # The README's package line, word for word (a smoke check holds the two
@@ -32,34 +32,98 @@ GAME=$(cd "$GAME" && pwd)
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 ENGINE_SRC="$(dirname "$HERE")/orion2re"
 
+# Prefer versions with pygame wheels. A system or Intel Python earlier
+# on PATH must not hide a usable native interpreter further down it.
+mac_python() {
+    "$1" -c '
+import ensurepip, platform, sys, venv
+if sys.version_info[:2] not in ((3, 12), (3, 13)) or platform.machine() != "arm64":
+    sys.exit(1)
+print(sys.executable)
+' 2>/dev/null
+}
+find_mac_python() (
+    IFS=:
+    set -f
+    for name in python3.13 python3.12 python3; do
+        for dir in $PATH; do
+            candidate="${dir:-.}/$name"
+            if [ -x "$candidate" ] && mac_python "$candidate"; then
+                exit 0
+            fi
+        done
+    done
+    exit 1
+)
+
 missing=""
-for tool in git cmake ninja pkg-config cc c++ python3; do
+tools="git cmake ninja cc c++"
+case "$(uname -s)" in
+    Darwin)
+        if [ "$(uname -m)" != arm64 ]; then
+            echo "Use a native arm64 terminal on an Apple silicon Mac." >&2
+            exit 1
+        fi
+        preset=osx-release
+        xcrun --sdk macosx --show-sdk-path >/dev/null 2>&1 || missing=" macOS SDK"
+        if [ -d "$HERE/.venv" ]; then
+            python=$(mac_python "$HERE/.venv/bin/python") || {
+                echo "Move the incompatible $HERE/.venv aside and run tools/install.sh again." >&2
+                exit 1
+            }
+        else
+            python=$(find_mac_python) || missing="$missing arm64 Python 3.12 or 3.13 with venv"
+        fi
+        ;;
+    Linux)
+        preset=linux-release
+        python=python3
+        tools="$tools pkg-config python3"
+        if ! python3 -c "import ensurepip, venv" >/dev/null 2>&1; then
+            missing="$missing python3-venv"
+        fi
+        ;;
+    *) echo "Use this script on Linux or Apple silicon macOS." >&2; exit 1 ;;
+esac
+for tool in $tools; do
     command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
-if ! python3 -c "import ensurepip, venv" >/dev/null 2>&1; then
-    missing="$missing python3-venv"
-fi
 if [ -n "$missing" ]; then
     echo "missing:$missing" >&2
-    echo "On Debian or Ubuntu install everything with:" >&2
-    echo "  sudo apt install $PACKAGES" >&2
+    if [ "$preset" = osx-release ]; then
+        echo "For the compiler, SDK and git: xcode-select --install" >&2
+        echo "For the other tools with Homebrew: brew install cmake ninja python@3.13" >&2
+        echo "Make sure the Homebrew bin directory is on PATH." >&2
+    else
+        echo "On Debian or Ubuntu install everything with:" >&2
+        echo "  sudo apt install $PACKAGES" >&2
+    fi
     exit 1
 fi
 
 echo "== 1. the engine: $ENGINE_SRC"
-if [ -d "$ENGINE_SRC/.git" ]; then
-    echo "   using the clone already there (not updated)"
+if [ -f "$ENGINE_SRC/CMakePresets.json" ]; then
+    echo "   using the source already there (not updated)"
 else
     git clone --recurse-submodules --branch orionlayer "$FORK" "$ENGINE_SRC"
 fi
+if ! "$python" "$HERE/tools/version_check.py" "$ENGINE_SRC" >/dev/null; then
+    echo "$ENGINE_SRC is not the matching OrionLayer engine. Use the orionlayer branch of $FORK." >&2
+    echo "For details: \"$python\" \"$HERE/tools/version_check.py\" \"$ENGINE_SRC\"" >&2
+    exit 1
+fi
 cd "$ENGINE_SRC"
-cmake --preset linux-release -DORION2RE_EXT=ON -DORION2RE_GAME_DIR="$GAME"
-cmake --build --preset linux-release
+set -- --preset "$preset" -DORION2RE_EXT=ON "-DORION2RE_GAME_DIR=$GAME"
+if [ "$preset" = osx-release ]; then
+    set -- "$@" -DCMAKE_OSX_ARCHITECTURES=arm64
+fi
+cmake "$@"
+cmake --build --preset "$preset"
 
 echo "== 2. OrionLayer's Python environment: $HERE/.venv"
 cd "$HERE"
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+"$python" -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 
 echo "== 3. setup"
 .venv/bin/python tools/setup.py --engine "$GAME/orion2re" --game "$GAME" --extract
