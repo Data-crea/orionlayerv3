@@ -129,9 +129,11 @@ def run_env(reason=None, out=print, port=None, display=None, extra=None):
         # so it draws and presents as the game does without OrionLayer
         env.pop("ORION2RE_HIDE_WINDOW", None)
         out("ENGINE SHOWN: the window is not hidden (ORIONLAYER_ENGINE_SHOWN)")
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    if root not in sys.path:
-        sys.path.insert(0, root)
+    return apply_language(env, out)
+
+
+def apply_language(env, out=print):
+    """Apply the player's language settings to an engine environment."""
     from core import lang, usersettings
     extra, gone = lang.engine_env(usersettings.load().data,
                                   paths.game_dir())

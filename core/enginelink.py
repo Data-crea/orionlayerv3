@@ -32,11 +32,9 @@ looks (P811). Now:
     passes the PID of the engine it started (`ENV_PID`) and its log
     (`ENV_LOG`); when that process has ended, or is a zombie waiting for
     play.py to reap it, the panel says the game has ended, where its log
-    is, and to start again — and the retries stop. Read off `/proc` only
-    (check 006e: OrionLayer signals no process); where there is no `/proc`
-    the process cannot be asked and the loss is retried, as for an engine
-    somebody started by hand. `/proc` is asked once per retry tick, and
-    GONE is final;
+    is, and to start again — and the retries stop. The client reads the
+    process table without signalling the engine. It checks once per retry
+    tick; if the state is unknown the loss is retried, and GONE is final;
   * **play.py's engine not reached at the start is a loss too**: with
     `ENV_PID` set the first connect's failure is not the standalone start
     but the panel and the retries.
@@ -83,16 +81,30 @@ DEFAULTS = {
 
 
 def process_state(pid, proc="/proc"):
-    """`(alive, start)` of process `pid` from `proc`: alive True or False,
-    and its start time (stat field 22, to tell a reused PID) — or
-    `(None, None)` where the process cannot be asked (no `/proc`). A zombie
-    is not alive: the engine is play.py's child, and play.py reaps it only
-    after OrionLayer has ended."""
+    """Return (alive, start time) from the host's process table, or
+    (None, None) if unknown. The start time identifies a reused PID.
+    A zombie is not alive: play.py reaps its child after OrionLayer ends."""
     if sys.platform.startswith("win") and proc == "/proc":
         # HD EXTENSION windows: no /proc there; the same answer from the
         # process table (UNVERIFIED on a real Windows, run under Wine)
         from core import winhost
         return winhost.process_state(pid) if pid else (None, None)
+    if sys.platform == "darwin" and proc == "/proc" and pid:
+        # The launcher is the parent: a dead engine can still have a PID.
+        import subprocess
+        try:
+            result = subprocess.run(
+                ["/bin/ps", "-p", str(pid), "-o", "stat=", "-o", "lstart="],
+                capture_output=True, text=True)
+        except OSError:
+            return None, None
+        if (result.returncode == 1 and not result.stderr
+                and not result.stdout.strip()):
+            return False, None  # ps found no such PID
+        fields = result.stdout.split(None, 1)
+        if result.returncode == 0 and len(fields) == 2:
+            return not fields[0].startswith("Z"), fields[1].strip()
+        return None, None
     if not pid or not os.path.isdir(proc):
         return None, None
     try:

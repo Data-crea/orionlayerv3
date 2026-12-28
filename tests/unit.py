@@ -14,6 +14,7 @@ import os
 import select
 import socket
 import struct
+import subprocess
 import sys
 import tempfile
 import threading
@@ -106,6 +107,24 @@ def test_impossible_length_is_a_loss():
     a.sendall(struct.pack("<II", MAGIC, 0xFFFFFFF0) + b"\x00" * 16)
     assert poll(c) is False and len(c.lost_reasons) == 1
     assert "length" in c.lost_reasons[0], c.lost_reasons
+
+
+def test_a_dead_engine_is_not_retried_before_its_parent_reaps_it():
+    if sys.platform != "darwin":
+        return
+    from core.enginelink import Link
+    with subprocess.Popen([sys.executable, "-c", "input()"],
+                          stdin=subprocess.PIPE) as proc:
+        link = Link(pid=proc.pid)
+        assert not link.engine_gone()
+        proc.stdin.write(b"\n")
+        proc.stdin.close()
+        # Leave the child for the launcher to reap, as happens while the
+        # client is showing the lost-connection panel.
+        deadline = time.monotonic() + 3
+        while not link.engine_gone():
+            assert time.monotonic() < deadline, "the client kept retrying"
+            time.sleep(0.02)
 
 
 def test_closed_socket_is_a_loss():
