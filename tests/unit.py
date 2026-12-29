@@ -277,6 +277,26 @@ def test_a_mod_picture_is_judged_by_its_header_before_it_is_decoded():
             raise AssertionError(f"{os.path.basename(bad)} was accepted")
 
 
+def test_macos_refresh_probe_uses_pygames_window():
+    if sys.platform != "darwin":
+        return
+    try:
+        import pygame.base
+    except ImportError:
+        return  # the standard-library-only run has no pygame
+    import ctypes
+    from unittest.mock import patch
+    from core import framerate
+
+    with patch.object(ctypes.util, "find_library", side_effect=AssertionError):
+        owner = ctypes.CDLL(pygame.base.__file__)
+        probe = framerate._sdl()
+        address = lambda lib: ctypes.cast(lib.SDL_GetWindowFromID, ctypes.c_void_p).value
+        assert address(probe) == address(owner)
+        with patch.object(ctypes, "CDLL", side_effect=OSError):
+            assert framerate.monitor_hz() == 60
+
+
 def main():
     logging.disable(logging.CRITICAL)      # the code under test logs its refusals
     tests = [(n, f) for n, f in sorted(globals().items())

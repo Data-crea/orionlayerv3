@@ -19,6 +19,7 @@ import ctypes
 import ctypes.util
 import logging
 import os
+import sys
 
 log = logging.getLogger("framerate")
 
@@ -85,6 +86,15 @@ def _is_sdl(basename):
 def _sdl():
     """The libSDL2 pygame runs on — the one already in this process, so the
     display it reports is the one pygame opened."""
+    if sys.platform == "darwin":
+        # Resolve through pygame's extension, never a second SDL from Homebrew.
+        import pygame.base
+        try:
+            lib = ctypes.CDLL(pygame.base.__file__)
+            lib.SDL_GetWindowFromID
+        except (AttributeError, OSError):
+            return None
+        return lib
     try:
         with open("/proc/self/maps", encoding="utf-8") as fh:
             for line in fh:
