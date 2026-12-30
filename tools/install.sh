@@ -63,4 +63,6 @@ python3 -m venv .venv
 
 echo "== 3. setup"
 .venv/bin/python tools/setup.py --engine "$GAME/orion2re" --game "$GAME" --extract
+# the launcher's "pulled and not yet built": only when everything went through
+rm -f "$ENGINE_SRC/out/.orionlayer_unbuilt"
 echo "Done. Start the game with: .venv/bin/python play.py"

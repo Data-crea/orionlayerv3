@@ -6,8 +6,8 @@ and an update can be left for later or skipped for good.
 Two kinds of copy. An installed package (`ORIONLAYER_PACKAGE`, set by
 `tools/installer_gui.py`) asks the update feed (`tools/update.py`). A git
 clone is compared with its upstream branch and brought forward only when it
-has no changes of its own (`git pull --ff-only`, then setup). The engine of
-a clone is not rebuilt; `tools/version_check.py` says when it has to be.
+has no changes of its own (`git pull --ff-only`, then setup). The engine
+clone beside it is compared and rebuilt too (`launcher/engine.py`).
 """
 import os
 import subprocess
@@ -17,6 +17,8 @@ from core.config import BASE_DIR
 
 sys.path.append(os.path.join(BASE_DIR, "tools"))
 
+from launcher import engine as engines  # noqa: E402  (needs tools/)
+
 PACKAGE_ENV = "ORIONLAYER_PACKAGE"
 GIT_TIMEOUT = 25
 
@@ -25,11 +27,11 @@ def package(environ=None):
     return (os.environ if environ is None else environ).get(PACKAGE_ENV)
 
 
-def _git(tree, *args):
+def _git(tree, *args, timeout=GIT_TIMEOUT):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")   # never ask, never hang
     got = subprocess.run(["git", "-C", tree, *args], capture_output=True,
                          text=True, encoding="utf-8", errors="replace",
-                         timeout=GIT_TIMEOUT, env=env,
+                         timeout=timeout, env=env,
                          stdin=subprocess.DEVNULL)
     if got.returncode != 0:
         raise OSError(got.stderr.strip() or f"git {args[0]} failed")
@@ -74,8 +76,15 @@ def check(tree=BASE_DIR, environ=None):
     try:
         _git(tree, "fetch", "--quiet", upstream.split("/")[0])
         behind = int(_git(tree, "rev-list", "--count", "HEAD..@{u}"))
+        engine = engines.state(tree, _git)
         if not behind:
-            return {"state": "current"}
+            if not engine:
+                return {"state": "current"}
+            if not engine["auto"]:
+                return {"state": "engine_manual"}
+            return {"state": "available", "kind": "git", "behind": 0,
+                    "version": engine["head"], "build": engine["head"],
+                    "notes": [], "engine": engine}
         ahead = int(_git(tree, "rev-list", "--count", "@{u}..HEAD"))
         changed = _git(tree, "status", "--porcelain", "--untracked-files=no")
         notes = _git(tree, "log", "--format=%s", "-5", "HEAD..@{u}")
@@ -83,8 +92,9 @@ def check(tree=BASE_DIR, environ=None):
     except (OSError, ValueError, subprocess.SubprocessError):
         return {"state": "no_answer"}
     return {"state": "dirty" if changed or ahead else "available",
-            "kind": "git", "behind": behind, "version": head, "build": head,
-            "notes": notes.splitlines()}
+            "kind": "git", "behind": behind, "version": head,
+            "build": f"{head}+{engine['head']}" if engine else head,
+            "notes": notes.splitlines(), "engine": engine}
 
 
 def _check_package(folder):
@@ -144,8 +154,13 @@ def apply(found, log, tree=BASE_DIR, environ=None):
             package(environ), found["info"], game, log)
     if found.get("state") != "available":
         return False
-    _git(tree, "pull", "--ff-only", "--quiet")
-    log("The program is updated. Setting up...")
+    if found.get("behind", 1):
+        _git(tree, "pull", "--ff-only", "--quiet")
+        log("The program is updated.")
+    engine = found.get("engine")
+    if engine and engine["auto"]:       # install.sh ends with the set-up
+        return engines.update(engine, log, tree, _git, _run)
+    log("Setting up...")
     python = sys.executable
     ok = _run([python, os.path.join(tree, "tools", "setup.py"), "--extract",
                "--skip-smoke"], log, tree)

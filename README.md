@@ -125,10 +125,10 @@ have not been tried):
 4. Press **PLAY** in the launcher.
 
 If your Master of Orion 2 is a German copy, choose **Deutsch** as the
-language in the launcher. The launcher's "No answer from the update server"
-is normal for now: update by downloading a newer installer. "Set up /
-uninstall" in the launcher removes what the installer put into your game
-folder.
+language in the launcher. When there is a newer version, the launcher says
+so, and **Update now** loads what changed, the engine included; only when it
+asks for a new installer do you download one. "Set up / uninstall" in the
+launcher removes what the installer put into your game folder.
 
 ### Building from source
 
@@ -154,8 +154,11 @@ tools/install.sh "$HOME/Master of Orion 2"
 
 Then play (step 4).
 
-**Updating** such a copy: update both clones, then run the script again (it
-does not update the engine's clone by itself):
+**Updating** such a copy: **Update now** in the launcher does it, when the
+two clones lie beside each other as the script makes them and neither has
+changes of its own. It then builds the engine too, which takes a few minutes.
+By hand, update both clones and run the script again (it does not update the
+engine's clone by itself):
 
 ```sh
 cd orionlayerv3
@@ -276,6 +279,10 @@ py -m venv .venv
 .venv\Scripts\python tools\setup.py --engine "C:\GOG Games\Master of Orion 2\orion2re.exe" --game "C:\GOG Games\Master of Orion 2" --extract
 .venv\Scripts\python play.py
 ```
+
+Updating on Windows is done by hand (the launcher says when the engine is out
+of date): `git pull` in both folders, build the engine again with the two
+`cmake` lines and run the `tools\setup.py` line.
 
 ### Where your game and engine are
 

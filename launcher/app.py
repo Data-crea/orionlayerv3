@@ -284,6 +284,8 @@ class Launcher:
             return self.t("no_answer"), "warn", False, False
         if state == "none":
             return self.t("no_updates"), "dim", False, False
+        if state == "engine_manual":
+            return self.t("engine_manual"), "warn", False, False
         if state == "dirty":
             return self.t("dirty"), "warn", False, False
         if self.model.s.get("update_skip") == found["build"]:
@@ -293,7 +295,13 @@ class Launcher:
             return (self.t("new_installer", version=found["version"]),
                     "warn", False, True)
         if found["kind"] == "git":
-            return self.t("behind", n=found["behind"]), "accent", True, True
+            words = [self.t("behind", n=found["behind"])] \
+                if found["behind"] else []
+            engine = found.get("engine")
+            if engine:
+                words.append(self.t("engine_auto" if engine["auto"]
+                                    else "engine_manual"))
+            return " ".join(words), "accent", True, True
         return (self.t("available", version=found["version"],
                        size=f"{found['size'] / 1e6:.0f} MB"), "accent",
                 True, True)

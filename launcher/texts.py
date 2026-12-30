@@ -31,6 +31,8 @@ EN = {
     "dirty": "This copy has local changes. Update it with git yourself.",
     "new_installer": "Version {version} needs a new installer from the "
                      "download page.",
+    "engine_auto": "The engine is updated and built too (a few minutes).",
+    "engine_manual": "The engine is out of date. See README, Updating.",
     "skipped": "Version {version} is skipped.",
     "update": "Update now", "skip": "Skip this version",
     "check_at_start": "Check at start",
@@ -75,6 +77,9 @@ DE = {
              "aktualisieren.",
     "new_installer": "Version {version} braucht einen neuen Installer von "
                      "der Download-Seite.",
+    "engine_auto": "Die Engine wird mit aktualisiert und gebaut (einige "
+                   "Minuten).",
+    "engine_manual": "Die Engine ist veraltet. Siehe README, Updating.",
     "skipped": "Version {version} wird übersprungen.",
     "update": "Jetzt updaten", "skip": "Version überspringen",
     "check_at_start": "Beim Start suchen",
