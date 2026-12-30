@@ -233,6 +233,8 @@ FIX_NUMBERS = {
     "doc/ext_hidden_warp.patch": (139,),
     # work order 465 (the loaded technology tree, not required)
     "doc/ext_tech_tree.patch": (140,),
+    # work order 467 (the map click under the fleet box, not required)
+    "doc/ext_map_click.patch": (141,),
 }
 
 

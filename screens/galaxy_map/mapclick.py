@@ -154,6 +154,13 @@ def star_point(stars, state, target):
     return None
 
 
+def under_box(rect, extra, point):
+    """True when the native `point` lies under a window at field rect
+    `rect` (inclusive corners) grown by `extra` rows of order buttons."""
+    x0, y0, x1, y1 = rect
+    return x0 <= point[0] <= x1 and y0 <= point[1] <= y1 + extra
+
+
 @dataclass
 class Plan:
     what: str                 # "icon", "star", "empty", "refused", "none"

@@ -711,5 +711,10 @@ REPORTED_PATCHES = {
         os.path.join("src", "ext", "ext_api.cpp"),
         "OrionLayer, open fix 140.",
         "the technology tree the engine loaded is sent as TTRE"),
+    # Work order 467 (applied on `orionlayer`, `required: no`): the map click.
+    "doc/ext_map_click.patch": (
+        os.path.join("src", "game", "fields.cpp"),
+        "OrionLayer, open fix 141.",
+        "a star under the game's fleet box cannot be clicked from HD"),
 }
 

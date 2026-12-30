@@ -150,6 +150,13 @@ MSG_DEMOLISH = 0x8C
 #: game has no wheel; the behaviour is upstream's.
 MSG_INJECT_WHEEL = 0x8D
 
+#: Open fix 141: a left click on the galaxy map that the engine's own fleet
+#: box does not take — int16 x, int16 y (640x480). The engine scans the map's
+#: grid field at that point although the box lies over it. Sent only to an
+#: engine whose HELLO_REPLY carries CAP_MAP_CLICK. HD EXTENSION `map_click`:
+#: the original's player drags the box out of the way first.
+MSG_MAP_CLICK = 0x8E
+
 #: How many STATE/VISUAL pairs after an injected command can still
 #: describe the world BEFORE it. One — so a caller that waits for an
 #: effect must let that one go by.
@@ -196,6 +203,8 @@ CAP_DEMOLISH      = 0x0002
 #: HELLO_REPLY's second word, bit 2: the server takes MSG_INJECT_WHEEL
 #: (open fix 132).
 CAP_WHEEL         = 0x0004
+#: HELLO_REPLY's second word, bit 3: the server takes MSG_MAP_CLICK (open fix 141).
+CAP_MAP_CLICK     = 0x0008
 
 #: One slot record in MSG_SAVE_SLOTS: int8 status, int8 game type,
 #: char[37] description, char[25] stardate, char[25] date.

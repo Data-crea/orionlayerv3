@@ -103,7 +103,7 @@ from core import hestrings
 from core import lang
 from core import mouse
 from core import palette
-from screens.galaxy_map import (boxcells, boxmodel, boxpaint, fleetorders,
+from screens.galaxy_map import (boxcells, boxdrag, boxmodel, boxpaint, fleetorders,
                                 mapboxes, monsterbox, sysextras, sysfleets,
                                 sysorbits, syswindow)
 from screens.galaxy_map import ships as ship_icons
@@ -184,7 +184,7 @@ def dormant(screen, box):
     return False
 
 
-def _placed(screen, names, box):
+def _placed(screen, names, box, orders=()):
     """HD rects for a box group, moved to the original's side of the map
     (the monster window stands where its boxes are: it belongs to no
     star, Data's mockup)."""
@@ -207,7 +207,14 @@ def _placed(screen, names, box):
         dx = (area.x + (area.right - panel.right)) - panel.x
     if (y0 + y1) / 2 < MAP_MID[1]:
         dy = (area.y + (area.bottom - panel.bottom)) - panel.y
-    return {n: r.move(dx, dy) for n, r in rects.items()}
+    moved = {n: r.move(dx, dy) for n, r in rects.items()}
+    # the order buttons grow the box BEFORE it is dragged and held inside
+    # the map, so its title strip and its clamp are those of the drawn box
+    if orders:
+        moved = fleetorders.place(moved, names, orders, area)
+    # where the player dragged it (`boxdrag`, TRANSCRIPTION `box_drag`)
+    return boxdrag.shift(screen, "system" if names is SYSTEM_BOXES else
+                         "fleet", moved, moved[names[0]], area)
 
 
 def _draw_system(screen, surface, r, model, hits):
@@ -466,11 +473,18 @@ def render(screen, surface):
     screen._box_scanned = None
     screen._order_rects = {}
     screen._system_drawn = False
+    screen._box_strips = {}
     for names, box, model in drawable(screen):
-        r = _placed(screen, names, box)
+        # the order buttons under CLOSE grow the box (work order 229 C)
+        offer = (fleetorders.offered(screen._state, model)
+                 if model["kind"] == "fleet" else None)
+        r = _placed(screen, names, box, offer["orders"] if offer else ())
         if r is None:
             continue
-        offer = None
+        if not is_monster_window(model):
+            panel, head = r[names[0]], r[names[1]]
+            boxdrag.strip(screen, model["kind"], (
+                panel.x, panel.y, panel.w, head.bottom - panel.y))
         if is_monster_window(model):
             monsterbox.draw(screen, surface, r, model)
             hits.append((r[names[0]], None))
@@ -480,11 +494,6 @@ def render(screen, surface):
                                    syswindow.close_label(screen))
             hits.append((close, model["close"]))
             continue
-        if model["kind"] == "fleet":
-            # the order buttons under CLOSE grow the box (work order 229 C)
-            offer = fleetorders.offered(screen._state, model)
-            r = fleetorders.place(r, names, offer["orders"],
-                                  pygame.Rect(*screen._map_view().box))
         corners = None
         if model["kind"] == "system":
             # Data's decision 3 (work order 230 C): black with stars, the
@@ -577,13 +586,8 @@ def handle_click(screen, x, y):
     state the FSEL block showed; a ship in the system window's bar its
     field (`_fleet`).
 
-    DEVIATION `box_drag`: a press on the window's or the fleet box's title
-    strip starts no drag. The original moves the box with the mouse
-    (`Move_Moveable_Box`, mainscr_main.cpp:755-761; the fleet box's drag
-    field, fleetpop.cpp:142) and keeps the place; HD's windows stand where
-    `boxes.json` puts them (movable in the F3 editor only), because the
-    engine's fields and its own `moveable_box` place do not follow an HD
-    drag and the next open would put the box back (UNVERIFIED live)."""
+    A press on the window's or the fleet box's title strip takes hold of
+    it (`boxdrag`, TRANSCRIPTION `box_drag`)."""
     for rect, action in reversed(getattr(screen, "_box_hits", [])):
         if rect.collidepoint(x, y):
             if isinstance(action, tuple) and action[0] == "fleet":
@@ -620,7 +624,10 @@ def _inside(screen, x, y):
     colony screen for an own colony there and box 217 for an own outpost,
     mainscr_main.cpp:567-577, mainscr.cpp:1567-1582; decision 35, the
     native point off the live list's fields); the fleet box beside its
-    cells — the press starts a paint that selects (`boxpaint`)."""
+    cells — the press starts a paint that selects (`boxpaint`); on the
+    title strip it drags the window (`boxdrag`)."""
+    if boxdrag.start(screen, x, y):
+        return
     belt = belt_at(screen, x, y)
     if belt is not None:
         log.info("Box: asteroid belt, planet %s (grid click at %s)",

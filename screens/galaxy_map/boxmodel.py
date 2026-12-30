@@ -231,6 +231,11 @@ def fleet_places(icon_x, icon_y, w, h):
                    for p in (w,) + tuple(FLEET_PRIOR_WIDTHS)})
 
 
+def added_rows(box):
+    """The rows the order buttons add below the fleet box's own rect."""
+    return sum(f.y_end - f.y + 1 for f in box.added_buttons())
+
+
 def _size(box):
     """The box's width and height as the engine clamps it: the fleet box's
     height counts its order buttons (`Set_Added_Button_Stuff_` adds their
@@ -239,8 +244,7 @@ def _size(box):
     window field, each inclusive of its last row (work order 229, live:
     a box at Sol 32 px too low without its Transport button)."""
     x0, y0, x1, y1 = box.rect
-    extra = sum(f.y_end - f.y + 1 for f in box.added_buttons())
-    return x1 - x0, y1 - y0 + extra
+    return x1 - x0, y1 - y0 + added_rows(box)
 
 
 def _msg(text, index, *values):

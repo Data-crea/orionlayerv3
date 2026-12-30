@@ -13,6 +13,11 @@ OrionLayer has no numbered release yet; `main` is what there is.
   libraries are inside; you bring your copy of Master of Orion 2.
 - The hidden engine no longer moves your mouse pointer, which could lose a
   click (needs the current engine).
+- The galactic council's vote buttons and text are visible again; on wide
+  screens the frame art lay over them.
+- The galaxy map's fleet and system windows can be dragged by their title bar.
+- A fleet can be sent to a star that lies under the game's own, unseen fleet
+  window (needs the current engine).
 - Game Settings: the last row has its word on a German copy of the game.
 - The battle log says "missed" only when no shot hit, shows what shields and
   other defences blocked of beam, missile and fighter hits on ships, and lists

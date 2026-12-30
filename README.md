@@ -152,7 +152,19 @@ cd orionlayerv3
 tools/install.sh "$HOME/Master of Orion 2"
 ```
 
-Then play (step 4). The same, step by step:
+Then play (step 4).
+
+**Updating** such a copy: update both clones, then run the script again (it
+does not update the engine's clone by itself):
+
+```sh
+cd orionlayerv3
+git pull
+git -C ../orion2re pull --recurse-submodules
+tools/install.sh "$HOME/Master of Orion 2"
+```
+
+The same as the short way, step by step:
 
 **1. Build the engine.** This puts the engine and its own data into your
 game folder:

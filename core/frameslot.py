@@ -35,9 +35,20 @@ TREE = "screens/{screen}/assets/frame.png"
 
 #: screen -> why its frame is not drawn (the last refusal).
 REFUSED = {}
+#: Screens whose frame stands back this frame (`hold_off`).
+HELD_OFF = set()
 #: screen -> whether its frame was drawn on the last frame (ASTRA: the
 #: battle's console buttons draw only under a frame).
 LIVE = {}
+
+
+def hold_off(screen, held):
+    """A screen that lays its content where its frame's panels would cover
+    it says so each time it draws (the council's hall)."""
+    if held:
+        HELD_OFF.add(screen)
+    else:
+        HELD_OFF.discard(screen)
 
 
 def active(screen):
@@ -253,7 +264,8 @@ def frame_for(res, screen, win_w, win_h):
 
 def draw(surface, res, screen):
     """Lay the screen's frame over `surface` where it fits."""
-    img = frame_for(res, screen, *surface.get_size())
+    img = None if screen in HELD_OFF else \
+        frame_for(res, screen, *surface.get_size())
     LIVE[screen] = img is not None
     if img is not None:
         surface.blit(img, (0, 0))

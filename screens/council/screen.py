@@ -25,6 +25,7 @@ import logging
 
 import pygame
 
+from core import frameslot
 from core.screen_base import ScreenBase
 
 from . import cldraw, clhall
@@ -93,6 +94,11 @@ class CouncilScreen(ScreenBase):
             return
         self._render_background(surface)
         hall = clhall.active()
+        # DEVIATION `hall_frameless`: a frame painted for the panels would
+        # lie across the hall and cover the message and the vote's buttons
+        frameslot.hold_off(self.SCREEN_NAME, hall)
+        if hall:
+            frameslot.LIVE[self.SCREEN_NAME] = False    # the shell's plate now
         slim = None
         try:
             for box in self.boxes:

@@ -20,6 +20,7 @@ from core.wire_protocol import (
     MSG_INJECT_RIGHT_CLICK, MSG_COMBAT_COMMAND, MSG_SET_SPIES,
     MSG_INJECT_RAW_KEY, MSG_SETTLE_POPS, MSG_LAYOUT, CAP_LAYOUT,
     MSG_DEMOLISH, CAP_DEMOLISH, MSG_INJECT_WHEEL, CAP_WHEEL,
+    MSG_MAP_CLICK, CAP_MAP_CLICK,
     SUB_STATE, SUB_FIELDS, SUB_VISUAL, SUB_EVENTS,
     parse_save_slots,
 )
@@ -561,6 +562,15 @@ class GameClient:
         """Send a mouse click at (x,y) in 640x480 space."""
         self._send_message(MSG_INJECT_CLICK,
                            struct.pack('<hh', x, y))
+
+    def map_click(self, x, y):
+        """A left click on the galaxy map at (x, y) that the engine's own
+        fleet box does not take (`MSG_MAP_CLICK`, open fix 141). Returns
+        False and sends NOTHING when the engine lacks CAP_MAP_CLICK."""
+        if not getattr(self, "capabilities", 0) & CAP_MAP_CLICK:
+            return False
+        self._send_message(MSG_MAP_CLICK, struct.pack('<hh', x, y))
+        return True
 
     def inject_right_click(self, x, y):
         """A RIGHT click at (x, y) in 640x480 space — open fix 61

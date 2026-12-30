@@ -17,6 +17,7 @@ from core import mapcoords as mc
 from core import rightinfo
 from core.screen_base import ScreenBase
 from core.structs import star as star_struct
+from screens.galaxy_map import boxdrag
 from screens.galaxy_map import boxdraw
 from screens.galaxy_map import boxmodel
 from screens.galaxy_map import boxpaint
@@ -46,6 +47,9 @@ def mouse_motion(screen, screen_x, screen_y):
         return
     # the held button paints the fleet box's cells (`boxpaint`, 310)
     boxpaint.motion(screen, screen_x, screen_y)
+    if boxdrag.motion(screen, screen_x, screen_y):
+        screen._hover_star = None
+        return
     if boxdraw.system_open(screen):
         screen._hover_star = None        # the window covers the map (226 F)
         return
@@ -65,6 +69,7 @@ def left_release(screen):
     """The left button's release, or its gesture cancelled: the fleet
     box's paint ends (mainscr_main.cpp:893-897)."""
     boxpaint.end(screen)
+    boxdrag.end(screen)
     terrpanel.release(screen)
 
 
@@ -230,6 +235,24 @@ def click(screen, screen_x, screen_y):
     return False
 
 
+def _through_box(screen, boxes, result):
+    """True when a map click (a star, a ship or empty space) under the ENGINE's fleet box went out
+    as a map click the box does not take (HD EXTENSION `map_click`, open
+    fix 141; the original's player drags the box away first). HD draws its
+    box elsewhere, so the player cannot see what covers the point. An engine
+    without it gets the plain click, as before."""
+    box = boxes.fleet
+    if box is None or result.what not in ("star", "icon", "empty") or \
+            not mapclick.under_box(box.rect, boxmodel.added_rows(box),
+                                   result.send):
+        return False
+    if screen.app.client.map_click(*result.send):
+        return True
+    log.info("Map click: %s lies under the game's fleet box and this engine "
+             "has no open fix 141", result.detail)
+    return False
+
+
 def map_click(screen, view, sx, sy):
     """One left click on the map: `mapclick.plan` decides, this sends.
 
@@ -264,8 +287,9 @@ def map_click(screen, view, sx, sy):
         icons, screen._ships, ship_icons.wire_nodes(screen._state))
     gx, gy = view.to_galaxy(sx, sy)
     orders_ok = boxdraw.orders_ok(screen)
+    boxes = mapboxes.classify(getattr(screen._state, "fields", None))
     result = mapclick.plan(
-        mapboxes.classify(getattr(screen._state, "fields", None)),
+        boxes,
         screen._star_at(sx, sy),
         mapclick.icon_at(screen._map_context(), icons, owners,
                          screen._icon_anchor(),
@@ -275,7 +299,8 @@ def map_click(screen, view, sx, sy):
         orders_ok=orders_ok)
     log.info("Map click: %s (%s)", result.what, result.detail)
     if result.send is not None and screen.app.connected:
-        screen.app.client.inject_click(*result.send)
+        if not (orders_ok and _through_box(screen, boxes, result)):
+            screen.app.client.inject_click(*result.send)
         boxmodel.remember(screen, result, icons, order=orders_ok)
         if orders_ok and result.what == "star" and \
                 is_move_order(screen._state, screen._stars, result.target):
