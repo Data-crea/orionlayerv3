@@ -293,6 +293,11 @@ there if it is absent. It builds the `osx-release` preset with
 base pack goes in `~/Library/Application Support/OrionLayer/base`.
 To skip the launcher window, run `.venv/bin/python play.py --no-launcher`.
 
+Updating the engine on macOS is done by hand (the launcher says when it is
+out of date): run `git pull` and
+`git -C ../orion2re pull --recurse-submodules` in the OrionLayer folder, then
+`tools/install.sh` again.
+
 ### On Windows
 
 **Experimental.** A prepared package has run in a clean Windows 11 virtual

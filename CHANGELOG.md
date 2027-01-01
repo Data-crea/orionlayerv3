@@ -2,6 +2,13 @@
 
 OrionLayer has no numbered release yet; `main` is what there is.
 
+## January 2027
+
+- macOS on Apple silicon: experimental build from source, contributed by
+  ideologysec. Tried in a virtual machine, not on a real Mac.
+- `tools/install.sh` and `tools/engine_build.py` stop when the engine's
+  source does not match OrionLayer.
+
 ## December 2026
 
 - All languages of the original: English, German, French, Spanish and
