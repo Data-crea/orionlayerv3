@@ -49,9 +49,9 @@ What changed lately and which problems are known: [CHANGELOG.md](CHANGELOG.md).
 | **Arch Linux / CachyOS** | Runs (tested on CachyOS with its build tools and SDL libraries already installed), but **not tested from an empty machine**. The package line below is Debian's; install the equivalents with `pacman` (build tools, cmake, ninja, git, python, xdotool and SDL3's build dependencies). |
 | Fedora, openSUSE, other Linux | **Not tested.** It should work with the equivalent packages, but nobody has tried. |
 | Windows | **Experimental.** Tried in a Windows 11 virtual machine, not on a real PC. See [On Windows](#on-windows). |
-| macOS | **Not supported.** |
+| macOS (Apple silicon) | Experimental source build. The HD main menu ran in a macOS 15.5 arm64 virtual machine. See [On macOS](#on-macos-apple-silicon). |
 
-You also need a desktop session (X11 or Wayland), a sound device (the engine
+You also need a desktop session (X11 or Wayland on Linux), a sound device (the engine
 stops at start without one) and your own copy of Master of Orion 2.
 
 ## What you need
@@ -136,8 +136,8 @@ These are the steps on Linux, from an empty folder to the HD main menu.
 Below, the game is in `~/Master of Orion 2`; use your own folder. Do
 steps 1 and 2 in the same folder: setup looks for the engine's source
 beside OrionLayer's (`orion2re` next to `orionlayerv3`) and checks there
-that it carries every change OrionLayer needs. Windows: see
-[On Windows](#on-windows).
+that it carries every change OrionLayer needs. For other systems, see
+[On macOS](#on-macos-apple-silicon) or [On Windows](#on-windows).
 
 **Clone `main`.** The base pack that setup downloads is published before
 every push to `main`, so a fresh install from it works from empty.
@@ -255,6 +255,43 @@ NEW GAME as in the original. Closing OrionLayer stops the game.
 - Anything else: open an issue on GitHub with the output of
   `.venv/bin/python tools/version_check.py` and the end of
   `~/.cache/orionlayer/orion2re.log`.
+
+### On macOS (Apple silicon)
+
+There is no macOS installer. The source build reached the HD main menu in
+a macOS 15.5 arm64 virtual machine. That test did not cover a full game,
+Intel Macs or physical Apple silicon Macs.
+
+Use a native arm64 Terminal session. If you do not have the Xcode Command
+Line Tools, run `xcode-select --install` and finish the installation. You
+also need CMake, Ninja and native Python 3.12 or 3.13. With Homebrew:
+
+```sh
+eval "$(/opt/homebrew/bin/brew shellenv)"
+brew install cmake ninja python@3.13
+```
+
+If you want the launcher's folder picker with Homebrew Python 3.13, also
+install `python-tk@3.13`. The setup command below does not need it.
+
+Use a writable copy of the folder that contains the game's `.LBX` files.
+For the GOG Mac release, copy `Contents/Resources/game` from inside
+`Master of Orion 2.app` to a separate folder such as `~/Master of Orion 2`.
+The build writes the engine and its data there. Do not point it at the
+original app bundle.
+
+From the OrionLayer checkout, run:
+
+```sh
+tools/install.sh "$HOME/Master of Orion 2"
+.venv/bin/python play.py
+```
+
+The script uses the engine source in `../orion2re`, or clones the fork
+there if it is absent. It builds the `osx-release` preset with
+`ORION2RE_EXT=ON`, installs the Python dependencies and runs setup. The
+base pack goes in `~/Library/Application Support/OrionLayer/base`.
+To skip the launcher window, run `.venv/bin/python play.py --no-launcher`.
 
 ### On Windows
 

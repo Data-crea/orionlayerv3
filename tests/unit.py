@@ -14,6 +14,7 @@ import os
 import select
 import socket
 import struct
+import subprocess
 import sys
 import tempfile
 import threading
@@ -106,6 +107,24 @@ def test_impossible_length_is_a_loss():
     a.sendall(struct.pack("<II", MAGIC, 0xFFFFFFF0) + b"\x00" * 16)
     assert poll(c) is False and len(c.lost_reasons) == 1
     assert "length" in c.lost_reasons[0], c.lost_reasons
+
+
+def test_a_dead_engine_is_not_retried_before_its_parent_reaps_it():
+    if sys.platform != "darwin":
+        return
+    from core.enginelink import Link
+    with subprocess.Popen([sys.executable, "-c", "input()"],
+                          stdin=subprocess.PIPE) as proc:
+        link = Link(pid=proc.pid)
+        assert not link.engine_gone()
+        proc.stdin.write(b"\n")
+        proc.stdin.close()
+        # Leave the child for the launcher to reap, as happens while the
+        # client is showing the lost-connection panel.
+        deadline = time.monotonic() + 3
+        while not link.engine_gone():
+            assert time.monotonic() < deadline, "the client kept retrying"
+            time.sleep(0.02)
 
 
 def test_closed_socket_is_a_loss():
@@ -256,6 +275,26 @@ def test_a_mod_picture_is_judged_by_its_header_before_it_is_decoded():
             except ValueError:
                 continue
             raise AssertionError(f"{os.path.basename(bad)} was accepted")
+
+
+def test_macos_refresh_probe_uses_pygames_window():
+    if sys.platform != "darwin":
+        return
+    try:
+        import pygame.base
+    except ImportError:
+        return  # the standard-library-only run has no pygame
+    import ctypes
+    from unittest.mock import patch
+    from core import framerate
+
+    with patch.object(ctypes.util, "find_library", side_effect=AssertionError):
+        owner = ctypes.CDLL(pygame.base.__file__)
+        probe = framerate._sdl()
+        address = lambda lib: ctypes.cast(lib.SDL_GetWindowFromID, ctypes.c_void_p).value
+        assert address(probe) == address(owner)
+        with patch.object(ctypes, "CDLL", side_effect=OSError):
+            assert framerate.monitor_hz() == 60
 
 
 def main():

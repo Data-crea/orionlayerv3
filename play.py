@@ -10,7 +10,7 @@ Extension API came up. Data decided (183): a player skips the intro exactly
 as the tools do and lands in the HD main menu without a key of their own;
 nothing of the intro may be heard.
 
-So this starts the engine through `tools/engine_start.start` — the SAME
+On Linux this starts the engine through `tools/engine_start.start` — the SAME
 function every live tool starts it with, so the skip is the tools' skip by
 construction, not a copy of it: one space key to the engine's own window
 while its log stands at "data space allocated" (`tools/intro_skip.py`,
@@ -36,12 +36,16 @@ What differs from a tool's start, and why:
 Without `xdotool` the engine skips the intro itself (`-skip-intro`, work
 order 455).
 
+macOS uses Cocoa and `-skip-intro` directly (`tools/maclaunch.py`).
+Windows uses `tools/winlaunch.py`.
+
 OrionLayer ITSELF still starts no engine and stops none (work order 176,
 smoke check 006e: main.py, core and the screens launch and signal nothing).
 This is a launcher around it, like `tools/engine_start.py`: it stops only
 the engine its own start returned, and an engine it did not start is never
 touched — `engine_start` refuses to start beside one, and so does this.
 """
+from contextlib import contextmanager, nullcontext
 import os
 import shutil
 import signal
@@ -75,7 +79,8 @@ def default_log(platform=None, environ=None):
 LOG = default_log()
 #: The variables the tools force on a client (work order 182) — a player's
 #: OrionLayer must not inherit them from a shell that set them for a tool.
-TOOL_ONLY = ("SDL_VIDEODRIVER", "SDL_AUDIODRIVER", "ORIONLAYER_REAL_DESKTOP")
+TOOL_ONLY = ("SDL_VIDEODRIVER", "SDL_AUDIODRIVER", "SDL_VIDEO_DRIVER",
+             "SDL_AUDIO_DRIVER", "ORIONLAYER_REAL_DESKTOP")
 #: The two this start sets itself (work order 322 C), which no shell may
 #: hand down from another start.
 ENGINE_ENV = ("ORIONLAYER_ENGINE_PID", "ORIONLAYER_ENGINE_LOG")
@@ -239,28 +244,32 @@ RESTART, SETUP = 75, 76
 INTERRUPT_GRACE_S = 5.0
 
 
-def run_client(argv, **kwargs):
+def run_client(argv, *, waiting=nullcontext, **kwargs):
     """Run the client and return its exit code.
 
     `subprocess.call` kills its child (SIGKILL) when the caller is
     interrupted, and Ctrl+C reaches both: the client was ending itself —
     its last word (`core/lastword.py`) and its log flushed — while play.py
     killed it from under that. Here an interrupt waits for the client,
-    then asks (SIGTERM), and only then kills."""
+    then asks (SIGTERM), and only then kills. A HUP or TERM addressed to
+    the macOS launcher need not have reached the client: forward TERM."""
     proc = subprocess.Popen(argv, **kwargs)
     try:
-        return proc.wait()
-    except KeyboardInterrupt:
+        with waiting():
+            return proc.wait()
+    except (KeyboardInterrupt, SystemExit) as interrupt:
         try:
-            for step in (lambda: proc.wait(INTERRUPT_GRACE_S),
-                         proc.terminate,
-                         lambda: proc.wait(INTERRUPT_GRACE_S), proc.kill):
+            if isinstance(interrupt, KeyboardInterrupt):
                 try:
-                    step()
-                    if proc.poll() is not None:
-                        break
+                    proc.wait(INTERRUPT_GRACE_S)
                 except subprocess.TimeoutExpired:
-                    continue
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(INTERRUPT_GRACE_S)
+                except subprocess.TimeoutExpired:
+                    pass
         finally:
             # also when the player presses it again while we wait: the
             # engine is stopped next, and a client left running under it
@@ -321,6 +330,36 @@ def engine_rules(out=print):
         out(f"Game rules: {name}")
 
 
+@contextmanager
+def _player_engine(out, prepare):
+    """Yield the engine PID, its log, and the client's interruptible wait."""
+    if sys.platform == "darwin":
+        import maclaunch
+        with maclaunch.shutdown_signals() as waiting:
+            with maclaunch.engine(LOG, client_env(), out, prepare=prepare,
+                                  waiting=waiting) as pid:
+                yield pid, LOG, waiting
+        return
+    if prepare is not None:
+        prepare(out)
+    if sys.platform.startswith("win"):
+        import winlaunch
+        pid = winlaunch.start(LOG, out=out)
+        engine_log = winlaunch.engine_log_path(pid) if pid else LOG
+    else:
+        if not shutil.which("xdotool"):
+            out("NOTE: xdotool is not installed — the engine is started with its "
+                "own -skip-intro instead (tools/intro_skip.py)")
+        pid = engine_start.start(LOG, inhibit=False, guard=None, out=out,
+                                 real_desktop=PLAYER_REASON)
+        engine_log = LOG
+    try:
+        yield pid, engine_log, nullcontext
+    finally:
+        if pid:
+            stop_engine(pid, out)
+
+
 def main(argv=None, out=print, launcher=None):
     argv = list(argv or [])
     if argv and any(a in ("-h", "--help") for a in argv):
@@ -346,34 +385,21 @@ def main(argv=None, out=print, launcher=None):
         for line in problems:
             out("  - " + line)
         return 2
-    windows = sys.platform.startswith("win")
-    if not windows and not shutil.which("xdotool"):
-        out("NOTE: xdotool is not installed — the engine is started with its "
-            "own -skip-intro instead (tools/intro_skip.py)")
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    if launcher is not None:
-        engine_rules(out)
-    if windows:
-        import winlaunch
-        pid = winlaunch.start(LOG, out=out)
-        engine_log = winlaunch.engine_log_path(pid) if pid else LOG
-    else:
-        pid = engine_start.start(LOG, inhibit=False, guard=None, out=out,
-                                 real_desktop=PLAYER_REASON)
-        engine_log = LOG
-    if not pid:
-        out(f"The game did not start — its log is {engine_log}")
-        return 1
-    rc = None
-    try:
-        rc = run_client([sys.executable, os.path.join(ROOT, "main.py")],
-                        cwd=ROOT, env=dict(
-                            client_env(pid=pid, log=engine_log),
-                            ORIONLAYER_PLAYER="1"))
-        return rc
-    finally:
-        out(ending(rc))
-        stop_engine(pid, out)
+    prepare = engine_rules if launcher is not None else None
+    with _player_engine(out, prepare) as (pid, engine_log, waiting):
+        if not pid:
+            out(f"The game did not start — its log is {engine_log}")
+            return 1
+        rc = None
+        try:
+            rc = run_client([sys.executable, os.path.join(ROOT, "main.py")],
+                            cwd=ROOT, waiting=waiting, env=dict(
+                                client_env(pid=pid, log=engine_log),
+                                ORIONLAYER_PLAYER="1"))
+            return rc
+        finally:
+            out(ending(rc))
 
 
 if __name__ == "__main__":
