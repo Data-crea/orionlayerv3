@@ -92,7 +92,7 @@ def draw(surface, cam, art, colours, u, p, frame, cache):
     if u is None or frame is None:
         return
     u["unit_status"] = 5
-    if effects.battle():
+    if effects.battle() and not art.covered("cmbtsfx", p["entry"]):
         base = cbdraw.unit_picture(art, colours, u, 0)
         pic = cbfieldfx.phase(base, "death", frame / FRAMES, p["entry"])
         cbexplosionfx.death(surface, cam, u, frame / FRAMES, p["entry"], monster=True)

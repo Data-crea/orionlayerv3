@@ -15,6 +15,8 @@ repeated at the next start.
 """
 import logging
 import os
+import re
+import shutil
 import subprocess
 import sys
 import time
@@ -26,6 +28,9 @@ log = logging.getLogger("fxcache")
 #: raise it whenever the generator draws something else
 VERSION = 1
 MARKER = "complete"
+#: a half-made folder nothing was written into for this long is abandoned
+#: (a run takes under a minute)
+STALE = 3600.0
 _BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(_BASE, "tools", "fx_sprites.py")
 _state = {"proc": None, "folder": None, "ready": False, "asked": 0.0,
@@ -54,6 +59,43 @@ def path(family, entry, frame):
     return os.path.join(folder(), family, f"{int(entry)}_{int(frame)}.png")
 
 
+def tidy(root):
+    """Inside the effects' cache `root` only: older versions' folders go,
+    abandoned half-made ones go, and a finished one whose rename failed is
+    put into place. A folder a live run may be writing is left alone."""
+    if not os.path.isdir(root):
+        return
+    for name in sorted(os.listdir(root)):
+        found = re.fullmatch(r"v(\d+)(\.log|\.partial-\d+)?", name)
+        if not found:
+            continue
+        version, what = int(found.group(1)), found.group(2) or ""
+        old = os.path.join(root, name)
+        try:
+            if version < VERSION and what != ".log" \
+                    and not what.startswith(".partial"):
+                shutil.rmtree(old)
+            elif version < VERSION and what == ".log":
+                os.remove(old)
+            elif what.startswith(".partial"):
+                final = os.path.join(root, f"v{version}")
+                if version == VERSION and not os.path.exists(final) \
+                        and os.path.isfile(os.path.join(old, MARKER)):
+                    os.replace(old, final)
+                    _state["asked"] = 0.0
+                elif time.time() - _newest(old) > STALE:
+                    shutil.rmtree(old)
+        except OSError as err:
+            log.info("battle effects: %s stays for now (%s)", old, err)
+
+
+def _newest(folder):
+    """The last time anything was written in `folder`."""
+    return max(os.path.getmtime(os.path.join(top, f))
+               for top, dirs, files in os.walk(folder)
+               for f in [""] + files)
+
+
 def _report():
     proc = _state["proc"]
     if proc is None or _state["ready"] or _state["failed"]:
@@ -67,6 +109,10 @@ def _report():
 def start():
     """Make the pictures in the background if they are missing. True when a
     process was started; never an error."""
+    try:
+        tidy(os.path.dirname(folder()))
+    except OSError as err:
+        log.info("battle effects: their cache was not tidied (%s)", err)
     if ready() or not os.path.isfile(TOOL):
         return False
     proc = _state["proc"]

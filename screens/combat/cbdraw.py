@@ -237,7 +237,8 @@ def draw_background(surface, cam, art, nebula, cache):
     for entry, factor in STAR_LAYERS:
         if nebula and entry == 46:
             entry = 35
-        if effects.battle() and entry in (47, 48):
+        if effects.battle() and entry in (47, 48) \
+                and not art.covered("combat", entry):
             cbfieldfx.stars(surface, cam, entry == 48)
             continue
         layer = art.surface("combat", entry)

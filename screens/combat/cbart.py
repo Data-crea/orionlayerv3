@@ -453,7 +453,7 @@ class CombatArt:
         """One frame as an RGBA surface at native size, or None; `glass`
         names the table its glass pixels blend by (`glass`)."""
         fx = effects.battle() and fx_stands_for(lbx_name, entry) \
-            and fxcache.ready()
+            and fxcache.ready() and not self.covered(lbx_name, entry)
         key = ("sprite", lbx_name, int(entry), int(frame), id(palette), fx,
                mirror, flip, glass)
         if key in self._cache:
@@ -516,6 +516,17 @@ class CombatArt:
         key = ("painted", lbx_name, name)
         if key not in self._cache:
             self._cache[key] = self._load_painted(lbx_name, name, size_entry)
+        return self._cache[key]
+
+    def covered(self, lbx_name, entry):
+        """True when a mod or the player painted any frame of this drawing:
+        the effects (`core/effects`) then leave all of it to the former
+        drawing, which shows the picture."""
+        key = ("covered", lbx_name, int(entry))
+        if key not in self._cache:
+            self._cache[key] = any(
+                self._painted(lbx_name, entry, f) is not None
+                for f in range(max(1, self.frame_count(lbx_name, entry))))
         return self._cache[key]
 
     def _effect(self, lbx_name, entry, frame):

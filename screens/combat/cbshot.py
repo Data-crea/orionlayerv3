@@ -291,8 +291,19 @@ def _hashable(value):
     return value
 
 
+def _painted_bolt(art, ev, b):
+    """A mod's picture among those this shot shows: muzzle burst, mauler
+    ball, hit flash. The effects' bolt would hide it."""
+    used = [cbbeam.muzzle_entry(b["src"], b["dst"], 0, b.get("variant", 0))]
+    if b.get("ball"):
+        used.append(MAULER_BALL)
+    if explosion_shown(b, ev, b["frames"] - 1):
+        used.append(0x41)
+    return any(art.covered("beams", e) for e in used)
+
+
 def _bolt(surface, cam, art, ev, b, frame, cache, palettes, shield_size=None):
-    if effects.battle():
+    if effects.battle() and not _painted_bolt(art, ev, b):
         return cbenergy.bolt(surface, cam, art, ev, b, frame, shield_size)
     n = b["frames"]
     # EVERYTHING the picture depends on is in the key (WO 427): a reflected
@@ -380,8 +391,6 @@ def _bolt(surface, cam, art, ev, b, frame, cache, palettes, shield_size=None):
 def _flare(surface, cam, art, b, tick, counter, look, cache):
     """`Draw_Shield_Hit_` (beams.cpp:557-704): the target's picture again,
     brightened under the flare's glass pixels, then the flare over it."""
-    if effects.battle():
-        return cbenergy.shield(surface, cam, b, tick, counter)
     size, rot = b["flare_size"], b["flare_rot"]
     if b.get("reflection"):           # Draw_Reflection_Field_Hit_ (:1724-1794)
         e = 0x59 + size * 5 + cbflare.BASE_ROT[rot]
@@ -390,6 +399,8 @@ def _flare(surface, cam, art, b, tick, counter, look, cache):
         e = cbflare.entry(cbflare.BASE_ROT[rot], size, b["flare_special"],
                           b["flare_heavy"][tick])
         d = cbflare.DIAMETERS[size]
+    if effects.battle() and not art.covered("beams", e):
+        return cbenergy.shield(surface, cam, b, tick, counter)
     frame = counter % max(1, art.frame_count("beams", e))
     pic, (ox, oy) = look or (None, (0, 0))
     if pic is not None and not b.get("reflection"):
