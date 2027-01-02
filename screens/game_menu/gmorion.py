@@ -55,7 +55,7 @@ from . import gmfill, gmlang
 BANDS = ("colours", "frame", "tone", "glass", "fill", "fill_tone",
          "text_size", "map_style", "floor",
          "map_black", "monsters", "ship_look", "frame_rate", "idle_rate",
-         "painted", "livery", "mod_choice", "mod_info", "mod_files",
+         "painted", "livery", "battle_fx", "colony_life", "mod_choice", "mod_info", "mod_files",
          "mod_open", "hotkeys", "language")
 
 #: the heading colour of the rows until work order 251, the livery
@@ -472,6 +472,8 @@ def render(screen, surface):
               "idle_rate": ("idle_rate", "When idle"),
               "painted": ("painted", "Painted detail"),
               "livery": ("livery", "Livery"),
+              "battle_fx": ("battle_fx", "Battle effects"),
+              "colony_life": ("colony_life", "Colony activity"),
               "mod_choice": ("mod_choice", "Graphics mod"),
               "mod_info": ("mod_info", "Mod details"),
               "mod_files": ("mod_files_label", "Mod files"),

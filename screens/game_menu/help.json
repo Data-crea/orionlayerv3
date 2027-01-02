@@ -582,6 +582,16 @@
       "orionlayer_band": "ship_look"
     },
     {
+      "help_id": "orionlayer.battle_fx",
+      "node": "orionlayer",
+      "orionlayer_band": "battle_fx"
+    },
+    {
+      "help_id": "orionlayer.colony_life",
+      "node": "orionlayer",
+      "orionlayer_band": "colony_life"
+    },
+    {
       "help_id": "orionlayer.map_style",
       "node": "orionlayer",
       "orionlayer_band": "map_style"

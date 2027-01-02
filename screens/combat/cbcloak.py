@@ -60,9 +60,9 @@ comes from the game's random numbers there, from HD's own here.
 import numpy as np
 import pygame
 
-from core import lbx
+from core import effects, lbx
 
-from . import cbart, cbdraw
+from . import cbart, cbdraw, cbfieldfx
 
 PLASMA_ENTRY = 0x31
 OUTLINE_INDEX = 5
@@ -246,10 +246,15 @@ def vanished(art, colours, u, intensity, start=0):
     """The unit's glow-0 picture through `vanish`, or None (a painted
     picture is drawn at the alpha left)."""
     colour = cbdraw.unit_colour(colours, u)
-    key = ("vanish", colour, u["picture_num"], u["facing_dir"],
+    key = ("vanish", effects.battle(), colour, u["picture_num"], u["facing_dir"],
            int(intensity), int(start))
     cache = _cache(art)
     if key in cache:
+        return cache[key]
+    if effects.battle():
+        pic = cbdraw.unit_picture(art, colours, u, 0)
+        cache[key] = cbfieldfx.phase(pic, "jump",
+                                    intensity/100, start)
         return cache[key]
     idx = art.ship_indices(colour, u["picture_num"], u["facing_dir"], 0,
                            monster=cbdraw.from_monster_file(u))
@@ -289,11 +294,16 @@ def picture(art, colours, u, glow, how, progress=0, mode=3):
     """The unit's picture drawn `how` ("cloak": darkened at `progress` in
     `mode`, "outline": its phasing ring), or None to draw nothing."""
     colour = cbdraw.unit_colour(colours, u)
-    key = (how, colour, u["picture_num"], u["facing_dir"], int(glow),
+    key = (how, effects.battle(), colour, u["picture_num"], u["facing_dir"], int(glow),
            int(progress) % 16 if how == "cloak" else 0,
            darkness(mode, progress) if how == "cloak" else 0)
     cache = _cache(art)
     if key in cache:
+        return cache[key]
+    if effects.battle():
+        pic = cbdraw.unit_picture(art, colours, u, glow)
+        cache[key] = cbfieldfx.phase(pic, how,
+                                    min(1., darkness(mode, progress)/6), int(progress) % 16)
         return cache[key]
     idx = art.ship_indices(colour, u["picture_num"], u["facing_dir"], glow,
                            monster=cbdraw.from_monster_file(u))

@@ -77,7 +77,8 @@ from . import colprod
 from core.hud import system
 from . import colsurface
 from . import colgeom as geom
-from . import colcity, collist, colsystem, colunits
+from . import colambient, colcity, collist, colsystem, colunits
+from core import effects
 from . import colwire
 
 #: `PLANET_TYPE` (orion2_consts.h:400-405).
@@ -698,13 +699,17 @@ def _buildings(surface, screen, view, state, names):
     ids = view.buildings()
     placement = colbuildings.shown(state)
     colcity.forget()
+    screen._city_due = None
     if placement is not None:
-        colbuildings.draw(surface, scene_rect(screen), colart.load(),
+        rect = scene_rect(screen)
+        colbuildings.draw(surface, rect, colart.load(),
                           placement, view.colony.climate, bg_type(view),
                           roads=_roads(view, placement))
     # the folding header exists only where it is drawn: without a placement
     # the original's rows stand there and must keep their clicks
     screen.list_count = len(ids) if placement is not None else 0
+    if placement is not None and effects.colony():
+        screen._city_due = colambient.draw(surface, screen, rect, placement)
     if not ids:
         return
     if placement is not None:     # HD EXTENSION `building_list_fold`

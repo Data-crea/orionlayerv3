@@ -145,7 +145,7 @@ def destroy(player, ev):
     if u is not None and state in (2, 3, 4) and \
             int(ev.get("previous_owner", 0)) < 10:
         # a ship dying in a blast (work order 210 C4, `cbblast`)
-        p = cbblast.plan(player, ev["unit"], state, player._art)
+        p = cbblast.plan(player, ev["unit"], state, player._art, dying=True)
         if p is not None:
             p["delay"] = delay
             ev["_sfx"] = p

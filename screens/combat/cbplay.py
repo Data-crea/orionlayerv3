@@ -46,10 +46,10 @@ WHAT EACH EVENT DOES here:
 """
 import copy
 import random
-from . import (cbbeam, cbclock, cbcloak, cbdraw, cbflare, cbflight,
-               cblightning, cbmonsterdeath, cbnumbers, cbpace, cbqueue, cbreflect,
-               cbretreat, cbsfx, cbshot, cbsound, cbstart,
-               cbtractor)
+from . import (cbbeam, cbclock, cbcloak, cbdraw, cbexplosionfx, cbflare, cbflight,
+               cblightning, cbmonsterdeath, cbnumbers, cbordnancefx, cbpace,
+               cbqueue, cbreflect, cbretreat, cbsfx, cbshot, cbsound,
+               cbstart, cbtractor)
 
 CELL = cbdraw.CELL
 MOVE_S = cbpace.MOVE_S
@@ -666,6 +666,8 @@ class Player:
             b = ev.get("_beam")
             if b is not None:
                 self._draw_beam(surface, cam, art, ev, b, t, cache)
+            if k == "missile_hit":
+                cbordnancefx.hit(surface, cam, self, ev, t)
         elif k == "lightning":
             u = self._unit(ev["unit"])
             n = max(1, art.frame_count("cmbtsfx", 0))
@@ -697,6 +699,7 @@ class Player:
                 cx, cy = cbdraw.centre(u)
                 surface.blit(cbdraw.scaled(pic, cam.scale, cache),
                              cam.to_window(cx + ox, cy + oy))
+            cbexplosionfx.death(surface, cam, u, t, ev["unit"])
         elif k == "retreat":
             u = self._unit(ev["unit"])
             if u is not None and ev.get("_retreat"):
@@ -718,6 +721,7 @@ class Player:
                 x, y = cam.to_window(cx, cy)
                 surface.blit(img, (x - img.get_width() // 2,
                                    y - img.get_height() // 2))
+            cbexplosionfx.death(surface, cam, u, t, ev["unit"])
             if t > 0.5:
                 u["unit_status"] = 5
 

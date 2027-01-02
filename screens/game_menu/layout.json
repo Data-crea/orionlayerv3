@@ -268,6 +268,12 @@
         "vivid": "Stronger",
         "distinct": "Own colours"
       },
+      "battle_fx": "Battle effects",
+      "colony_life": "Colony activity",
+      "switch_steps": {
+        "on": "On",
+        "off": "Off"
+      },
       "map_style": "Map style",
       "map_style_steps": {
         "current": "Current",
@@ -482,6 +488,14 @@
     "orionlayer.ship_look": {
       "title": "MAP SHIP LOOK",
       "body": "How a player's ships are drawn on the galaxy map, so that they stand out from the background picture and from each other. Original: as drawn before. Lighter: lifted toward white by a fifth. Stronger: the colours stronger, then lifted. Own colours: each empire's ships repainted in a colour of their own, brighter \u2014 brown and orange, silver, blue and violet apart. Under a colour-blind palette Own colours draws Stronger, the palette keeps its own colours. Monsters are not changed. Applied at once."
+    },
+    "orionlayer.battle_fx": {
+      "title": "BATTLE EFFECTS",
+      "body": "On: the battle draws OrionLayer's own missiles, fighters, beams, shield hits, special weapons and explosions, with light, sparks and debris, over a new star field. Off: the pictures as before. Timing, damage and what the game does stay the same. On a first start the pictures are made in the background and appear after about half a minute. Applied at once."
+    },
+    "orionlayer.colony_life": {
+      "title": "COLONY ACTIVITY",
+      "body": "On: the colony screen's town is alive \u2014 traffic on the roads, lamps on the roofs, steam over the industry. Buildings, list and controls are not changed. Off: the town stands still. Applied at once."
     },
     "orionlayer.map_style": {
       "title": "MAP STYLE",

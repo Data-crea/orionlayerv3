@@ -4,6 +4,13 @@ OrionLayer has no numbered release yet; `main` is what there is.
 
 ## January 2027
 
+- Battle effects: OrionLayer's own missiles, fighters, beams, shield hits,
+  special weapons and explosions, with light, sparks and debris, over a new
+  star field. The pictures are made on your computer after the first start,
+  in the background, in about half a minute.
+- Colony activity: traffic on the roads, lamps on the roofs and steam over
+  the industry.
+- Both are on; each has its switch in the OrionLayer settings under Graphics.
 - macOS on Apple silicon: experimental build from source, contributed by
   ideologysec. Tried in a virtual machine, not on a real Mac.
 - `tools/install.sh` and `tools/engine_build.py` stop when the engine's

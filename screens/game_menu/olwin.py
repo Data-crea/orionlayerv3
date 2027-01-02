@@ -51,7 +51,9 @@ TABS = (("appearance", ("colours", "frame", "tone", "glass", "fill",
                         "fill_tone", "text_size")),
         ("gameplay", ("map_style", "floor", "map_black", "monsters",
                       "ship_look")),
-        ("graphics", ("frame_rate", "idle_rate", "painted", "livery")),
+        ("graphics", ("frame_rate", "idle_rate", "painted", "livery",
+                      # HD EXTENSION `battle_effects`, `colony_life`
+                      "battle_fx", "colony_life")),
         # HD EXTENSION `graphics_mods`: the mod list (with the player's own
         # folder in it, which the old "mods" On/Off row was) and its info
         ("system", ("mod_choice", "mod_info", "mod_files", "mod_open",

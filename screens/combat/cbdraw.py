@@ -27,7 +27,9 @@ noted); what HD does otherwise is marked.
 """
 import pygame
 
-from . import cbart, cbshimmer, cbview
+from core import effects
+
+from . import cbart, cbshimmer, cbview, cbfieldfx
 
 CELL = cbview.CELL
 #: DEVIATION `legal_cells_readable` (Data, work order 303): the cells a
@@ -235,6 +237,9 @@ def draw_background(surface, cam, art, nebula, cache):
     for entry, factor in STAR_LAYERS:
         if nebula and entry == 46:
             entry = 35
+        if effects.battle() and entry in (47, 48):
+            cbfieldfx.stars(surface, cam, entry == 48)
+            continue
         layer = art.surface("combat", entry)
         if layer is None:
             continue
@@ -615,7 +620,7 @@ def unit_picture(art, colours, u, glow=0):
                     u["facing_dir"], glow, monster=from_monster_file(u))
 
 
-def draw_cursor(surface, cam, art, unit, glow_clock, cache):
+def draw_cursor(surface, cam, art, unit, glow_clock, cache, local=False):
     size = max(0, min(5, int(unit["size_class"])))
     entry, dx, dy = CURSOR[0 if size == 0 else 1 if size <= 2 else 2]
     frames = art.frame_count("combat", entry)
@@ -624,6 +629,11 @@ def draw_cursor(surface, cam, art, unit, glow_clock, cache):
         return
     surface.blit(scaled(pic, cam.scale, cache),
                  cam.to_window(unit["x"] * CELL + dx, unit["y"] * CELL + dy))
+    if local and effects.battle():
+        from . import cbsfx
+        if cbsfx.has_special(unit, 37):  # device bit, not the black-hole weapon
+            cbfieldfx.dissipator(surface, cam, centre(unit),
+                                 cbart.native_size(pic)[0] / 2, glow_clock)
 
 
 def final_target(missiles, m):

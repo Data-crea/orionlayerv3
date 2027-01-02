@@ -23,9 +23,10 @@ hit flash of its own.
 """
 import pygame
 
+from core import effects
 from core import palette as _palette
 
-from . import cbart, cbbeam, cbdraw, cbflare
+from . import cbart, cbbeam, cbdraw, cbflare, cbparticles, cbenergy
 
 #: the frame at which the second channel takes the next entry (beams.cpp:
 #: 1466-1470: `frame_idx[other_i] >= 9`)
@@ -238,10 +239,13 @@ def draw_firing(surface, cam, art, firing, t, cache, palettes, look=None):
     for c, frame in rows[tick]:
         ev, b, _s = firing["entries"][c]
         for k in range(b.get("multi", 1)):
-            _bolt(surface, cam, art, ev, b, frame + k, cache, palettes)
+            _bolt(surface, cam, art, ev, b, frame + k, cache, palettes,
+                  firing["b"].get("flare_size"))
     st = firing["flare"][tick]
     if st[0] != 0 and look is not None:
         _flare(surface, cam, art, firing["b"], tick, st[1], look, cache)
+    if effects.battle():
+        cbparticles.draw(surface, cam, art, firing, tick, t * len(rows))
 
 
 def plan_once(target, size, at, missile_at):
@@ -287,7 +291,9 @@ def _hashable(value):
     return value
 
 
-def _bolt(surface, cam, art, ev, b, frame, cache, palettes):
+def _bolt(surface, cam, art, ev, b, frame, cache, palettes, shield_size=None):
+    if effects.battle():
+        return cbenergy.bolt(surface, cam, art, ev, b, frame, shield_size)
     n = b["frames"]
     # EVERYTHING the picture depends on is in the key (WO 427): a reflected
     # bolt is built with the `seq` of the shot it answers, and a fighter's
@@ -374,6 +380,8 @@ def _bolt(surface, cam, art, ev, b, frame, cache, palettes):
 def _flare(surface, cam, art, b, tick, counter, look, cache):
     """`Draw_Shield_Hit_` (beams.cpp:557-704): the target's picture again,
     brightened under the flare's glass pixels, then the flare over it."""
+    if effects.battle():
+        return cbenergy.shield(surface, cam, b, tick, counter)
     size, rot = b["flare_size"], b["flare_rot"]
     if b.get("reflection"):           # Draw_Reflection_Field_Hit_ (:1724-1794)
         e = 0x59 + size * 5 + cbflare.BASE_ROT[rot]

@@ -86,6 +86,10 @@ DEFAULTS = {
     "floor_lift": "off",
     "player_colors": "original",
     "monster_values": "on",
+    # HD EXTENSION `battle_effects` and `colony_life` (`core/effects`,
+    # Data, 2 January 2027): on or off, applied at once. On by default.
+    "battle_effects": "on",
+    "colony_life": "on",
     # How a player's ship is drawn on the galaxy map (Data, 19 November 2026;
     # the marking is in `screens/galaxy_map/ships`): original, lighter, vivid
     # or distinct; applied at once. "lighter" is a step away from the

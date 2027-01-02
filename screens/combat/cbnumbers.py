@@ -139,6 +139,8 @@ def _text(style, text, px, rgb, cache):
 
 def draw(surface, cam, style, marks, now, frame_s, palette, cache):
     """Draw the live pairs; return the ones still to come or rising."""
+    from core import effects
+    from . import cbfieldfx
     keep = []
     px = digit_px(cam)
     for m in marks:
@@ -158,7 +160,10 @@ def draw(surface, cam, style, marks, now, frame_s, palette, cache):
                 ("hull", m["hull"], HULL_STEPS, HULL_DX)):
             if value <= 0:
                 continue
-            shadow, glyph = _colours(steps, frame, palette, kind)
+            if effects.battle():
+                shadow, glyph = cbfieldfx.damage_colour(kind, frame)
+            else:
+                shadow, glyph = _colours(steps, frame, palette, kind)
             x, y = cam.to_window(m["x"] + ox + dx, m["y"] - frame)
             down = max(1, int(round(px / DIGIT_PX)))
             img = _text(style, str(value), px, glyph, cache)

@@ -44,7 +44,9 @@ DEVIATION `monster_death_state`: the original's monster road ignores the
 death state (:1224 tests only `previous_owner`); HD takes the same
 road for every state of a monster.
 """
-from . import cbart, cbdraw
+from core import effects
+
+from . import cbart, cbdraw, cbexplosionfx, cbfieldfx
 
 #: monster player -> (entry, entry of size class 2) (cmbtspec.cpp:1361-1380).
 ENTRY = {10: (71, 72), 11: (73, 74), 12: (69, 70), 13: (75, 76),
@@ -90,7 +92,12 @@ def draw(surface, cam, art, colours, u, p, frame, cache):
     if u is None or frame is None:
         return
     u["unit_status"] = 5
-    pic = picture(art, colours, u, p["entry"], frame)
+    if effects.battle():
+        base = cbdraw.unit_picture(art, colours, u, 0)
+        pic = cbfieldfx.phase(base, "death", frame / FRAMES, p["entry"])
+        cbexplosionfx.death(surface, cam, u, frame / FRAMES, p["entry"], monster=True)
+    else:
+        pic = picture(art, colours, u, p["entry"], frame)
     if pic is None:
         return
     ox, oy = cbdraw.sprite_origin(u)

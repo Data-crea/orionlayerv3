@@ -122,11 +122,15 @@ def _shadow(pic, strength):
     return pygame.transform.smoothscale(small, s.get_size())
 
 
-def _roads(layer, spots, used, k):
+def road_pairs(spots, used):
     """A road between every two neighbouring plates: none ends in the open."""
-    pairs = [(a, b) for a in used for b in used
-             if spots[b][3] == spots[a][3] + 1
-             and abs(spots[b][4] - spots[a][4]) == 1]
+    return [(a, b) for a in used for b in used
+            if spots[b][3] == spots[a][3] + 1
+            and abs(spots[b][4] - spots[a][4]) == 1]
+
+
+def _roads(layer, spots, used, k):
+    pairs = road_pairs(spots, used)
     for width, colour in ((34, (128, 136, 142, 235)), (26, (52, 57, 66, 255)),
                           (2, (200, 190, 145, 130))):
         for a, b in pairs:

@@ -51,7 +51,7 @@ import weakref
 
 import pygame
 
-from core import lbx
+from core import effects, fxcache, lbx
 
 log = logging.getLogger("combat")
 
@@ -62,6 +62,16 @@ log = logging.getLogger("combat")
 #: zooms in. The original draws its 640 x 480 drawings and nothing finer.
 #: Held per surface, weakly: a flip of a painted picture keeps its factor.
 _FACTOR = weakref.WeakKeyDictionary()
+
+
+def fx_stands_for(lbx_name, entry):
+    """The stored drawings the effects have their own pictures for (HD
+    EXTENSION `battle_effects`): ordnance, the special effects up to entry
+    67, the cursor, the two backdrops and Antares."""
+    return (lbx_name in ("cmbtmisl", "cmbtfgtr", "sphersfx")
+            or lbx_name == "cmbtsfx" and 0 <= entry <= 67
+            or lbx_name == "combat" and entry in (32, 33, 34, 35, 46)
+            or lbx_name == "cmbtplnt" and entry == 60)
 
 
 def hd_factor(surf):
@@ -442,11 +452,15 @@ class CombatArt:
                 flip=False, glass=None):
         """One frame as an RGBA surface at native size, or None; `glass`
         names the table its glass pixels blend by (`glass`)."""
-        key = ("sprite", lbx_name, int(entry), int(frame), id(palette),
+        fx = effects.battle() and fx_stands_for(lbx_name, entry) \
+            and fxcache.ready()
+        key = ("sprite", lbx_name, int(entry), int(frame), id(palette), fx,
                mirror, flip, glass)
         if key in self._cache:
             return self._cache[key]
-        surf = self._painted(lbx_name, entry, frame)
+        surf = self._painted(lbx_name, entry, frame)    # a mod's wins
+        if surf is None and fx:
+            surf = self._effect(lbx_name, entry, frame)
         if surf is not None:
             if mirror or flip:
                 k = hd_factor(surf)
@@ -504,8 +518,21 @@ class CombatArt:
             self._cache[key] = self._load_painted(lbx_name, name, size_entry)
         return self._cache[key]
 
-    def _load_painted(self, lbx_name, name, entry):
-        path = self._path(f"{lbx_name}/{name}")
+    def _effect(self, lbx_name, entry, frame):
+        """The effects' own picture for this stored drawing, sized as a
+        painted one is (`core/fxcache`), or None."""
+        key = ("effect", lbx_name, int(entry), int(frame))
+        if key not in self._cache:
+            surf = self._load_painted(
+                lbx_name, None, entry, fxcache.path(lbx_name, entry, frame))
+            if (surf is not None and lbx_name == "combat" and entry in (35, 46)
+                    and pygame.display.get_surface() is not None):
+                surf = derived(surf.convert(), surf)    # an opaque backdrop
+            self._cache[key] = surf
+        return self._cache[key]
+
+    def _load_painted(self, lbx_name, name, entry, path=None):
+        path = path or self._path(f"{lbx_name}/{name}")
         if not path or not os.path.isfile(path):
             return None
         try:

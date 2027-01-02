@@ -40,7 +40,8 @@ from core.screen_base import ScreenBase
 from core.kentext import ArcWords
 from core.shipparts import ShipPartNames
 from . import (cbart, cbclock, cbcloak, cbcursor, cbdraw, cbfeed, cblog, cbmap,
-               cbopts, cbpanel, cbplay, cbpopups, cbscansources, cbview)
+               cbopts, cbordnancefx, cbpanel, cbplay, cbpopups, cbscansources,
+               cbview)
 # the gestures, moved out by work order 202 (decision 6's guideline); FOOT and
 # field_by_hotkey are read here and by tools under this module's name
 from .cbinput import FOOT, CombatInput, field_by_hotkey  # noqa: F401
@@ -433,7 +434,9 @@ class CombatScreen(CombatInput, ScreenBase):
         if unit is not None and cur != 0 and not self._computer(c) and \
                 self._play.dont_draw() != cur and \
                 self._fades.step(cur, now, self._play.fast) is None:
-            cbdraw.draw_cursor(surface, cam, art, unit, clock, self._cache)
+            cbdraw.draw_cursor(surface, cam, art, unit, clock, self._cache,
+                               local=unit["owner"] == self._me())
+        cbordnancefx.draw(surface, cam, self._play.ordnance, self._play._anim, now)
         cbdraw.draw_ordnance(surface, cam, art, self._play.ordnance,
                              max(10, int(18 * self.layout.scale)),
                              self.style, self._cache, clock, c["cur_ship"])

@@ -26,7 +26,7 @@ from core import entrytiming
 from core import handover
 from core import helppopup
 from core import f12notice
-from core import colourstate, graphicsmods, softreload
+from core import colourstate, effects, fxcache, graphicsmods, softreload
 from core import overlays
 from core import pointergate
 from core.pointergate import coalesce_motion
@@ -81,6 +81,7 @@ class App:
         # selective colour is the active mod's own wish (mod.json), off for
         # the default design (HD EXTENSION `graphics_mods`)
         colourstate.configure(usermod.meta().get("selective_colour"))
+        effects.configure(self.user_settings)
         # the colony's painted buildings, read while the menu is up
         # (HD EXTENSION `building_pictures`: no wait at the first opening)
         from core import buildingart
@@ -268,6 +269,8 @@ class App:
         """Main loop."""
         self._guard = frameguard.FrameGuard.for_app()
         self._input_at = time.monotonic()
+        if effects.battle():
+            fxcache.start()      # only a run that plays makes them
         try:
             while self.running:
                 self._guard.frame(self)

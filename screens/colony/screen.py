@@ -104,7 +104,7 @@ from screens.colony_summary import (colonylist, colonymove, colonypick,
 from core import nativedraw as nd
 from core.hud import shell as hud_shell
 
-from . import colconsole
+from . import colambient, colconsole
 from . import (colbuildings, colplanettip, coldemolish, coldraw,
                colgeom as geom, colright, colsettle, coltransfer, colwire,
                colwords)
@@ -155,9 +155,8 @@ def _rest_pick(pick, outcome):
 
 class ColonyScreen(ScreenBase):
     SCREEN_NAME = "colony"
-    #: Its picture moves only with input, the game and the window: a frame
-    #: that would draw it again is not drawn (work order 273, `core/drawgate`).
-    STILL = True
+    # The draw gate may sleep between visible steps of the city.
+    STILL = property(colambient.still)
     GAME_SCREEN_ID = geom.GAME_SCREEN_ID
     USE_FRAME = False
     SHELL_WORN = True
@@ -337,6 +336,7 @@ class ColonyScreen(ScreenBase):
 
     def render(self, surface):
         self._render_background(surface)
+        self._city_due = None
         view = self._view
         if view is not None and view.draws:
             names = Names(self._state, self._buildings, self._strings)

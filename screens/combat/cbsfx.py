@@ -34,7 +34,9 @@ import math
 
 import pygame
 
-from . import cbart, cbdraw
+from core import effects
+
+from . import cbart, cbdraw, cbenergy
 from .cbbeamfx import get_angle
 
 STASIS, ANTI_MISSILE, GYRO, WEB, PULSAR, BLACK_HOLE, CONVERTER, TRACTOR = \
@@ -185,6 +187,12 @@ def anti_missile(a, b, destroyed, art, fast=False):
             y = a[1] + (b[1] - a[1]) * t
             k = max(1, int(round(cam.scale)))
             cx, cy = cam.to_window(x, y)
+            if effects.battle():
+                angle = math.atan2(b[1]-a[1], b[0]-a[0])
+                tail = cx-4*k*math.cos(angle), cy-4*k*math.sin(angle)
+                cbenergy.streak(surface, tail, (cx, cy), k, (115, 192, 255),
+                                False, frame, fighter=True)
+                return
             # LOOK EXCEPTION picture: an effect's sprite pixels
             surface.fill(body, (cx - k, cy - k, 3 * k, 3 * k))
             for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):

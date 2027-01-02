@@ -20,8 +20,8 @@ import os
 
 import pygame
 
-from core import (framerate, graphicsmods, lang, langsetup, modsetup,
-                  paintdetail, playercolors, usersettings)
+from core import (effects, framerate, fxcache, graphicsmods, lang, langsetup,
+                  modsetup, paintdetail, playercolors, usersettings)
 from core import mouse as mouse_input
 from core.hud import blocks as hud
 from core.hud import fill
@@ -36,6 +36,9 @@ CHOICES = {
     "map_style": ("map_style", "map_style_steps"),
     "monsters": ("monster_values", "monster_steps"),
     "ship_look": ("map_ship_look", "ship_look_steps"),
+    # HD EXTENSION `battle_effects`, `colony_life` (`core/effects`)
+    "battle_fx": ("battle_effects", "switch_steps"),
+    "colony_life": ("colony_life", "switch_steps"),
     "frame_rate": ("frame_rate", "frame_rate_steps"),
     "idle_rate": ("idle_frame_rate", "idle_rate_steps"),
     "painted": ("painted_detail", "painted_steps"),
@@ -59,6 +62,8 @@ def values(screen, name):
         "map_style": lambda: mapstyle.choices(),
         "monsters": lambda: gmorion.MONSTER_STEPS,
         "ship_look": lambda: gmorion.SHIP_LOOK_STEPS,
+        "battle_fx": lambda: ("on", "off"),
+        "colony_life": lambda: ("on", "off"),
         "frame_rate": lambda: tuple(framerate.STEPS),
         "idle_rate": lambda: tuple(framerate.IDLE_STEPS),
         "painted": lambda: tuple(paintdetail.STEPS),
@@ -134,6 +139,10 @@ def pick(screen, name, value):
             softreload.request(screen.app)
         return
     settings.set(CHOICES[name][0], value)
+    if name in ("battle_fx", "colony_life"):
+        effects.configure(settings)             # at once
+        if effects.battle():
+            fxcache.start()                     # nothing if they are there
     if name == "colours":
         # HD EXTENSION `preset_at_once` (work order 312, decision 99): the
         # preset applies at once, every screen's player colours with it

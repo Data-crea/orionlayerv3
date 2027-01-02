@@ -32,7 +32,7 @@ the unit hidden from the frame `n / 2` on (cmbtspec.cpp:1192-1276).
 """
 import random
 
-from . import cbdraw
+from . import cbdraw, cbexplosionfx
 
 #: Blast type -> its glass table (cmbtspec.cpp:1621-1659; the compressor's
 #: picture is drawn without one, `sfx_type != 2`).
@@ -121,7 +121,7 @@ def in_reach(units, source, centre, kind):
     return out
 
 
-def plan(player, source, kind, art, rng=random):
+def plan(player, source, kind, art, rng=random, dying=False):
     """The blast of `kind` round unit `source` of the shown battle: a dict
     with its `frames`, `draw(surface, cam, cache, frame)` and `finish()`,
     or None."""
@@ -149,6 +149,8 @@ def plan(player, source, kind, art, rng=random):
                             min(99, pct) / 100.0, centre)
         _centred(surface, cam, cache, art.surface(
             lbx_name, entry, min(frame, n - 1), glass=GLASS[kind]), centre)
+        cbexplosionfx.spherical(surface, cam, centre, src, kind, frame, n,
+                                ring(kind, frame), dying)
         if kind <= 2 and src["unit_status"] == 0:
             pic = cbdraw.unit_picture(art, colours, src, 0)
             if pic is not None:
